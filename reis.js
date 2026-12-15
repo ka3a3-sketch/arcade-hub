@@ -9,11 +9,12 @@ const hap = (t = 'light') => { try { tg?.HapticFeedback?.impactOccurred(t); } ca
 
 let cv, ctx, W = 0, H = 0, WY = 0, G = null, rafId = null, last = 0;
 let balance = 10, bet = 0.1, vest = false, running = false;
+let ro = null;
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const PH = 30, VEST_K = 1.5, VMAX = 3;
-const MAXX = 1000;           // без жилета
-const MAXX_VEST = 10;        // с жилетом — после x10 перегруз
-const MAX_MULT_SERVER = 200; // кап, который шлём серверу
+const MAXX = 1000;
+const MAXX_VEST = 10;
+const MAX_MULT_SERVER = 200;
 
 const LG = (a, b, c, d, s) => ST(ctx.createLinearGradient(a, b, c, d), s);
 const RG = (x, y, r0, r1, s) => ST(ctx.createRadialGradient(x, y, r0, x, y, r1), s);
@@ -24,11 +25,13 @@ const clouds = Array.from({ length: 11 }, (_, i) => ({ wx: i * 240 + rnd(0, 120)
 function fit() {
     if (!cv) return;
     const r = cv.getBoundingClientRect();
+    // Если контейнер ещё не отрисован — пробуем чуть позже
+    if (r.width < 10 || r.height < 10) { requestAnimationFrame(fit); return; }
     W = r.width; H = r.height;
-    cv.width = W * dpr; cv.height = H * dpr;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const setupH = $('reis-setup')?.offsetHeight || 150;
-    WY = Math.min(H * 0.7, H - setupH - 26);
+    WY = Math.max(120, Math.min(H * 0.72, H - 26));
 }
 window.addEventListener('resize', fit);
 
@@ -72,7 +75,15 @@ export function resetReisVisuals() {
     G = mk(bet, vest);
     G.phase = 'idle'; G.over = false;
     upd();
-    fit();
+    // Принудительно пересчитываем размеры после показа экрана
+    requestAnimationFrame(() => { fit(); });
+    // ResizeObserver — если контейнер меняет размер (первый рендер, поворот, смена экрана) — пересчитываем
+    if (ro) ro.disconnect();
+    if (window.ResizeObserver) {
+        ro = new ResizeObserver(() => fit());
+        ro.observe(cv.parentElement);
+    }
+    // Запускаем цикл, если ещё не запущен
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
 }
 
@@ -82,6 +93,7 @@ window.reisAgain = function() {
     G.phase = 'idle'; G.over = false;
     balance = score;
     upd();
+    requestAnimationFrame(() => fit());
 };
 
 window.reisStart = async function() {
@@ -91,7 +103,6 @@ window.reisStart = async function() {
     const cost = bet + (vest ? bet * VEST_K : 0);
     if (cost > balance + 1e-9) { showToast('Недостаточно средств', false); return; }
 
-    // 1) СПИСАНИЕ ПОЛНОЙ СТОИМОСТИ (bet + vest) В НАЧАЛЕ ИГРЫ
     const betRes = await apiCall('/api/reis/bet', { bet: cost, is_demo: isDemo });
     if (!betRes || betRes.error) {
         showToast(betRes?.error || 'Ошибка ставки', false);
@@ -100,17 +111,17 @@ window.reisStart = async function() {
     updateBalance(betRes.new_balance);
     balance = betRes.new_balance;
 
-    // 2) ЗАПУСК ПОЛЁТА. Икс считается от БАЗОВОЙ ставки bet (без жилета).
     $('reis-setup').classList.add('hide');
     showHud();
     hap('medium');
     G = mk(bet, vest);
     G.phase = 'roll'; G.over = false;
-    G.cost = cost;         // полная стоимость (для справки, уже списана)
+    G.cost = cost;
     G.isDemo = isDemo;
     $('reis-xv').textContent = 'x1.00';
     $('reis-wv').textContent = 'Забрать: ' + fmt(G.win) + ' GRAM';
     upd();
+    requestAnimationFrame(() => fit());
 };
 
 const curX = () => G.win / G.bet;
@@ -157,14 +168,12 @@ async function finish(kind) {
     if (G.over) return;
     G.over = true; G.kind = kind;
     const x = curX(), sx = G.px;
-    // ВАЖНО: НЕ зажимаем снизу к 1! При x<1 (после мин) payout = bet*x, может быть меньше bet.
     const mult = Math.max(0, Math.min(MAX_MULT_SERVER, x));
     const landed = (kind === 'land') || (kind === 'sink' && G.vest);
 
-    // ВЫПЛАТА: bet = БАЗОВАЯ ставка (G.bet, 0.1), не cost. Жилет уже списан в /api/reis/bet.
     let res = { win_amount: 0, new_balance: balance, error: null };
     res = await apiCall('/api/reis/play', {
-        bet: G.bet,                 // БАЗОВАЯ ставка (0.1)
+        bet: G.bet,
         is_demo: G.isDemo,
         landed: landed,
         collected_multiplier: mult
@@ -182,37 +191,23 @@ async function finish(kind) {
 
     let title, txt, col = '#fff';
     if (kind === 'boom') {
-        title = 'Перегруз веса';
-        txt = 'Самолёт превысил x' + maxX();
-        col = '#ff6a5a';
-        burst(sx, G.py, 60, '255,150,50', 10, .05, 70, 9);
-        burst(sx, G.py, 40, '255,235,160', 6, .02, 40, 5);
-        G.shake = 30; G.flash = 1; hap('heavy');
-        payout = 0;
+        title = 'Перегруз веса'; txt = 'Самолёт превысил x' + maxX(); col = '#ff6a5a';
+        burst(sx, G.py, 60, '255,150,50', 10, .05, 70, 9); burst(sx, G.py, 40, '255,235,160', 6, .02, 40, 5);
+        G.shake = 30; G.flash = 1; hap('heavy'); payout = 0;
     } else if (kind === 'land') {
         title = 'Посадка выполнена';
-        if (payout > 0) {
-            txt = 'Забрано x' + fmt(mult) + ' → +' + fmt(payout) + ' GRAM';
-            if (mult < 1) txt += ' (не покрыл ставку)';
-        } else {
-            txt = 'Ставка не сыграла';
-        }
+        if (payout > 0) { txt = 'Забрано x' + fmt(mult) + ' → +' + fmt(payout) + ' GRAM'; if (mult < 1) txt += ' (не покрыл ставку)'; }
+        else txt = 'Ставка не сыграла';
         col = payout > 0 && mult >= 1 ? '#7dffb0' : '#ff9ab0';
         G.rs = 3.2; hap('medium');
     } else if (G.vest) {
         title = 'Приводнение';
-        if (payout > 0) {
-            txt = 'Жилеты сработали: x' + fmt(mult) + ' → +' + fmt(payout) + ' GRAM';
-            if (mult < 1) txt += ' (не покрыл ставку)';
-        } else {
-            txt = 'Жилеты сработали, но ставка не сыграла';
-        }
+        if (payout > 0) { txt = 'Жилеты сработали: x' + fmt(mult) + ' → +' + fmt(payout) + ' GRAM'; if (mult < 1) txt += ' (не покрыл ставку)'; }
+        else txt = 'Жилеты сработали, но ставка не сыграла';
         col = payout > 0 && mult >= 1 ? '#ffb35a' : '#ff9ab0';
         hap('medium');
     } else {
-        title = 'Падение в воду';
-        txt = 'Упал на x' + fmt(x) + '. Ставка потеряна';
-        col = '#ff9ab0';
+        title = 'Падение в воду'; txt = 'Упал на x' + fmt(x) + '. Ставка потеряна'; col = '#ff9ab0';
         G.shake = 12; hap('heavy');
     }
 
@@ -265,6 +260,7 @@ function step(d) {
 function loop(t) {
     const d = Math.min(2.5, (t - last) / 16.67 || 1); last = t;
     if (!G) { requestAnimationFrame(loop); return; }
+    if (W < 10 || H < 10) fit();
     if (G.phase === 'roll' || G.phase === 'fly') {
         if (!G.over) step(d);
         else if (G.kind === 'land') { G.rs *= Math.pow(.95, d); G.px = Math.min(G.px + G.rs * d, G.pl.x + G.pl.w - 34); }
@@ -284,7 +280,7 @@ function loop(t) {
     requestAnimationFrame(loop);
 }
 
-/* ---------- рисование (перенесено из reis_v3_fixed2.html) ---------- */
+/* ---------- рисование ---------- */
 function cloud(x, y, w, h, a) {
     ctx.globalAlpha = a; ctx.fillStyle = LG(0, y - h, 0, y + h * .7, ['#ffcf94', '#e8688a', '#5a2468']); ctx.beginPath();
     [[0, 0, .5, 1], [.28, -.25, .32, .9], [-.3, -.1, .3, .7], [.12, .08, .45, .6], [-.12, .12, .4, .5]].forEach(([dx, dy, rx, ry]) => { ctx.moveTo(x + dx * w + rx * w, y + dy * h); ctx.ellipse(x + dx * w, y + dy * h, rx * w, ry * h, 0, 0, 7); }); ctx.fill();
@@ -373,7 +369,7 @@ function mine(x, y, t) {
 }
 
 function draw() {
-    if (!ctx) return;
+    if (!ctx || W < 10 || H < 10) return;
     const cam = G.px - W * .28, t = G.t, sxp = W * .28, sx = W * .7, sy = WY - 24;
     ctx.save(); if (G.shake > .5) ctx.translate(rnd(-1, 1) * G.shake * .4, rnd(-1, 1) * G.shake * .4);
     ctx.fillStyle = LG(0, 0, 0, WY, ['#090b2b', [.25, '#2b1a64'], [.5, '#7a2f86'], [.72, '#d2476b'], [.88, '#ff8a4c'], '#ffd08a']); ctx.fillRect(-10, -10, W + 20, WY + 14);
