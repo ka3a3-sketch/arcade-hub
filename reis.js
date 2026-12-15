@@ -15,6 +15,7 @@ const PH = 30, VEST_K = 1.5, VMAX = 3;
 const MAXX = 1000;
 const MAXX_VEST = 10;
 const MAX_MULT_SERVER = 200;
+const GRAV = 0.030;          // мягче гравитация (было .045)
 
 const LG = (a, b, c, d, s) => ST(ctx.createLinearGradient(a, b, c, d), s);
 const RG = (x, y, r0, r1, s) => ST(ctx.createRadialGradient(x, y, r0, x, y, r1), s);
@@ -33,7 +34,6 @@ function fit() {
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Вода — нижние ~30% canvas
     WY = Math.max(120, H * 0.72);
 }
 window.addEventListener('resize', fit);
@@ -52,9 +52,10 @@ window.reisSetBet = function(v) { bet = v; upd(); };
 window.reisToggleVest = function() { vest = !vest; upd(); };
 
 function mk(b, v) {
-    const takeoffX = rnd(185, 235), runAccel = rnd(.03, .05), flightVx = rnd(2.8, 3.8), launchVy = -rnd(2.35, 2.85);
-    const postCollectAirtime = 8 / .045;
-    const landingX = takeoffX + 85 + flightVx * postCollectAirtime * .88;
+    const takeoffX = rnd(185, 235), runAccel = rnd(.02, .035), flightVx = rnd(2.2, 3.0), launchVy = -rnd(1.6, 2.0);
+    // Время полёта до сбора первого предмета — короче, чтобы первая платформа была ближе
+    const postCollectAirtime = 8 / GRAV;
+    const landingX = takeoffX + 70 + flightVx * postCollectAirtime * 0.68;
     return { bet: b, vest: v, win: b, vy: 0, rs: 0, px: 40, py: WY - 14 - PH, takeoffX, runAccel, flightVx, launchVy, items: [], plats: [{ x: 0, w: Math.max(340, takeoffX + 130), start: 1 }, { x: landingX, w: 190 }], nextItem: takeoffX + 260, nextPlat: landingX + 280, fx: [], P: [], R: [], over: false, t: 0, shake: 0, flash: 0, kind: '', phase: 'idle', guaranteedItem: false, firstItemCollected: false, serverResult: null, cost: 0, isDemo: false };
 }
 
@@ -77,7 +78,6 @@ export function resetReisVisuals() {
     G = mk(bet, vest);
     G.phase = 'idle'; G.over = false;
     upd();
-    // Пересчёт размеров после того, как экран реально показан (2 кадра)
     requestAnimationFrame(() => { fit(); requestAnimationFrame(() => fit()); });
     if (ro) ro.disconnect();
     if (window.ResizeObserver) {
@@ -143,7 +143,7 @@ function pickMult(x) {
 function gen() {
     if (!G.guaranteedItem && G.phase === 'fly') {
         const dx = 85, frames = dx / G.flightVx;
-        const targetY = G.py + G.vy * frames + .5 * .045 * frames * frames;
+        const targetY = G.py + G.vy * frames + .5 * GRAV * frames * frames;
         G.items.push({ x: G.px + dx, y: Math.max(25, Math.min(WY - 45, targetY)), r: 34, t: 'gram', v: .1 * G.bet, guaranteed: true });
         G.guaranteedItem = true;
     }
@@ -216,15 +216,15 @@ function step(d) {
     if (!G || G.over) return;
     if (G.phase === 'idle') return;
     if (G.phase === 'roll') {
-        G.rs = Math.min(2.7 + G.runAccel * 28, G.rs + G.runAccel * d);
+        G.rs = Math.min(2.5 + G.runAccel * 28, G.rs + G.runAccel * d);
         G.px += G.rs * d;
         G.py = WY - 14 - PH + Math.sin(G.t * 1.7) * .5;
         G.P.push({ x: G.px - 44, y: G.py + 22, vx: -.6, vy: -.1, l: 26, m: 26, c: '240,215,190', g: 0, s: 2.5, a: 0, gr: 1 });
-        if (G.px >= G.takeoffX) { G.phase = 'fly'; G.vy = G.launchVy; G.py -= rnd(1, 5); hap(); }
+        if (G.px >= G.takeoffX) { G.phase = 'fly'; G.vy = G.launchVy; G.py -= rnd(0.5, 2); hap(); }
         return;
     }
     G.px += G.flightVx * d;
-    G.vy = Math.min(3.5, G.vy + .045 * d);
+    G.vy = Math.min(3.0, G.vy + GRAV * d);
     G.py += G.vy * d;
     gen();
     G.P.push({ x: G.px - 44, y: G.py + 2, vx: -.5, vy: rnd(-.25, .1), l: 40, m: 40, c: '255,214,190', g: -.004, s: 3.4, a: 0, gr: 1 });
@@ -232,12 +232,13 @@ function step(d) {
         if (it.hit) continue;
         if (Math.hypot(it.x - G.px, it.y - G.py) < it.r + (it.guaranteed ? 24 : 15)) {
             it.hit = true;
-            if (it.t === 'gram') { if (it.guaranteed) G.firstItemCollected = true; G.win += it.v; G.vy = -4; fx(G.px, G.py, '+' + fmt(it.v), '#ffd66a'); burst(it.x, it.y, 28, '255,205,70', 4.6, .08, 40, 2.6); ring(it.x, it.y, '255,215,120'); hap(); }
-            else if (it.t === 'mult') { G.win *= it.v; G.vy = -5.8; fx(G.px, G.py, '×' + it.v, '#e0b0ff'); burst(it.x, it.y, 40, '190,120,255', 6, .03, 50, 3); ring(it.x, it.y, '200,140,255'); ring(it.x, it.y, '140,200,255'); G.flash = .3; hap('medium'); }
-            else { G.win /= 2; G.vy = 2.6; fx(G.px, G.py, '−50%', '#ff7b6b'); burst(it.x, it.y, 34, '255,130,50', 7, .06, 45, 6); G.shake = 14; G.flash = .25; hap('heavy'); }
+            if (it.t === 'gram') { if (it.guaranteed) G.firstItemCollected = true; G.win += it.v; G.vy = -3.2; fx(G.px, G.py, '+' + fmt(it.v), '#ffd66a'); burst(it.x, it.y, 28, '255,205,70', 4.6, .08, 40, 2.6); ring(it.x, it.y, '255,215,120'); hap(); }
+            else if (it.t === 'mult') { G.win *= it.v; G.vy = -4.6; fx(G.px, G.py, '×' + it.v, '#e0b0ff'); burst(it.x, it.y, 40, '190,120,255', 6, .03, 50, 3); ring(it.x, it.y, '200,140,255'); ring(it.x, it.y, '140,200,255'); G.flash = .3; hap('medium'); }
+            else { G.win /= 2; G.vy = 2.2; fx(G.px, G.py, '−50%', '#ff7b6b'); burst(it.x, it.y, 34, '255,130,50', 7, .06, 45, 6); G.shake = 14; G.flash = .25; hap('heavy'); }
         }
     }
-    if (G.py < 16) { G.py = 16; G.vy = Math.max(G.vy, .5); }
+    // Потолок мягче и ниже по высоте, чтобы не врезаться резко
+    if (G.py < 24) { G.py = 24; G.vy = Math.max(G.vy, 0.8); }
     if (curX() > maxX()) { G.win = G.bet * maxX(); return finish('boom'); }
     if (G.vy > 0) {
         const on = G.firstItemCollected ? G.plats.find(p => !p.start && G.px > p.x + 4 && G.px < p.x + p.w - 4) : null;
