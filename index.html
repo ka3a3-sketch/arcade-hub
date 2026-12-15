@@ -1,5 +1,4 @@
 <!-- --- START OF FILE index.html --- -->
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -20,7 +19,6 @@
             --neon-amber: #ffaa00;
             --text-main: #f8fafc;
             --text-sec: #94a3b8;
-            --snow: #eaf6ff;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
         body {
@@ -49,13 +47,7 @@
         }
         @keyframes garlandPulse { from { opacity: .55; } to { opacity: 1; } }
 
-        /* Загрузочный оверлей */
-        #app-loader {
-            position: fixed; inset: 0; z-index: 20000;
-            background: radial-gradient(circle at 70% 20%, #35a8ff 0%, #1e90ff 35%, #0b63ce 100%);
-            display: flex; align-items: center; justify-content: center;
-            transition: opacity .6s ease, visibility .6s ease;
-        }
+        #app-loader { position: fixed; inset: 0; z-index: 20000; background: radial-gradient(circle at 70% 20%, #35a8ff 0%, #1e90ff 35%, #0b63ce 100%); display: flex; align-items: center; justify-content: center; transition: opacity .6s ease, visibility .6s ease; }
         #app-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
         .loader { position: relative; width: 220px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
         .loader .glow { position: absolute; top: 50%; left: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; background: rgba(255,255,255,0.35); filter: blur(40px); animation: glowPulse 2s ease-in-out infinite; pointer-events: none; }
@@ -112,8 +104,11 @@
         .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
         .card-box.slots { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(239, 68, 68, 0.35); }
         .card-box.reis { background: linear-gradient(135deg, rgba(255, 170, 0, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1.5px solid rgba(255, 170, 0, 0.45); box-shadow: 0 8px 25px rgba(255, 170, 0, 0.15); }
-        .card-box.arena { background: linear-gradient(135deg, rgba(59,130,246,.25) 0%, rgba(15,23,42,.9) 100%); border: 1.5px solid rgba(59,130,246,.55); box-shadow: 0 8px 25px rgba(59,130,246,.18); margin-bottom: 12px; min-height: 130px; }
-        .card-box.arena .cover { width: 92px; height: 92px; }
+        .card-box.plinko { background: linear-gradient(135deg, rgba(62,193,255,.25) 0%, rgba(255,45,149,.2) 100%); border: 1.5px solid rgba(62,193,255,.55); box-shadow: 0 8px 25px rgba(62,193,255,.2); }
+        .card-box.cow { background: linear-gradient(135deg, #ffd78a 0%, #ffb52e 60%, #e88a2a 100%); border: 1.5px solid rgba(43,27,58,.8); box-shadow: 0 8px 25px rgba(255,181,46,.25); }
+        .card-box.cow .card-content h3 { color: #2b1b3a; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+        .card-box.cow .card-content p { color: rgba(43,27,58,.8); }
+        .card-box.cow .card-link { color: #7a3a00; }
 
         .card-content { position: relative; z-index: 2; width: 100%; }
         .card-content h3 { margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
@@ -169,9 +164,9 @@
         .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
         .nav-item.active { color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); }
 
-        /* Апгрейд */
+        /* ===== АПГРЕЙД ===== */
         #screen-upgrade .upg-app { max-width:480px; margin:0 auto; padding:4px 0 10px; }
-        #screen-upgrade .upg-glass { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+        #screen-upgrade .upg-glass { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); }
         #screen-upgrade .upg-stage-wrap { position:relative; display:flex; justify-content:center; margin-top:8px; }
         #screen-upgrade .stage { position:relative; width:min(100%,360px); aspect-ratio:1; border-radius:36px; overflow:hidden; background:radial-gradient(60% 60% at 50% 40%, rgba(139,92,246,.28), rgba(8,6,16,.9) 70%); box-shadow:0 20px 60px rgba(0,0,0,.6), inset 0 0 40px rgba(139,92,246,.25); border:1px solid rgba(255,255,255,.1); }
         #screen-upgrade .wheel { position:absolute; inset:0; will-change:transform; }
@@ -179,7 +174,7 @@
         #screen-upgrade #upg-orbit { transform-origin:160px 160px; animation:upgOrb 40s linear infinite; }
         @keyframes upgOrb { to { transform:rotate(360deg); } }
         #screen-upgrade .center { position:absolute; inset:22%; display:flex; align-items:center; justify-content:center; }
-        #screen-upgrade .gimg { width:88%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:80px; animation:upgBob 3.4s ease-in-out infinite; transition:filter .5s,opacity .5s; }
+        #screen-upgrade .gimg { width:88%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:80px; animation:upgBob 3.4s ease-in-out infinite; }
         #screen-upgrade .gimg img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 10px 18px rgba(0,0,0,.6)); }
         @keyframes upgBob { 50% { transform:translateY(-6px); } }
         #screen-upgrade .empty { color:#8e8aa6; font-size:14px; text-align:center; max-width:140px; }
@@ -201,45 +196,92 @@
         #screen-upgrade .stake .in { flex:1; display:flex; align-items:center; justify-content:center; }
         #screen-upgrade .stake input { width:100%; background:none; border:0; outline:0; color:#f4f2fb; font:800 20px inherit; text-align:center; }
         #screen-upgrade .mini { background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:0 11px; color:#c9c3e6; font-weight:800; min-width:46px; font-size:13px; cursor:pointer; }
-        #screen-upgrade .go { position:relative; overflow:hidden; width:100%; margin-top:10px; padding:17px; border-radius:18px; font-weight:900; font-size:18px; letter-spacing:.2px; background:linear-gradient(135deg,#8b5cf6,#d946ef 55%,#ec4899); box-shadow:0 10px 34px rgba(217,70,239,.45), inset 0 1px 0 rgba(255,255,255,.25); color:#fff; border:0; cursor:pointer; }
+        #screen-upgrade .go { position:relative; overflow:hidden; width:100%; margin-top:10px; padding:17px; border-radius:18px; font-weight:900; font-size:18px; letter-spacing:.2px; background:linear-gradient(135deg,#8b5cf6,#d946ef 55%,#ec4899); box-shadow:0 10px 34px rgba(217,70,239,.45); color:#fff; border:0; cursor:pointer; }
         #screen-upgrade .go:disabled { background:rgba(255,255,255,.09); color:#8e8aa6; box-shadow:none; cursor:default; }
         #screen-upgrade h3 { margin:22px 2px 10px; font-size:17px; font-weight:800; }
         #screen-upgrade h3 small { color:#8e8aa6; font-weight:600; font-size:12px; margin-left:6px; }
         #screen-upgrade .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-        #screen-upgrade .card { --t:#8fa3b8; position:relative; border-radius:18px; padding:10px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; background:radial-gradient(90% 70% at 50% 0%, color-mix(in srgb,var(--t) 28%, transparent), transparent 75%), rgba(255,255,255,.05); border:1px solid color-mix(in srgb,var(--t) 30%, transparent); transition:transform .15s, box-shadow .2s; }
+        #screen-upgrade .card { --t:#8fa3b8; position:relative; border-radius:18px; padding:10px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; background:radial-gradient(90% 70% at 50% 0%, color-mix(in srgb,var(--t) 28%, transparent), transparent 75%), rgba(255,255,255,.05); border:1px solid color-mix(in srgb,var(--t) 30%, transparent); }
         #screen-upgrade .card .gi { width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:38px; }
         #screen-upgrade .card img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
         #screen-upgrade .card .nm { font-size:11px; color:#c9c3e6; line-height:1.2; min-height:26px; display:flex; align-items:center; }
         #screen-upgrade .card .pr { font-weight:800; font-size:13px; color:#f4f2fb; }
         #screen-upgrade button.card { cursor:pointer; }
-        #screen-upgrade button.card:active { transform:scale(.96); }
         #screen-upgrade .card.sel { border-color:var(--t); box-shadow:0 0 0 1px var(--t), 0 0 26px color-mix(in srgb,var(--t) 60%, transparent); }
         #screen-upgrade .card:disabled { opacity:.25; cursor:default; }
         #screen-upgrade .note { color:#8e8aa6; font-size:12px; margin:12px 2px 0; }
 
-        /* ===== АРЕНА ===== */
-        #screen-arena .arena-top { display: flex; justify-content: space-between; align-items: center; }
-        #screen-arena .arena-timer { text-align: center; font-size: 14px; font-weight: 800; color: var(--neon-cyan); min-height: 20px; margin: 4px 0; text-shadow: 0 0 10px rgba(0,242,254,.4); }
-        #screen-arena .arena-bank { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-sec); margin-bottom: 6px; }
-        #screen-arena .arena-bank span { color: var(--accent-gold); }
-        #screen-arena .arena-canvas-wrap { position: relative; width: 100%; max-width: 380px; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 24px; overflow: hidden; background: #0b0e14; border: 1px solid rgba(59,130,246,.35); box-shadow: 0 12px 40px rgba(0,0,0,.55), inset 0 0 60px rgba(59,130,246,.12); }
-        #screen-arena .arena-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
-        #screen-arena .arena-players-list { display: grid; gap: 6px; margin: 10px 0 0; max-height: 170px; overflow-y: auto; scrollbar-width: none; }
-        #screen-arena .arena-players-list::-webkit-scrollbar { display: none; }
-        .arena-player-card { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 8px 12px; }
-        .arena-player-card.me { border-color: rgba(0,242,254,.5); background: rgba(0,242,254,.08); }
-        .arena-player-left { display: flex; align-items: center; gap: 10px; }
-        .arena-player-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; }
-        .arena-player-info h4 { margin: 0; font-size: 13px; font-weight: 800; }
-        .arena-player-info p { margin: 0; font-size: 11px; color: var(--text-sec); }
-        .arena-player-right { text-align: right; }
-        .arena-player-chance { margin: 0; font-size: 14px; font-weight: 800; color: var(--neon-cyan); }
-        .arena-player-bet { margin: 0; font-size: 11px; color: var(--text-sec); }
-        .arena-empty { text-align: center; color: var(--text-sec); font-size: 12px; padding: 14px; border: 1px dashed rgba(255,255,255,.12); border-radius: 14px; }
+        /* ===== ПЛИНКО ===== */
+        #screen-plinko { background:#05020c; border-radius:22px; overflow:hidden; position:relative; padding:0; display:none; flex-direction:column; min-height:0; }
+        #screen-plinko.active { display:flex !important; }
+        #screen-plinko .plinko-wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+        #screen-plinko .plinko-topbar { display:flex; justify-content:space-between; align-items:center; padding:8px 12px 0; position:relative; z-index:5; flex-shrink:0; }
+        #screen-plinko .plinko-brand { font-size:22px; font-weight:900; letter-spacing:4px; background:linear-gradient(90deg,#3ec1ff,#ff2d95); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 10px #ff2d9588); }
+        #screen-plinko .plinko-right { display:flex; gap:8px; align-items:center; }
+        #screen-plinko .plinko-pill { background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); border-radius:18px; padding:6px 13px; font-weight:700; font-size:14px; color:#f1eaff; }
+        #screen-plinko .plinko-ib { width:34px; height:34px; padding:0; display:grid; place-items:center; border-radius:50%; background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); cursor:pointer; color:#f1eaff; }
+        #screen-plinko .plinko-ib svg { width:18px; height:18px; }
+        #screen-plinko .plinko-hist { display:flex; justify-content:center; gap:6px; height:26px; padding:2px 12px 0; position:relative; z-index:5; pointer-events:none; flex-shrink:0; }
+        #screen-plinko .plinko-hist .chip { min-width:44px; padding:3px 7px; border-radius:9px; font-size:12px; font-weight:800; text-align:center; color:#12041f; background:var(--cc); box-shadow:0 0 12px var(--cc); }
+        #screen-plinko canvas#plinkoC { flex:1 1 auto; width:100%; min-height:0; display:block; position:relative; z-index:1; }
+        #screen-plinko .plinko-sheet { position:relative; z-index:5; padding:10px 12px 12px; display:grid; gap:8px; background:linear-gradient(180deg, rgba(24,8,52,.72), rgba(8,3,20,.94)); border-top:1px solid rgba(138,92,255,.35); flex-shrink:0; }
+        #screen-plinko .plinko-row { display:flex; gap:8px; align-items:center; }
+        #screen-plinko button { font:inherit; color:#f1eaff; border:1px solid rgba(138,92,255,.45); border-radius:12px; background:rgba(40,16,80,.55); padding:9px 12px; font-weight:700; cursor:pointer; }
+        #screen-plinko .plinko-seg { display:flex; gap:6px; }
+        #screen-plinko .plinko-seg button { flex:1; padding:8px 4px; font-size:14px; }
+        #screen-plinko .plinko-seg button.on { background:linear-gradient(180deg, rgba(62,193,255,.35), rgba(138,92,255,.4)); border-color:#3ec1ff; }
+        #screen-plinko .plinko-seg.lock { opacity:.45; pointer-events:none; }
+        #screen-plinko #plinkoBet { flex:1; text-align:center; font-weight:900; font-size:26px; color:#ffe36a; }
+        #screen-plinko .plinko-sm { width:46px; padding:8px 0; font-size:15px; }
+        #screen-plinko #plinkoDrop { flex:1; font-size:20px; font-weight:900; letter-spacing:2px; padding:14px; border:0; background:linear-gradient(90deg,#ff2d95,#8a5cff 60%,#3ec1ff); }
+        #screen-plinko #plinkoAuto { width:92px; font-size:14px; }
+        #screen-plinko #plinkoAuto.on { background:linear-gradient(180deg, rgba(255,45,149,.45), rgba(255,45,149,.2)); border-color:#ff2d95; }
+        #screen-plinko .plinko-note { font-size:11px; text-align:center; opacity:.6; color:#f1eaff; }
+
+        /* ===== КОРОВКА ===== */
+        #screen-cow { background:#1d1230; border-radius:22px; overflow:hidden; position:relative; color:#2b1b3a; padding:0; display:none; flex-direction:column; min-height:0; }
+        #screen-cow.active { display:flex !important; }
+        #screen-cow .cow-wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+        #screen-cow .cow-bar { display:flex; justify-content:space-between; align-items:center; padding:8px 10px 0; position:relative; z-index:5; flex-shrink:0; }
+        #screen-cow .cow-brand { font-size:20px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:-2px 0 #2b1b3a,2px 0 #2b1b3a,0 -2px #2b1b3a,0 2px #2b1b3a,0 4px 0 #2b1b3a; }
+        #screen-cow .cow-bal { background:#fff4cf; border:3px solid #2b1b3a; padding:5px 12px; border-radius:16px; font-weight:900; font-size:14px; box-shadow:0 3px 0 #2b1b3a; }
+        #screen-cow .cow-themes { position:absolute; right:10px; top:52px; display:flex; flex-direction:column; gap:8px; z-index:6; }
+        #screen-cow .cow-th { width:38px; height:38px; border-radius:50%; background:#fff; padding:0; display:grid; place-items:center; border:3px solid #2b1b3a; box-shadow:0 3px 0 #2b1b3a; cursor:pointer; }
+        #screen-cow .cow-th.on { background:#7bf06a; }
+        #screen-cow .cow-th svg { width:22px; height:22px; }
+        #screen-cow canvas#cowC { flex:1 1 auto; width:100%; min-height:0; display:block; position:relative; z-index:1; }
+        #screen-cow .cow-hud { position:absolute; left:0; right:0; top:54px; display:flex; flex-direction:column; align-items:center; gap:4px; pointer-events:none; transition:opacity .3s; z-index:4; }
+        #screen-cow .cow-hud.off { opacity:0; }
+        #screen-cow .cow-xb { background:linear-gradient(#ffe36a,#ffb52e); border:4px solid #2b1b3a; border-radius:22px; padding:0 18px; box-shadow:0 5px 0 #2b1b3a; }
+        #screen-cow #cowXv { font-size:40px; font-weight:900; color:#fff; text-shadow:-2px 0 #2b1b3a,2px 0 #2b1b3a,0 -2px #2b1b3a,0 2px #2b1b3a; }
+        #screen-cow #cowWv { font-size:14px; font-weight:900; color:#fff; text-shadow:-1.5px 0 #2b1b3a,1.5px 0 #2b1b3a,0 -1.5px #2b1b3a,0 1.5px #2b1b3a; }
+        #screen-cow .cow-trk { width:150px; height:10px; border:3px solid #2b1b3a; border-radius:8px; background:#fff8; overflow:hidden; }
+        #screen-cow #cowBar { height:100%; width:0; background:linear-gradient(#7bf06a,#2fbf4a); transition:width .4s; }
+        #screen-cow #cowLn { font-size:12px; font-weight:900; color:#fff; text-shadow:-1px 0 #2b1b3a,1px 0 #2b1b3a,0 -1px #2b1b3a,0 1px #2b1b3a; }
+        #screen-cow .cow-sheet { position:relative; z-index:5; padding:12px 12px 14px; display:grid; gap:8px; background:linear-gradient(#fff4cf,#ffdd8a); border:4px solid #2b1b3a; border-bottom:0; border-radius:26px 26px 0 0; box-shadow:0 -5px 0 rgba(0,0,0,.18); flex-shrink:0; }
+        #screen-cow .cow-sheet.hide { display:none; }
+        #screen-cow .cow-row { display:flex; gap:8px; align-items:center; }
+        #screen-cow button { font:inherit; color:#2b1b3a; cursor:pointer; }
+        #screen-cow .cow-btn { border:3px solid #2b1b3a; border-radius:16px; font-weight:900; box-shadow:0 5px 0 #2b1b3a; transition:transform .08s, box-shadow .08s; }
+        #screen-cow .cow-btn:active:not(:disabled) { transform:translateY(4px); box-shadow:0 1px 0 #2b1b3a; }
+        #screen-cow .cow-btn:disabled { opacity:.45; filter:grayscale(.5); }
+        #screen-cow .cow-step { width:52px; height:46px; font-size:24px; background:#fff; }
+        #screen-cow .cow-chip { flex:1; height:38px; font-size:15px; background:#fff; }
+        #screen-cow .cow-chip.on { background:#7bf06a; }
+        #screen-cow #cowBet { flex:1; text-align:center; font-weight:900; font-size:30px; }
+        #screen-cow .cow-go { background:linear-gradient(#8cf26a,#2fbf4a); color:#fff; font-size:18px; padding:12px; flex:1; text-shadow:-1.5px 0 #2b1b3a,1.5px 0 #2b1b3a,0 -1.5px #2b1b3a,0 1.5px #2b1b3a; display:flex; flex-direction:column; align-items:center; line-height:1.15; }
+        #screen-cow .cow-go small { font-size:12px; }
+        #screen-cow .cow-cash { background:linear-gradient(#ffc76a,#ff8a2a); color:#fff; font-size:18px; padding:12px; flex:1; text-shadow:-1.5px 0 #2b1b3a,1.5px 0 #2b1b3a,0 -1.5px #2b1b3a,0 1.5px #2b1b3a; display:flex; flex-direction:column; align-items:center; line-height:1.15; }
+        #screen-cow .cow-cash small { font-size:12px; }
+        #screen-cow .cow-note { font-size:12px; font-weight:700; text-align:center; opacity:.75; }
+        #screen-cow .cow-msg { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(30,15,50,.45); z-index:6; }
+        #screen-cow .cow-card { text-align:center; padding:24px 28px; border-radius:26px; background:#fff4cf; border:4px solid #2b1b3a; box-shadow:0 8px 0 #2b1b3a; min-width:270px; }
+        #screen-cow .cow-card h2 { margin:0 0 6px; font-size:26px; font-weight:900; }
+        #screen-cow .cow-card p { margin:0 0 16px; font-size:16px; font-weight:700; }
 
         /* ===== ПРАВИЛА ===== */
         #rulesModal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(5, 9, 20, 0.82); backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 20px; }
-        #rulesModal .rules-card { width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto; background: linear-gradient(160deg, rgba(22,30,48,.95), rgba(10,14,26,.95)); border: 1px solid rgba(160,220,255,.18); border-radius: 24px; padding: 20px 20px 16px; box-shadow: 0 24px 70px rgba(0,0,0,.7), inset 0 0 40px rgba(120,180,255,.06); scrollbar-width: none; }
+        #rulesModal .rules-card { width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto; background: linear-gradient(160deg, rgba(22,30,48,.95), rgba(10,14,26,.95)); border: 1px solid rgba(160,220,255,.18); border-radius: 24px; padding: 20px 20px 16px; box-shadow: 0 24px 70px rgba(0,0,0,.7); scrollbar-width: none; }
         #rulesModal .rules-card::-webkit-scrollbar { display: none; }
         #rulesModal .rules-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
         #rulesModal .rules-ico { width: 44px; height: 44px; flex: none; }
@@ -256,31 +298,15 @@
 </head>
 <body>
 
-    <div id="app-loader">
-        <div class="loader">
-            <div class="glow"></div>
-            <div class="label">GRAMLOOT</div>
-            <div class="bar"></div>
-            <span class="dot"></span>
-            <span class="dot"></span>
-            <span class="dot"></span>
-            <span class="dot"></span>
-        </div>
-    </div>
+    <div id="app-loader"><div class="loader"><div class="glow"></div><div class="label">GRAMLOOT</div><div class="bar"></div><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
 
     <div class="garland"></div>
     <canvas id="snow-layer"></canvas>
     <div id="toast-container"></div>
 
     <div class="top-bar">
-        <div class="profile-badge">
-            <div class="profile-avatar" id="avatar-initials">US</div>
-            <span id="username">Игрок</span>
-        </div>
-        <div class="stars-badge">
-            <span id="balance">0.00</span> GRAM
-            <div class="plus-btn" onclick="openDepositModal()">+</div>
-        </div>
+        <div class="profile-badge"><div class="profile-avatar" id="avatar-initials">US</div><span id="username">Игрок</span></div>
+        <div class="stars-badge"><span id="balance">0.00</span> GRAM<div class="plus-btn" onclick="openDepositModal()">+</div></div>
     </div>
 
     <!-- ЭКРАН 1: ИГРЫ -->
@@ -288,11 +314,7 @@
         <div class="menu-title">Arcade Hub <span class="frost">· Winter</span></div>
 
         <div class="card-banner" onclick="openGame('iceUpgrade')" style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(0, 242, 254, 0.4); box-shadow: 0 8px 30px rgba(0, 242, 254, 0.15); margin-bottom: 12px;">
-            <div class="card-content">
-                <h3>ICE UPGRADE</h3>
-                <p>Выбирай шанс, крути шайбу и умножай GRAM</p>
-                <span class="card-link" style="color: var(--neon-cyan);">Играть &rarr;</span>
-            </div>
+            <div class="card-content"><h3>ICE UPGRADE</h3><p>Выбирай шанс, крути шайбу и умножай GRAM</p><span class="card-link" style="color: var(--neon-cyan);">Играть &rarr;</span></div>
             <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('iceUpgrade')" title="Правила">?</button>
             <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
@@ -325,7 +347,6 @@
                     <polygon points="86,60 80,50 92,50" fill="#e0f2fe"/>
                 </svg>
             </div>
-
             <div class="card-box mines" onclick="openGame('mines')">
                 <div class="card-content"><h3>МИНЫ</h3><p>Найди кристаллы</p><span class="card-link">Играть &rarr;</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('mines')" title="Правила">?</button>
@@ -366,7 +387,6 @@
                     <path d="M60 47 v21" stroke="#b45309" stroke-width="2"/>
                 </svg>
             </div>
-
             <div class="card-box reis" onclick="openGame('reis')">
                 <div class="card-content"><h3>РЕЙС</h3><p>Взлетай и умножай GRAM</p><span class="card-link">Играть &rarr;</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('reis')" title="Правила">?</button>
@@ -389,118 +409,98 @@
             </div>
         </div>
 
-        <div class="card-box arena" onclick="openGame('arena')">
-            <div class="card-content">
-                <h3>ICE ARENA</h3>
-                <p>PvP-арена: сразись с реальными игроками. Таймер запускается при 2+ участниках.</p>
-                <span class="card-link">Играть &rarr;</span>
+        <div class="games-row-bottom">
+            <div class="card-box plinko" onclick="openGame('plinko')">
+                <div class="card-content"><h3>ПЛИНКО</h3><p>Бросай шарики и лови множители</p><span class="card-link" style="color:#bfe6ff;">Играть &rarr;</span></div>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('plinko')" title="Правила">?</button>
+                <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="plkPeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+                        <linearGradient id="plkBall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#3ec1ff"/><stop offset="1" stop-color="#ff2d95"/></linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="54" fill="#1a0838"/>
+                    <g fill="url(#plkPeg)">
+                        <circle cx="60" cy="30" r="4"/><circle cx="48" cy="44" r="4"/><circle cx="72" cy="44" r="4"/>
+                        <circle cx="36" cy="58" r="4"/><circle cx="60" cy="58" r="4"/><circle cx="84" cy="58" r="4"/>
+                        <circle cx="24" cy="72" r="4"/><circle cx="48" cy="72" r="4"/><circle cx="72" cy="72" r="4"/><circle cx="96" cy="72" r="4"/>
+                    </g>
+                    <g fill="#ffd23a" stroke="#0006" stroke-width="1">
+                        <rect x="14" y="88" width="14" height="14" rx="3"/><rect x="30" y="88" width="14" height="14" rx="3"/><rect x="46" y="88" width="14" height="14" rx="3"/><rect x="62" y="88" width="14" height="14" rx="3"/><rect x="78" y="88" width="14" height="14" rx="3"/><rect x="92" y="88" width="14" height="14" rx="3"/>
+                    </g>
+                    <g fill="#ff4d6d" stroke="#0006" stroke-width="1">
+                        <rect x="14" y="88" width="14" height="14" rx="3"/><rect x="92" y="88" width="14" height="14" rx="3"/>
+                    </g>
+                    <circle cx="58" cy="40" r="9" fill="url(#plkBall)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="55" cy="37" r="3" fill="#ffffffaa"/>
+                </svg>
             </div>
-            <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('arena')" title="Правила">?</button>
-            <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
-                <defs>
-                    <radialGradient id="arenaBg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
-                </defs>
-                <circle cx="60" cy="60" r="52" fill="url(#arenaBg)"/>
-                <circle cx="60" cy="60" r="42" fill="#0b0e14" stroke="rgba(59,130,246,.6)" stroke-width="3"/>
-                <path d="M60 18 A42 42 0 0 1 102 60 L60 60 Z" fill="#3b82f6" opacity=".55"/>
-                <path d="M60 18 A42 42 0 0 0 18 60 L60 60 Z" fill="#a855f7" opacity=".55"/>
-                <path d="M18 60 A42 42 0 0 0 60 102 L60 60 Z" fill="#10b981" opacity=".45"/>
-                <circle cx="60" cy="60" r="16" fill="#ffffff"/>
-                <circle cx="60" cy="60" r="8" fill="#0b0e14"/>
-                <path d="M54 60 h12 M60 54 v12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <div class="card-box cow" onclick="openGame('cow')">
+                <div class="card-content"><h3>КОРОВКА</h3><p>Переходи полосы и забирай икс</p><span class="card-link">Играть &rarr;</span></div>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('cow')" title="Правила">?</button>
+                <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="54" fill="#fff4cf"/>
+                    <path d="M18 78 Q60 68 102 78 L102 100 Q60 92 18 100 Z" fill="#74d457"/>
+                    <rect x="14" y="70" width="92" height="14" rx="7" fill="#4d5262"/>
+                    <g fill="#fff" stroke="#2b1b3a" stroke-width="3">
+                        <ellipse cx="56" cy="52" rx="24" ry="15"/>
+                    </g>
+                    <g fill="#2b1b3a">
+                        <ellipse cx="44" cy="46" rx="6" ry="4" transform="rotate(20 44 46)"/>
+                        <ellipse cx="66" cy="42" rx="5" ry="4" transform="rotate(-20 66 42)"/>
+                    </g>
+                    <g fill="#fff" stroke="#2b1b3a" stroke-width="3">
+                        <circle cx="82" cy="42" r="12"/>
+                        <ellipse cx="82" cy="50" rx="8" ry="6" fill="#ffb3c6"/>
+                    </g>
+                    <circle cx="78" cy="40" r="2" fill="#2b1b3a"/>
+                    <path d="M74 34 q-4 -8 2 -10" fill="none" stroke="#2b1b3a" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="34" y="62" width="8" height="16" rx="3" fill="#fff" stroke="#2b1b3a" stroke-width="3"/>
+                    <rect x="62" y="62" width="8" height="16" rx="3" fill="#fff" stroke="#2b1b3a" stroke-width="3"/>
+                </svg>
+            </div>
         </div>
     </div>
 
     <!-- ЭКРАН 2: ICE UPGRADE -->
     <div id="screen-iceUpgrade" class="screen">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button></div>
         <div class="menu-title" style="font-size: 18px; margin-bottom: 6px; text-align: center;">ICE UPGRADE</div>
         <div class="escape-container">
-            <div id="upgradeCanvasWrap" style="width: 90vw; max-width: 380px; aspect-ratio: 1 / 1; background: #080E18; border-radius: 28px; border: 2px solid rgba(0, 242, 254, 0.3); box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); overflow: hidden; position: relative; margin: 0 auto;">
-                <canvas id="upgradeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
-            </div>
-            <div class="glass-panel" style="width: 90vw; max-width: 380px; margin: 12px 0 4px 0;">
-                <div class="upgrade-stats-row">
-                    <span>Шанс: <span id="upgradeChanceVal" class="cyan-text">50</span>%</span>
-                    <span>Множитель: <span id="upgradeMultVal" class="amber-text">1.96x</span></span>
-                </div>
-                <input type="range" id="upgradeChanceRange" class="neon-slider" min="30" max="75" value="50" step="1" oninput="updateUpgradeChance(this.value)">
-            </div>
+            <div id="upgradeCanvasWrap" style="width: 90vw; max-width: 380px; aspect-ratio: 1 / 1; background: #080E18; border-radius: 28px; border: 2px solid rgba(0, 242, 254, 0.3); box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); overflow: hidden; position: relative; margin: 0 auto;"><canvas id="upgradeCanvas" style="width: 100%; height: 100%; display: block;"></canvas></div>
+            <div class="glass-panel" style="width: 90vw; max-width: 380px; margin: 12px 0 4px 0;"><div class="upgrade-stats-row"><span>Шанс: <span id="upgradeChanceVal" class="cyan-text">50</span>%</span><span>Множитель: <span id="upgradeMultVal" class="amber-text">1.96x</span></span></div><input type="range" id="upgradeChanceRange" class="neon-slider" min="30" max="75" value="50" step="1" oninput="updateUpgradeChance(this.value)"></div>
         </div>
         <div class="control-panel glass-panel" style="margin-top: 4px; width: 90vw; max-width: 380px;">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="multiplyUpgradeBet(0.5)">/2</button>
-                <button class="preset-btn" onclick="multiplyUpgradeBet(2)">x2</button>
-                <button class="preset-btn" onclick="maxUpgradeBet()">Max</button>
-            </div>
-            <div class="actions-row">
-                <div class="pill-box" style="width: 100%; background: rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.1);">
-                    <span>СТАВКА</span>
-                    <input type="number" id="upgradeBetInput" value="0.25" min="0.25" max="2.0" step="0.25" style="color: var(--neon-cyan); text-shadow: 0 0 5px rgba(0,242,254,0.5);">
-                    <span>GRAM</span>
-                </div>
-            </div>
-            <button class="main-action-btn" id="upgradeActionBtn" onclick="startIceUpgrade()" style="background: linear-gradient(135deg, #00f2fe, #4facfe); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.3); color: #000;">Сделать ставку</button>
+            <div class="presets-row"><button class="preset-btn" onclick="multiplyUpgradeBet(0.5)">/2</button><button class="preset-btn" onclick="multiplyUpgradeBet(2)">x2</button><button class="preset-btn" onclick="maxUpgradeBet()">Max</button></div>
+            <div class="actions-row"><div class="pill-box" style="width: 100%; background: rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.1);"><span>СТАВКА</span><input type="number" id="upgradeBetInput" value="0.25" min="0.25" max="2.0" step="0.25" style="color: var(--neon-cyan);"><span>GRAM</span></div></div>
+            <button class="main-action-btn" id="upgradeActionBtn" onclick="startIceUpgrade()" style="background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000;">Сделать ставку</button>
         </div>
     </div>
 
     <!-- ЭКРАН 3: ESCAPE -->
     <div id="screen-escape" class="screen">
         <div style="display: flex; justify-content: space-between; align-items: center; width: 90vw; max-width: 380px; margin: 0 auto 12px auto;">
-            <button class="back-btn" style="margin: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px); color: #94A3B8; font-weight: 700; border-radius: 12px; padding: 8px 14px; transition: 0.2s;" onclick="openScreen('games')">&larr; Назад</button>
-            <div style="display:flex;gap:8px;align-items:center;">
-                <button class="rules-btn-header" onclick="openRules('escape')">Правила</button>
-                <div id="escapeTopInfo" style="display: flex; align-items: center; background: rgba(18, 24, 38, 0.7); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 14px; font-weight: 800; font-size: 14px; color: #F8FAFC; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-                    <span id="escapeBalanceDisplay" style="color: #38BDF8; text-shadow: 0 0 10px rgba(56,189,248,0.4);">0.00 DEMO</span>
-                </div>
-            </div>
+            <button class="back-btn" style="margin: 0;" onclick="openScreen('games')">&larr; Назад</button>
+            <div style="display:flex;gap:8px;align-items:center;"><button class="rules-btn-header" onclick="openRules('escape')">Правила</button><div id="escapeTopInfo" style="display: flex; align-items: center; background: rgba(18, 24, 38, 0.7); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 14px; font-weight: 800; font-size: 14px; color: #F8FAFC;"><span id="escapeBalanceDisplay" style="color: #38BDF8;">0.00 DEMO</span></div></div>
         </div>
-        <div class="escape-container">
-            <div id="escapeCanvasWrap" style="position: relative; width: 90vw; max-width: 380px; height: 420px; background: #05070A; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; margin: 0 auto; box-shadow: 0 16px 40px rgba(0,0,0,0.7), inset 0 0 60px rgba(0,0,0,0.9);">
-                <canvas id="escapeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
-            </div>
-        </div>
-        <div class="control-panel" style="margin-top: 16px; width: 90vw; max-width: 380px; background: rgba(18, 24, 38, 0.65); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 12px 35px rgba(0,0,0,0.5);">
+        <div class="escape-container"><div id="escapeCanvasWrap" style="position: relative; width: 90vw; max-width: 380px; height: 420px; background: #05070A; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; margin: 0 auto;"><canvas id="escapeCanvas" style="width: 100%; height: 100%; display: block;"></canvas></div></div>
+        <div class="control-panel" style="margin-top: 16px; width: 90vw; max-width: 380px; background: rgba(18, 24, 38, 0.65); padding: 18px; border-radius: 24px;">
             <div class="presets-row" style="margin-bottom: 14px; gap: 8px;">
-                <button class="preset-btn" style="background: #1E293B; border: 1px solid rgba(255,255,255,0.05); color: #94A3B8; border-radius: 14px; font-weight: 800; font-size: 14px;" onclick="multiplyEscapeBet(0.5)">/2</button>
-                <button class="preset-btn" style="background: #1E293B; border: 1px solid rgba(255,255,255,0.05); color: #94A3B8; border-radius: 14px; font-weight: 800; font-size: 14px;" onclick="multiplyEscapeBet(2)">x2</button>
-                <div class="pill-box" style="flex: 2; background: rgba(13, 17, 23, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
-                    <input type="number" id="escapeBetInput" value="0.10" min="0.10" step="0.10" style="color: #F8FAFC; text-align: center; width: 100%; font-size: 18px; font-weight: 900; background: transparent; border: none; outline: none;">
-                </div>
-                <button class="preset-btn" style="background: #1E293B; border: 1px solid rgba(255,255,255,0.05); color: #F8FAFC; border-radius: 14px; font-weight: 800; font-size: 14px;" onclick="maxEscapeBet()">MAX</button>
+                <button class="preset-btn" onclick="multiplyEscapeBet(0.5)">/2</button><button class="preset-btn" onclick="multiplyEscapeBet(2)">x2</button>
+                <div class="pill-box" style="flex: 2;"><input type="number" id="escapeBetInput" value="0.10" min="0.10" step="0.10"></div>
+                <button class="preset-btn" onclick="maxEscapeBet()">MAX</button>
             </div>
-            <div style="display: flex; gap: 12px;">
-                <button class="main-action-btn" id="escapeActionBtn" onclick="startEscapeGame()" style="background: linear-gradient(180deg, #10B981 0%, #059669 100%); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; font-size: 18px; font-weight: 900; flex: 1; color: white;">Играть</button>
-            </div>
+            <div style="display: flex; gap: 12px;"><button class="main-action-btn" id="escapeActionBtn" onclick="startEscapeGame()">Играть</button></div>
         </div>
     </div>
 
     <!-- ЭКРАН 4: МИНЫ -->
     <div id="screen-mines" class="screen">
-        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <button class="rules-btn-header" onclick="openRules('mines')">Правила</button>
-        </div>
-        <div class="mines-info-bar">
-            <div>Множитель: <span id="minesMultiplier">1.00x</span></div>
-            <div>Выигрыш: <span id="minesWinAmount">0.00</span></div>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('mines')">Правила</button></div>
+        <div class="mines-info-bar"><div>Множитель: <span id="minesMultiplier">1.00x</span></div><div>Выигрыш: <span id="minesWinAmount">0.00</span></div></div>
         <div class="grid-container"><div class="grid" id="grid"></div></div>
         <div class="control-panel glass-panel" style="margin-top: 4px; width: 90vw; max-width: 380px;">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="setBetPercent(0.25)">25%</button>
-                <button class="preset-btn" onclick="setBetPercent(0.5)">50%</button>
-                <button class="preset-btn" onclick="setBetPercent(1)">MAX</button>
-                <button class="preset-btn" onclick="multiplyBet(2)">2x</button>
-            </div>
-            <div class="actions-row">
-                <div class="pill-box" style="background: rgba(0,0,0,0.4);"><span>СТАВКА</span><input type="number" id="betInput" value="0.25" min="0.25" step="0.25"></div>
-                <div class="pill-box" style="background: rgba(0,0,0,0.4);"><span>МИНЫ</span><input type="number" id="minesInput" value="3" min="1" max="24"></div>
-            </div>
+            <div class="presets-row"><button class="preset-btn" onclick="setBetPercent(0.25)">25%</button><button class="preset-btn" onclick="setBetPercent(0.5)">50%</button><button class="preset-btn" onclick="setBetPercent(1)">MAX</button><button class="preset-btn" onclick="multiplyBet(2)">2x</button></div>
+            <div class="actions-row"><div class="pill-box"><span>СТАВКА</span><input type="number" id="betInput" value="0.25" min="0.25" step="0.25"></div><div class="pill-box"><span>МИНЫ</span><input type="number" id="minesInput" value="3" min="1" max="24"></div></div>
             <button class="main-action-btn" id="actionBtn" onclick="startGame()">Сделать ставку</button>
         </div>
     </div>
@@ -512,195 +512,132 @@
     <!-- ЭКРАН 5: ПРОФИЛЬ -->
     <div id="screen-profile" class="screen">
         <div class="menu-title">Профиль</div>
-        <div class="profile-header-card">
-            <div class="profile-avatar-large" id="profile-avatar-large">US</div>
-            <div class="profile-user-info">
-                <h3 id="profile-name">Игрок</h3>
-                <p id="profile-username">@username</p>
-            </div>
-        </div>
+        <div class="profile-header-card"><div class="profile-avatar-large" id="profile-avatar-large">US</div><div class="profile-user-info"><h3 id="profile-name">Игрок</h3><p id="profile-username">@username</p></div></div>
         <div class="ref-card">
-            <div class="ref-title">Реферальная система</div>
-            <div class="ref-subtitle">Приглашайте друзей и получайте бонус</div>
-            <div class="ref-link-box">
-                <input type="text" id="refLinkInput" readonly value="">
-                <button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button>
-            </div>
-            <div class="ref-stats-row">
-                <div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div>
-                <div class="ref-stat-box"><h4 id="refEarned">0.00</h4><p>Заработано GRAM</p></div>
-            </div>
+            <div class="ref-title">Реферальная система</div><div class="ref-subtitle">Приглашайте друзей и получайте бонус</div>
+            <div class="ref-link-box"><input type="text" id="refLinkInput" readonly value=""><button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button></div>
+            <div class="ref-stats-row"><div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div><div class="ref-stat-box"><h4 id="refEarned">0.00</h4><p>Заработано GRAM</p></div></div>
             <button class="ref-claim-btn" onclick="claimRefRewards()">Забрать награду</button>
         </div>
         <div class="settings-card">
             <button id="demoModeToggleBtn" class="main-action-btn" style="margin-top: 12px; background: linear-gradient(135deg, #3b82f6, #1d4ed8);" onclick="toggleDemoMode()">Включить Демо-режим (Тест)</button>
             <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 10px;"><span>Пополнить баланс (TON / GRAM)</span><span style="color: var(--text-sec);">&rsaquo;</span></div>
             <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 10px; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);"><span style="color: var(--accent-gold);">Вывести средства</span><span style="color: var(--accent-gold);">&rsaquo;</span></div>
-            <div class="settings-item-row" style="cursor: default; margin-top: 8px;"><span>Звуки и вибро</span>
-                <label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label>
-            </div>
+            <div class="settings-item-row" style="cursor: default; margin-top: 8px;"><span>Звуки и вибро</span><label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label></div>
         </div>
     </div>
 
     <!-- ЭКРАН 6: АПГРЕЙД -->
     <div id="screen-upgrade" class="screen">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <button class="rules-btn-header" onclick="openRules('upgrade')">Правила</button>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('upgrade')">Правила</button></div>
         <div class="upg-app">
-            <div class="upg-stage-wrap">
-                <div class="stage" id="upg-stage">
-                    <div class="wheel" id="upg-wheel">
-                        <svg id="upg-svg" viewBox="-12 -12 344 344" aria-hidden="true">
-                            <defs>
-                                <radialGradient id="upgDisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2a2450"/><stop offset="1" stop-color="#08060f"/></radialGradient>
-                                <filter id="upgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
-                                <linearGradient id="upgPtrGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient>
-                            </defs>
-                            <circle id="upg-orbit" cx="160" cy="160" r="157" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="2 9"/>
-                            <circle cx="160" cy="160" r="146" fill="none" stroke="#120f20" stroke-width="18"/>
-                            <circle cx="160" cy="160" r="155" fill="none" stroke="rgba(255,255,255,.09)"/>
-                            <circle id="upg-zone" cx="160" cy="160" r="146" fill="none" stroke="#34f5a0" stroke-width="18" stroke-dasharray="0 1000" style="filter:drop-shadow(0 0 10px rgba(52,245,160,.95))"/>
-                            <circle id="upg-trail" cx="160" cy="160" r="146" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-dasharray="0 1000"/>
-                            <g id="upg-ticks" stroke="rgba(255,255,255,.28)" stroke-width="1.2"></g>
-                            <circle cx="160" cy="160" r="120" fill="url(#upgDisc)" stroke="rgba(255,255,255,.1)"/>
-                            <circle id="upg-aura" cx="160" cy="160" r="72" fill="#8b5cf6" opacity=".5" filter="url(#upgBlur)"/>
-                            <g id="upg-ptr">
-                                <path d="M150 -8 L170 -8 L160 12 Z" fill="url(#upgPtrGrad)" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
-                                <rect x="158.5" y="12" width="3" height="18" rx="1.5" fill="url(#upgPtrGrad)"/>
-                            </g>
-                        </svg>
-                        <div class="center" id="upg-center"></div>
-                    </div>
-                    <canvas id="upg-fx"></canvas>
-                </div>
-            </div>
-            <div class="chance" id="upg-chance">—</div>
-            <div class="sub" id="upg-sub"></div>
-            <div class="panel upg-glass">
-                <div class="row">
-                    <div class="stake">
-                        <button id="upg-dec" onclick="upgStep(-1)" aria-label="Меньше">−</button>
-                        <div class="in"><input id="upg-stake" inputmode="decimal" autocomplete="off" aria-label="Ставка" onchange="upgStakeInput()"></div>
-                        <button id="upg-inc" onclick="upgStep(1)" aria-label="Больше">+</button>
-                    </div>
-                    <button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)/2)">½</button>
-                    <button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)*2)">×2</button>
-                    <button class="mini" onclick="upgSetStake(999999)">MAX</button>
-                </div>
-                <button class="go" id="upg-go" onclick="upgStart()"></button>
-            </div>
-            <h3>Цель <small id="upg-range"></small></h3>
-            <div class="grid" id="upg-grid" onclick="(function(e){var b=e.target.closest('.card');if(!b||b.disabled)return;upgSelectGift(+b.dataset.i);})(event)"></div>
-            <p class="note">Цены обновляются каждые 2 часа. Доступны цели, при которых шанс от 0.5% до 95%.</p>
+            <div class="upg-stage-wrap"><div class="stage" id="upg-stage"><div class="wheel" id="upg-wheel"><svg id="upg-svg" viewBox="-12 -12 344 344" aria-hidden="true"><defs><radialGradient id="upgDisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2a2450"/><stop offset="1" stop-color="#08060f"/></radialGradient><filter id="upgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter><linearGradient id="upgPtrGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient></defs><circle id="upg-orbit" cx="160" cy="160" r="157" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="2 9"/><circle cx="160" cy="160" r="146" fill="none" stroke="#120f20" stroke-width="18"/><circle cx="160" cy="160" r="155" fill="none" stroke="rgba(255,255,255,.09)"/><circle id="upg-zone" cx="160" cy="160" r="146" fill="none" stroke="#34f5a0" stroke-width="18" stroke-dasharray="0 1000" style="filter:drop-shadow(0 0 10px rgba(52,245,160,.95))"/><circle id="upg-trail" cx="160" cy="160" r="146" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-dasharray="0 1000"/><g id="upg-ticks" stroke="rgba(255,255,255,.28)" stroke-width="1.2"></g><circle cx="160" cy="160" r="120" fill="url(#upgDisc)" stroke="rgba(255,255,255,.1)"/><circle id="upg-aura" cx="160" cy="160" r="72" fill="#8b5cf6" opacity=".5" filter="url(#upgBlur)"/><g id="upg-ptr"><path d="M150 -8 L170 -8 L160 12 Z" fill="url(#upgPtrGrad)" stroke="rgba(255,255,255,.6)" stroke-width="1"/><rect x="158.5" y="12" width="3" height="18" rx="1.5" fill="url(#upgPtrGrad)"/></g></svg><div class="center" id="upg-center"></div></div><canvas id="upg-fx"></canvas></div></div>
+            <div class="chance" id="upg-chance">—</div><div class="sub" id="upg-sub"></div>
+            <div class="panel upg-glass"><div class="row"><div class="stake"><button id="upg-dec" onclick="upgStep(-1)">−</button><div class="in"><input id="upg-stake" inputmode="decimal" onchange="upgStakeInput()"></div><button id="upg-inc" onclick="upgStep(1)">+</button></div><button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)/2)">½</button><button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)*2)">×2</button><button class="mini" onclick="upgSetStake(999999)">MAX</button></div><button class="go" id="upg-go" onclick="upgStart()"></button></div>
+            <h3>Цель <small id="upg-range"></small></h3><div class="grid" id="upg-grid" onclick="(function(e){var b=e.target.closest('.card');if(!b||b.disabled)return;upgSelectGift(+b.dataset.i);})(event)"></div><p class="note">Цены обновляются каждые 2 часа.</p>
         </div>
     </div>
 
     <!-- ЭКРАН 7: РЕЙС -->
-    <div id="screen-reis" class="screen" style="overflow:hidden; padding-bottom:0;">
+    <div id="screen-reis" class="screen" style="overflow:hidden; padding-bottom:0; display:none; flex-direction:column; min-height:0;">
         <div id="reis-screen" style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;min-height:0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px 2px;flex-shrink:0;">
-                <button class="back-btn" style="margin:0;" onclick="openScreen('games')">&larr; В меню</button>
-                <div style="display:flex;gap:8px;align-items:center;">
-                    <button class="rules-btn-header" onclick="openRules('reis')">Правила</button>
-                    <div style="background:rgba(20,8,36,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,214,170,.25);padding:6px 13px;border-radius:20px;font-weight:700;font-size:14px;"><span id="reis-bal">10.00</span> GRAM</div>
-                </div>
-            </div>
-            <div style="position:relative;flex:1 1 auto;min-height:160px;border-radius:24px;overflow:hidden;background:#0a0620;border:1px solid rgba(255,214,170,.15);">
-                <canvas id="reis-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
-                <div style="position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;">
-                    <div style="letter-spacing:6px;font-weight:700;font-size:12px;color:#ffe6c8;opacity:.9;">РЕЙС</div>
-                </div>
-                <div id="reis-hud" class="off" style="position:absolute;left:0;right:0;top:30px;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;">
-                    <div id="reis-xv" style="font-size:44px;font-weight:800;color:#fff4e0;text-shadow:0 0 24px #ffb35a,0 2px 10px #0009;">x1.00</div>
-                    <div id="reis-wv" style="font-size:14px;font-weight:700;color:#ffe2bd;">Забрать: 0.10 GRAM</div>
-                </div>
-                <div id="reis-msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,22,.45);backdrop-filter:blur(4px);">
-                    <div style="text-align:center;padding:24px 26px;border-radius:22px;background:rgba(24,10,44,.82);border:1px solid rgba(255,210,160,.28);box-shadow:0 20px 60px #000a;min-width:240px;">
-                        <h2 id="reis-mt" style="margin:0 0 6px;font-size:24px;font-weight:700;"></h2>
-                        <p id="reis-mp" style="margin:0 0 18px;color:#e5d6f5;font-size:14px;"></p>
-                        <button id="reis-again" class="main-action-btn" style="background:linear-gradient(135deg,#00f2fe,#4facfe);color:#000;" onclick="reisAgain()">Ещё раз</button>
-                    </div>
-                </div>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px 2px;flex-shrink:0;"><button class="back-btn" style="margin:0;" onclick="openScreen('games')">&larr; В меню</button><div style="display:flex;gap:8px;align-items:center;"><button class="rules-btn-header" onclick="openRules('reis')">Правила</button><div style="background:rgba(20,8,36,.55);border:1px solid rgba(255,214,170,.25);padding:6px 13px;border-radius:20px;font-weight:700;font-size:14px;"><span id="reis-bal">10.00</span> GRAM</div></div></div>
+            <div style="position:relative;flex:1 1 auto;min-height:160px;border-radius:24px;overflow:hidden;background:#0a0620;border:1px solid rgba(255,214,170,.15);"><canvas id="reis-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas><div style="position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;"><div style="letter-spacing:6px;font-weight:700;font-size:12px;color:#ffe6c8;opacity:.9;">РЕЙС</div></div><div id="reis-hud" class="off" style="position:absolute;left:0;right:0;top:30px;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;"><div id="reis-xv" style="font-size:44px;font-weight:800;color:#fff4e0;">x1.00</div><div id="reis-wv" style="font-size:14px;font-weight:700;color:#ffe2bd;">Забрать: 0.10 GRAM</div></div><div id="reis-msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,22,.45);"><div style="text-align:center;padding:24px 26px;border-radius:22px;background:rgba(24,10,44,.82);min-width:240px;"><h2 id="reis-mt"></h2><p id="reis-mp"></p><button id="reis-again" class="main-action-btn" onclick="reisAgain()">Ещё раз</button></div></div></div>
             <div id="reis-setup" class="glass-panel" style="margin-top:8px;display:grid;gap:8px;padding:10px;flex-shrink:0;">
-                <div style="display:flex;gap:8px;align-items:center;">
-                    <button class="preset-btn" onclick="reisBetStep(-0.1)">−</button>
-                    <div id="reis-bet" style="flex:1;text-align:center;font-weight:700;font-size:24px;color:var(--neon-amber);">0.1</div>
-                    <button class="preset-btn" onclick="reisBetStep(0.1)">+</button>
-                </div>
-                <div style="display:flex;gap:8px;">
-                    <button class="preset-btn chip" data-v="0.1" onclick="reisSetBet(0.1)">0.1</button>
-                    <button class="preset-btn chip" data-v="0.5" onclick="reisSetBet(0.5)">0.5</button>
-                    <button class="preset-btn chip" data-v="1" onclick="reisSetBet(1)">1</button>
-                    <button class="preset-btn chip" data-v="3" onclick="reisSetBet(3)">3</button>
-                </div>
-                <div id="reis-vest" class="settings-item-row" onclick="reisToggleVest()" style="cursor:pointer;justify-content:space-between;margin-top:0;">
-                    <span>Посадка на воду<br><small style="color:var(--text-sec);font-size:11px;">икс заберётся даже при падении</small></span>
-                    <span>+<b id="reis-vc" style="color:var(--neon-amber);">0.15</b> GRAM</span>
-                </div>
+                <div style="display:flex;gap:8px;align-items:center;"><button class="preset-btn" onclick="reisBetStep(-0.1)">−</button><div id="reis-bet" style="flex:1;text-align:center;font-weight:700;font-size:24px;color:var(--neon-amber);">0.1</div><button class="preset-btn" onclick="reisBetStep(0.1)">+</button></div>
+                <div style="display:flex;gap:8px;"><button class="preset-btn chip" data-v="0.1" onclick="reisSetBet(0.1)">0.1</button><button class="preset-btn chip" data-v="0.5" onclick="reisSetBet(0.5)">0.5</button><button class="preset-btn chip" data-v="1" onclick="reisSetBet(1)">1</button><button class="preset-btn chip" data-v="3" onclick="reisSetBet(3)">3</button></div>
+                <div id="reis-vest" class="settings-item-row" onclick="reisToggleVest()" style="cursor:pointer;justify-content:space-between;margin-top:0;"><span>Посадка на воду<br><small style="color:var(--text-sec);font-size:11px;">икс заберётся даже при падении</small></span><span>+<b id="reis-vc" style="color:var(--neon-amber);">0.15</b> GRAM</span></div>
                 <button id="reis-start" class="main-action-btn" onclick="reisStart()">Взлёт · 0.10 GRAM</button>
             </div>
         </div>
     </div>
 
-    <!-- ЭКРАН 8: ICE ARENA -->
-    <div id="screen-arena" class="screen">
-        <div class="arena-top">
-            <button class="back-btn" style="margin:0;" onclick="openScreen('games')">&larr; В меню</button>
-            <button class="rules-btn-header" onclick="openRules('arena')">Правила</button>
-        </div>
-        <div class="menu-title" style="font-size:18px;text-align:center;margin:6px 0 2px;">ICE ARENA</div>
-        <div class="arena-timer" id="arenaTimerText">Ожидание игроков...</div>
-        <div class="arena-bank">Банк: <span id="arenaTotalBank">0.00</span> GRAM</div>
-        <div class="arena-canvas-wrap">
-            <canvas id="arenaCanvas"></canvas>
-        </div>
-        <div class="arena-players-list" id="arenaPlayersList"></div>
-        <div class="glass-panel" style="margin-top:10px;display:grid;gap:8px;padding:10px;">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="setArenaBet(0.25)">0.25</button>
-                <button class="preset-btn" onclick="setArenaBet(0.5)">0.5</button>
-                <button class="preset-btn" onclick="setArenaBet(1)">1</button>
-                <button class="preset-btn" onclick="setArenaBet(5)">5</button>
+    <!-- ЭКРАН 8: ПЛИНКО -->
+    <div id="screen-plinko" class="screen">
+        <div class="plinko-wrap">
+            <div class="plinko-topbar">
+                <button class="back-btn" style="margin:0;background:rgba(20,8,44,.6);color:#f1eaff;border-color:rgba(138,92,255,.5);" onclick="openScreen('games')">&larr; Назад</button>
+                <div class="plinko-brand">ПЛИНКО</div>
+                <div class="plinko-right">
+                    <button class="plinko-ib" id="plinkoSnd" title="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="#cdb8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="plinkoWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+                    <button class="plinko-ib" onclick="openRules('plinko')" title="Правила">?</button>
+                    <div class="plinko-pill"><span id="plinkoBal">0.00</span> GRAM</div>
+                </div>
             </div>
-            <div class="pill-box" style="background: rgba(0,0,0,0.4);">
-                <span>СТАВКА</span>
-                <input type="number" id="arenaBetInput" value="0.25" min="0.25" step="0.25" style="color: var(--neon-cyan);">
-                <span>GRAM</span>
+            <div class="plinko-hist" id="plinkoHist"></div>
+            <canvas id="plinkoC"></canvas>
+            <div class="plinko-sheet" id="plinkoSheet">
+                <div class="plinko-seg" id="plinkoRisk"><button data-r="low">Низкий</button><button data-r="med" class="on">Средний</button><button data-r="high">Высокий</button></div>
+                <div class="plinko-seg" id="plinkoRowsel"><button data-n="8">8</button><button data-n="10">10</button><button data-n="12">12</button><button data-n="14">14</button><button data-n="16" class="on">16</button></div>
+                <div class="plinko-row">
+                    <button class="plinko-sm" id="plinkoHalf">½</button>
+                    <button class="plinko-sm" id="plinkoMinus">−</button>
+                    <div id="plinkoBet">0.1</div>
+                    <button class="plinko-sm" id="plinkoPlus">+</button>
+                    <button class="plinko-sm" id="plinkoDbl">×2</button>
+                </div>
+                <div class="plinko-row">
+                    <button id="plinkoDrop">БРОСИТЬ</button>
+                    <button id="plinkoAuto">АВТО</button>
+                </div>
+                <div class="plinko-note" id="plinkoInfo"></div>
             </div>
-            <button class="main-action-btn" id="arenaActionBtn">Поставить 0.25 GRAM</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 9: КОРОВКА -->
+    <div id="screen-cow" class="screen">
+        <div class="cow-wrap">
+            <div class="cow-bar">
+                <button class="back-btn" style="margin:0;background:#fff4cf;border:3px solid #2b1b3a;color:#2b1b3a;font-weight:900;box-shadow:0 3px 0 #2b1b3a;" onclick="openScreen('games')">&larr; Назад</button>
+                <div class="cow-brand">КОРОВКА</div>
+                <div class="cow-bal"><span id="cowBal">0.00</span> GRAM</div>
+            </div>
+            <div class="cow-themes" id="cowThemes">
+                <button class="cow-th on" data-t="day" title="День"><svg viewBox="0 0 24 24"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#2b1b3a" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="5" fill="#ffb52e" stroke="#2b1b3a" stroke-width="2"/></svg></button>
+                <button class="cow-th" data-t="night" title="Ночь"><svg viewBox="0 0 24 24"><path d="M19 15A8.5 8.5 0 0 1 9 5a8 8 0 1 0 10 10z" fill="#ffe36a" stroke="#2b1b3a" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                <button class="cow-th" data-t="winter" title="Зима"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" stroke="#2b1b3a" stroke-width="3.2" stroke-linecap="round"/><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" stroke="#bfe6ff" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="cow-hud off" id="cowHud">
+                <div class="cow-xb"><span id="cowXv">x1.00</span></div>
+                <div id="cowWv">0.00 GRAM</div>
+                <div class="cow-trk"><div id="cowBar"></div></div>
+                <div id="cowLn">Полоса 0 из 25</div>
+            </div>
+            <div class="cow-msg" id="cowMsg"><div class="cow-card"><h2 id="cowMt"></h2><p id="cowMp"></p><button class="cow-btn cow-go" id="cowAgain" style="width:100%">Ещё раз</button></div></div>
+            <canvas id="cowC"></canvas>
+            <div class="cow-sheet" id="cowSetup">
+                <div class="cow-row"><button class="cow-btn cow-step" id="cowM">−</button><div id="cowBet">0.1</div><button class="cow-btn cow-step" id="cowP">+</button></div>
+                <div class="cow-row" id="cowChips"><button class="cow-btn cow-chip" data-v="0.1">0.1</button><button class="cow-btn cow-chip" data-v="0.5">0.5</button><button class="cow-btn cow-chip" data-v="1">1</button><button class="cow-btn cow-chip" data-v="3">3</button></div>
+                <div class="cow-row"><button class="cow-btn cow-go" id="cowStart">Играть</button></div>
+                <div class="cow-note">Ставка 0.1–3 GRAM · 25 полос · забирай икс в любой момент</div>
+            </div>
+            <div class="cow-sheet hide" id="cowPlay">
+                <div class="cow-row">
+                    <button class="cow-btn cow-cash" id="cowCash">ЗАБРАТЬ</button>
+                    <button class="cow-btn cow-go" id="cowFwd">ШАГ</button>
+                </div>
+                <div class="cow-note" id="cowChance"></div>
+            </div>
         </div>
     </div>
 
     <!-- МОДАЛКА ОПЛАТЫ -->
-    <div id="depositModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(5, 9, 20, 0.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
+    <div id="depositModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3>
-                <span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3><span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
             <p style="margin:0; font-size:12px; color:var(--text-sec);">Курс 1 к 1 (1 TON = 1 GRAM). Выберите сумму:</p>
             <div id="ton-connect-button" style="display:flex; justify-content:center; margin: 5px 0; width: 100%;"></div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <button class="preset-btn" onclick="selectDepositTon(1.0)">1 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(5.0)">5 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(10.0)">10 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(50.0)">50 GRAM</button>
-            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;"><button class="preset-btn" onclick="selectDepositTon(1.0)">1 GRAM</button><button class="preset-btn" onclick="selectDepositTon(5.0)">5 GRAM</button><button class="preset-btn" onclick="selectDepositTon(10.0)">10 GRAM</button><button class="preset-btn" onclick="selectDepositTon(50.0)">50 GRAM</button></div>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4);"><span>GRAM</span><input type="number" id="customTonInput" value="1.0" min="0.1" step="0.1"><span>СУММА</span></div>
             <button class="main-action-btn" onclick="sendTonDeposit()">Оплатить</button>
         </div>
     </div>
 
     <!-- МОДАЛКА ВЫВОДА -->
-    <div id="withdrawModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(5, 9, 20, 0.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
+    <div id="withdrawModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 style="margin:0; font-size:18px;">Вывод средств</h3>
-                <span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
             <p style="margin:0; font-size:12px; color:var(--text-sec);">Минимальная сумма: 100 GRAM.</p>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); justify-content: space-between; padding: 10px 15px;"><span>СУММА</span><input type="number" id="withdrawAmountInput" placeholder="100" min="100" step="1" style="width:100px; text-align:right; font-size:16px; color:#fff; background:transparent; border:none; outline:none;"></div>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); flex-direction: column; align-items: flex-start;"><span style="margin-bottom: 5px;">АДРЕС КОШЕЛЬКА TON</span><input type="text" id="withdrawWalletInput" placeholder="UQ..." style="width:100%; text-align:left; font-size:13px; color:#fff; background:transparent; border:none; outline:none;"></div>
@@ -708,41 +645,20 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ПОБЕДЫ АРЕНЫ -->
-    <div id="arenaWinModal" style="display:none; position:fixed; inset:0; z-index:10001; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); justify-content:center; align-items:center; padding:20px;">
-        <div class="glass-panel" style="width:100%; max-width:340px; text-align:center; display:flex; flex-direction:column; gap:12px;">
-            <h3 id="winModalTitleText" style="margin:0; font-size:22px; font-weight:900;">ПОБЕДА!</h3>
-            <div style="font-size:14px; color:var(--text-sec);">Победитель: <b id="winModalBadgeText" style="color:#fff;">—</b></div>
-            <div id="winModalAmountText" style="font-size:36px; font-weight:900; color:#34f5a0; text-shadow:0 0 20px rgba(52,245,160,.5);">+0.00 GRAM</div>
-            <button class="main-action-btn" onclick="closeArenaWinModal()">Закрыть</button>
-        </div>
-    </div>
-
     <!-- МОДАЛКА ПРАВИЛ -->
     <div id="rulesModal" onclick="if(event.target===this) closeRules()">
         <div class="rules-card">
-            <div class="rules-head">
-                <svg class="rules-ico" id="rulesIco" viewBox="0 0 120 120" aria-hidden="true"></svg>
-                <div>
-                    <h2 class="rules-title" id="rulesTitle">Правила</h2>
-                    <p class="rules-sub" id="rulesSub"></p>
-                </div>
-            </div>
+            <div class="rules-head"><svg class="rules-ico" id="rulesIco" viewBox="0 0 120 120" aria-hidden="true"></svg><div><h2 class="rules-title" id="rulesTitle">Правила</h2><p class="rules-sub" id="rulesSub"></p></div></div>
             <ul id="rulesList"></ul>
             <button class="rules-close" onclick="closeRules()">Понятно</button>
         </div>
     </div>
 
-    <svg width="0" height="0" style="position:absolute"><defs>
-        <symbol id="c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7fff"/><path d="M6.6 7.2h10.8c.5 0 .8.5.6.9l-5.1 9.4c-.2.4-.8.4-1 0L6 8.1c-.2-.4.1-.9.6-.9zm5.4 1.5v7.2m0-7.2H7.9m4.1 0h4.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    </defs></svg>
+    <svg width="0" height="0" style="position:absolute"><defs><symbol id="c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7fff"/><path d="M6.6 7.2h10.8c.5 0 .8.5.6.9l-5.1 9.4c-.2.4-.8.4-1 0L6 8.1c-.2-.4.1-.9.6-.9zm5.4 1.5v7.2m0-7.2H7.9m4.1 0h4.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
 
     <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
     <div class="nav-bar">
-        <button class="nav-item active" onclick="switchNav('games', this)">
-            <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-            <span>Игры</span>
-        </button>
+        <button class="nav-item active" onclick="switchNav('games', this)"><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg><span>Игры</span></button>
         <button class="nav-item" onclick="switchNav('tasks', this)"><svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><span>Задачи</span></button>
         <button class="nav-item" onclick="switchNav('inventory', this)"><svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4zm10 15H4V8h16v11z"/></svg><span>Инвентарь</span></button>
         <button class="nav-item" onclick="switchNav('leaders', this)"><svg viewBox="0 0 24 24"><path d="M16 11V3H8v8H2v2h2v8h16v-8h2v-2h-6zm-6-6h4v14h-4V5zm-6 8h2v6H4v-6zm16 6h-2v-6h2v6z"/></svg><span>Лидеры</span></button>
@@ -752,132 +668,37 @@
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
             if (window.Telegram && window.Telegram.WebApp) {
-                window.Telegram.WebApp.ready();
-                window.Telegram.WebApp.expand();
+                window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand();
                 try {
                     const initData = window.Telegram.WebApp.initData;
                     if (initData) {
                         const res = await fetch('/api/balance', { method: 'GET', headers: { 'Authorization': initData } });
-                        if (res.ok) {
-                            const data = await res.json();
-                            const balElem = document.getElementById('balance');
-                            const demoBalElem = document.getElementById('escapeBalanceDisplay');
-                            if(balElem) balElem.innerText = (data.balance || 0).toFixed(2);
-                            if(demoBalElem) demoBalElem.innerText = (data.demo_balance || 0).toFixed(2) + ' DEMO';
-                            window.userBalance = data.balance;
-                            window.demoBalance = data.demo_balance;
-                        }
+                        if (res.ok) { const data = await res.json(); const balElem = document.getElementById('balance'); const demoBalElem = document.getElementById('escapeBalanceDisplay'); if(balElem) balElem.innerText = (data.balance || 0).toFixed(2); if(demoBalElem) demoBalElem.innerText = (data.demo_balance || 0).toFixed(2) + ' DEMO'; window.userBalance = data.balance; window.demoBalance = data.demo_balance; }
                     }
                 } catch (error) { console.error("Ошибка синхронизации баланса:", error); }
             }
         });
-
         window.openWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'flex'; };
         window.closeWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'none'; };
-
-        window.submitWithdraw = async function() {
-            const amountInput = document.getElementById('withdrawAmountInput').value;
-            const walletInput = document.getElementById('withdrawWalletInput').value;
-            const amount = parseFloat(amountInput);
-            if (isNaN(amount) || amount < 100) { if(window.showToast) window.showToast('Минимальная сумма вывода: 100 GRAM', false); return; }
-            if (!walletInput || walletInput.trim().length < 20) { if(window.showToast) window.showToast('Введите корректный адрес кошелька', false); return; }
-            if(window.showToast) window.showToast('Создание заявки...', true);
-            try {
-                const initData = window.Telegram.WebApp.initData;
-                const res = await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': initData }, body: JSON.stringify({ amount: amount, wallet: walletInput.trim() }) });
-                const data = await res.json();
-                if (res.ok) {
-                    document.getElementById('balance').innerText = (data.new_balance || 0).toFixed(2);
-                    window.userBalance = data.new_balance;
-                    if(window.showToast) window.showToast('Заявка принята! Ожидайте в боте.', true);
-                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-                    closeWithdrawModal();
-                    document.getElementById('withdrawAmountInput').value = '';
-                } else {
-                    if(window.showToast) window.showToast(data.error || 'Ошибка при создании заявки', false);
-                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
-                }
-            } catch (e) { if(window.showToast) window.showToast('Ошибка сети. Попробуйте позже.', false); }
-        };
+        window.submitWithdraw = async function() { const a = parseFloat(document.getElementById('withdrawAmountInput').value); const w = document.getElementById('withdrawWalletInput').value; if (isNaN(a) || a < 100) { if(window.showToast) window.showToast('Минимальная сумма вывода: 100 GRAM', false); return; } if (!w || w.trim().length < 20) { if(window.showToast) window.showToast('Введите корректный адрес кошелька', false); return; } if(window.showToast) window.showToast('Создание заявки...', true); try { const res = await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': window.Telegram.WebApp.initData }, body: JSON.stringify({ amount: a, wallet: w.trim() }) }); const data = await res.json(); if (res.ok) { document.getElementById('balance').innerText = (data.new_balance || 0).toFixed(2); window.userBalance = data.new_balance; if(window.showToast) window.showToast('Заявка принята! Ожидайте в боте.', true); closeWithdrawModal(); document.getElementById('withdrawAmountInput').value = ''; } else { if(window.showToast) window.showToast(data.error || 'Ошибка', false); } } catch (e) { if(window.showToast) window.showToast('Ошибка сети. Попробуйте позже.', false); } };
 
         const RULES = {
-            iceUpgrade: { title: "ICE UPGRADE", sub: "Шанс × Множитель", rules: [
-                "Выбери шанс от 30% до 75% — чем меньше шанс, тем выше множитель.",
-                "Ставка списывается сразу, выплата = ставка × множитель.",
-                "Победа: случайное число ≤ выбранного шанса.",
-                "Минимальная ставка — 0.25 GRAM, максимум — 2.0 GRAM.",
-                "Играй в демо-режиме, чтобы потренироваться без риска."
-            ]},
-            escape: { title: "ESCAPE", sub: "Побег из кольца", rules: [
-                "Сделай ставку и запусти побег.",
-                "Шанс побега — 40%. При победе множитель 1.20×–3.50×.",
-                "При поражении ставка сгорает.",
-                "Ставка списывается при старте, выплата — в конце.",
-                "Минимальная ставка — 0.10 GRAM."
-            ]},
-            mines: { title: "МИНЫ", sub: "Найди кристаллы", rules: [
-                "Выбери ставку и количество мин (1–24).",
-                "Открывай клетки: безопасные увеличивают множитель, мина забирает ставку.",
-                "Забери выигрыш в любой момент кнопкой «Забрать».",
-                "Чем больше мин — тем выше множитель за каждую клетку.",
-                "Максимальный множитель — при открытии всех безопасных клеток."
-            ]},
-            upgrade: { title: "АПГРЕЙД", sub: "Колесо подарков", rules: [
-                "Выбери ставку и цель — подарок из списка.",
-                "Шанс = ставка / цена подарка (от 0.5% до 95%).",
-                "Крути колесо: если стрелка в зелёной зоне — подарок твой.",
-                "Подарки попадают в твой инвентарь в боте.",
-                "Цены обновляются каждые 2 часа с Fragment."
-            ]},
-            reis: { title: "РЕЙС", sub: "Взлетай и умножай", rules: [
-                "Сделай ставку и нажми «Взлёт» — ставка списывается сразу.",
-                "В полёте собирай монеты и множители, избегай мин (−50%).",
-                "«Посадка на воду» (жилет) страхует от падения в воду, но макс. икс — 10.",
-                "Чем выше икс — тем ниже шанс сесть на платформу (падение = ставка сгорает).",
-                "Выплата = ставка × икс в момент посадки. Икс может быть меньше 1."
-            ]},
-            arena: { title: "ICE ARENA", sub: "PvP-арена", rules: [
-                "Сделай ставку и присоединись — нужно минимум 2 реальных игрока.",
-                "Как только в комнате 2+ игрока, запускается таймер 15 сек.",
-                "Шанс победы пропорционален твоей доле в общем банке.",
-                "Комиссия дома — 5%: победитель получает 95% банка.",
-                "Если ты один — таймер не идёт, ставку можно вернуть (закрой экран — ставка вернётся)."
-            ]}
+            iceUpgrade: { title: "ICE UPGRADE", sub: "Шанс × Множитель", rules: ["Выбери шанс 30–75%, чем меньше — тем выше множитель.", "Ставка списывается сразу, выплата = ставка × множитель.", "Победа: случайное число ≤ шанса.", "Ставка 0.25–2.0 GRAM.", "Демо-режим для тренировки."] },
+            escape: { title: "ESCAPE", sub: "Побег из кольца", rules: ["Сделай ставку и запусти побег.", "Шанс побега 40%, множитель 1.20–3.50.", "При поражении ставка сгорает.", "Ставка списывается при старте.", "Минимальная ставка 0.10 GRAM."] },
+            mines: { title: "МИНЫ", sub: "Найди кристаллы", rules: ["Выбери ставку и число мин (1–24).", "Безопасные клетки увеличивают множитель, мина забирает ставку.", "Забери выигрыш кнопкой «Забрать».", "Больше мин — выше множитель.", "Максимум — при открытии всех безопасных."] },
+            upgrade: { title: "АПГРЕЙД", sub: "Колесо подарков", rules: ["Выбери ставку и цель-подарок.", "Шанс = ставка / цена подарка (0.5–95%).", "Стрелка в зелёной зоне — подарок твой.", "Подарки попадают в инвентарь в боте.", "Цены обновляются каждые 2 часа."] },
+            reis: { title: "РЕЙС", sub: "Взлетай и умножай", rules: ["Ставка списывается при взлёте.", "Собирай монеты и множители, избегай мин (−50%).", "Жилет страхует от воды, но макс. икс — 10.", "Чем выше икс — тем ниже шанс сесть.", "Выплата = ставка × икс. Икс может быть < 1."] },
+            plinko: { title: "ПЛИНКО", sub: "Шарики и множители", rules: ["Выбери ставку, число рядов (8–16) и риск.", "Шарик падает по бинам 50/50; крайние секции — высокие множители, но редкие.", "RTP 97%, выплата = ставка × множитель секции.", "«АВТО» — серия бросков подряд.", "Чем выше риск — тем больше разброс множителей."] },
+            cow: { title: "КОРОВКА", sub: "Переходи полосы", rules: ["Ставка списывается при старте.", "Коровка прыгает на следующую полосу — шанс падает с каждой полосой (от 94% до ~43%).", "Сбила машина — ставка сгорает.", "«Забрать» в любой момент: выплата = ставка × икс полосы.", "Дошла до финиша (25 полос) — максимальный икс."] }
         };
-
-        window.openRules = function(game) {
-            const r = RULES[game]; if (!r) return;
-            document.getElementById('rulesTitle').textContent = r.title;
-            document.getElementById('rulesSub').textContent = r.sub;
-            const list = document.getElementById('rulesList');
-            list.innerHTML = r.rules.map((t, i) => '<li><span class="dot">' + (i + 1) + '</span><span>' + t + '</span></li>').join("");
-            const ico = document.getElementById('rulesIco');
-            ico.innerHTML = "";
-            const src = document.querySelector('#screen-games .card-box.' + ({iceUpgrade:'card-banner', escape:'escape', mines:'mines', upgrade:'upgrade', reis:'reis', arena:'arena'}[game] + ' .cover'))
-                     || document.querySelector('#screen-games .card-banner .cover');
-            if (src) ico.innerHTML = src.innerHTML;
-            document.getElementById('rulesModal').style.display = 'flex';
-        };
+        window.openRules = function(game) { const r = RULES[game]; if (!r) return; document.getElementById('rulesTitle').textContent = r.title; document.getElementById('rulesSub').textContent = r.sub; const list = document.getElementById('rulesList'); list.innerHTML = r.rules.map((t, i) => '<li><span class="dot">' + (i + 1) + '</span><span>' + t + '</span></li>').join(""); const ico = document.getElementById('rulesIco'); ico.innerHTML = ""; const map = { iceUpgrade: '.card-banner .cover', escape: '.card-box.escape .cover', mines: '.card-box.mines .cover', upgrade: '.card-box.upgrade .cover', reis: '.card-box.reis .cover', plinko: '.card-box.plinko .cover', cow: '.card-box.cow .cover' }; const src = document.querySelector('#screen-games ' + (map[game] || '.card-banner .cover')); if (src) ico.innerHTML = src.innerHTML; document.getElementById('rulesModal').style.display = 'flex'; };
         window.closeRules = function() { document.getElementById('rulesModal').style.display = 'none'; };
 
-        (function snow() {
-            const cv = document.getElementById('snow-layer'); const ctx = cv.getContext('2d');
-            let W = 0, H = 0, flakes = [];
-            const dpr = Math.min(2, window.devicePixelRatio || 1);
-            function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-            function makeFlakes() { const n = Math.round((W * H) / 26000); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, sp: 0.3 + Math.random() * 0.9, drift: (Math.random() - 0.5) * 0.4, ph: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 })); }
-            function loop(t) { ctx.clearRect(0, 0, W, H); for (const f of flakes) { f.y += f.sp; f.x += f.drift + Math.sin(t / 1400 + f.ph) * 0.35; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; ctx.beginPath(); ctx.fillStyle = 'rgba(234,246,255,' + f.a + ')'; ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); } requestAnimationFrame(loop); }
-            function init() { resize(); makeFlakes(); requestAnimationFrame(loop); }
-            window.addEventListener('resize', () => { resize(); makeFlakes(); });
-            init();
-        })();
+        (function snow() { const cv = document.getElementById('snow-layer'), ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = []; const dpr = Math.min(2, window.devicePixelRatio || 1); function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); } function makeFlakes() { const n = Math.round((W * H) / 26000); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, sp: 0.3 + Math.random() * 0.9, drift: (Math.random() - 0.5) * 0.4, ph: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 })); } function loop(t) { ctx.clearRect(0, 0, W, H); for (const f of flakes) { f.y += f.sp; f.x += f.drift + Math.sin(t / 1400 + f.ph) * 0.35; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; ctx.beginPath(); ctx.fillStyle = 'rgba(234,246,255,' + f.a + ')'; ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); } requestAnimationFrame(loop); } function init() { resize(); makeFlakes(); requestAnimationFrame(loop); } window.addEventListener('resize', () => { resize(); makeFlakes(); }); init(); })();
 
-        (function hideLoader() {
-            const loader = document.getElementById('app-loader'); if (!loader) return;
-            setTimeout(() => { loader.classList.add('hide'); setTimeout(() => { loader.style.display = 'none'; }, 700); }, 5000);
-        })();
+        (function hideLoader() { const loader = document.getElementById('app-loader'); if (!loader) return; setTimeout(() => { loader.classList.add('hide'); setTimeout(() => { loader.style.display = 'none'; }, 700); }, 5000); })();
     </script>
 
-    <script type="module" src="./main.js?v=2040"></script>
+    <script type="module" src="./main.js?v=2045"></script>
 </body>
 </html>

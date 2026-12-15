@@ -19,8 +19,8 @@ window.openScreen = window.openScreen || function(screenName) {
 };
 window.openGame = window.openGame || function(gameName) {
     window.openScreen(gameName);
-    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js', arena: './arena.js' };
-    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals', arena: 'initArenaOnOpen' };
+    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js', arena: './arena.js', plinko: './plinko.js', cow: './cow.js' };
+    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals', arena: 'initArenaOnOpen', plinko: 'resetPlinkoVisuals', cow: 'resetCowVisuals' };
     if (mods[gameName]) {
         import(mods[gameName]).then(m => { if (m[fns[gameName]]) m[fns[gameName]](); }).catch(e => console.log(e));
     }
@@ -63,11 +63,35 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     }
 }
 
-// ===== MOCK API с поддержкой demo_balance =====
+// ===== MOCK API =====
+const MOCK_PLINKO_HT = {
+    8: { low: [5.6, 2.1, 1.1, 1, .5], med: [13, 3, 1.3, .7, .4], high: [29, 4, 1.5, .3, .2] },
+    10: { low: [8.9, 3, 1.4, 1.1, 1, .5], med: [22, 5, 2, 1.4, .6, .4], high: [76, 10, 3, .9, .3, .2] },
+    12: { low: [10, 3, 1.6, 1.4, 1.1, 1, .5], med: [33, 11, 4, 2, 1.1, .6, .3], high: [170, 24, 8.1, 2, .7, .2, .2] },
+    14: { low: [7.1, 4, 1.9, 1.4, 1.3, 1.1, 1, .5], med: [58, 15, 7, 4, 1.9, 1, .5, .2], high: [420, 56, 18, 5, 1.9, .3, .2, .2] },
+    16: { low: [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, .5], med: [110, 41, 10, 5, 3, 1.5, 1, .5, .3], high: [1000, 130, 26, 9, 4, 2, .2, .2, .2] }
+};
+const MOCK_PLINKO_TARGET = 0.97;
+function _mockPlinkoRound(v) { if (v >= 100) return Math.round(v); if (v >= 10) return Math.round(v * 10) / 10; return Math.round(v * 100) / 100; }
+function _mockPlinkoTable(rows, risk) {
+    const h = MOCK_PLINKO_HT[rows][risk];
+    const m = h.concat(h.slice(0, -1).reverse());
+    const probs = m.map((_, i) => { let r = 1; for (let k = 1; k <= i; k++) r = r * (rows - k + 1) / k; return r / Math.pow(2, rows); });
+    const raw = m.reduce((a, v, i) => a + v * probs[i], 0);
+    const sc = MOCK_PLINKO_TARGET / raw;
+    return m.map(v => _mockPlinkoRound(v * sc));
+}
+const MOCK_COW_N = 25;
+const MOCK_COW_XS = [1.0];
+{ let acc = 1; for (let k = 1; k <= MOCK_COW_N; k++) { acc *= (0.94 - 0.51 * Math.pow((k - 1) / 24, 2.2)); MOCK_COW_XS.push(0.97 / acc); } }
+const MOCK_SELL_RATE = 0.90;
+
 function mockApi(endpoint, payload, method) {
     const st = mockLoad();
     if (st.balance === undefined) { st.balance = 100; st.demo_balance = 1000; st.inventory = st.inventory || []; mockSave(st); }
     if (st.demo_balance === undefined) { st.demo_balance = 1000; mockSave(st); }
+    if (!st.reisActive) st.reisActive = null;
+    if (!st.cowActive) st.cowActive = null;
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
@@ -81,34 +105,89 @@ function mockApi(endpoint, payload, method) {
         if (amt > st.balance) return Promise.resolve(fail("Недостаточно средств"));
         st.balance -= amt; mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance });
     }
+
+    // --- МИНЫ ---
     if (endpoint === '/api/mines/start') {
         const bet = Number(payload?.bet || 0);
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
         setBal(getBal() - bet); mockSave(st);
         return Promise.resolve({ status: 'started', new_balance: getBal() });
     }
+
+    // --- РЕЙС ---
     if (endpoint === '/api/reis/bet') {
-        const bet = Number(payload?.bet || 0);
-        if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
-        setBal(getBal() - bet);
+        const cost = Number(payload?.cost ?? payload?.bet ?? 0);
+        const base_bet = Number(payload?.base_bet ?? cost);
+        if (getBal() < cost) return Promise.resolve(fail("Insufficient funds"));
+        if (st.reisActive) return Promise.resolve(fail("У вас уже есть активный полёт"));
+        setBal(getBal() - cost);
+        st.reisActive = { cost, base_bet, is_demo: isDemo };
         mockSave(st);
         return Promise.resolve({ status: 'success', new_balance: getBal() });
     }
     if (endpoint === '/api/reis/play') {
-        const bet = Number(payload?.bet || 0);
+        if (!st.reisActive) return Promise.resolve(fail("Сначала сделайте ставку"));
         const landed = !!payload?.landed;
-        const collectedMult = Math.max(0, Math.min(200, Number(payload?.collected_multiplier ?? 1)));
-        const payout = landed ? Math.round(bet * collectedMult * 100) / 100 : 0;
-        if (landed && payout > 0) setBal(getBal() + payout);
+        const mult = Math.max(0, Math.min(200, Number(payload?.collected_multiplier ?? 1)));
+        const base_bet = st.reisActive.base_bet;
+        const isD = st.reisActive.is_demo;
+        const payout = landed ? Math.round(base_bet * mult * 100) / 100 : 0;
+        if (landed && payout > 0) { if (isD) st.demo_balance += payout; else st.balance += payout; }
+        st.reisActive = null;
         mockSave(st);
-        return Promise.resolve({
-            status: 'success',
-            is_win: payout > 0,
-            multiplier: landed ? collectedMult : 0,
-            win_amount: payout,
-            new_balance: getBal()
-        });
+        return Promise.resolve({ status: 'success', is_win: payout > 0, multiplier: landed ? mult : 0, win_amount: payout, new_balance: isD ? st.demo_balance : st.balance });
     }
+
+    // --- ПЛИНКО ---
+    if (endpoint === '/api/plinko/play') {
+        const bet = Number(payload?.bet || 0), rows = Number(payload?.rows || 16), risk = payload?.risk || 'med';
+        if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
+        setBal(getBal() - bet);
+        const bits = Array.from({ length: rows }, () => Math.random() < 0.5 ? 1 : 0);
+        const slot = bits.reduce((a, b) => a + b, 0);
+        const table = _mockPlinkoTable(rows, risk);
+        const mult = table[slot];
+        const payout = Math.round(bet * mult * 100) / 100;
+        setBal(getBal() + payout);
+        mockSave(st);
+        return Promise.resolve({ status: 'success', bits, slot, mult, payout, new_balance: getBal() });
+    }
+
+    // --- КОРОВКА ---
+    if (endpoint === '/api/cow/start') {
+        if (st.cowActive) return Promise.resolve(fail("У вас уже есть активная игра"));
+        const bet = Number(payload?.bet || 0);
+        if (bet < 0.1 || bet > 3) return Promise.resolve(fail("Invalid params"));
+        if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
+        setBal(getBal() - bet);
+        st.cowActive = { bet, step: 0, is_demo: isDemo };
+        mockSave(st);
+        return Promise.resolve({ status: 'success', new_balance: getBal() });
+    }
+    if (endpoint === '/api/cow/step') {
+        if (!st.cowActive) return Promise.resolve(fail("Сначала начните игру"));
+        const step = Number(payload?.step || 0);
+        if (step !== st.cowActive.step + 1 || step > MOCK_COW_N) return Promise.resolve(fail("Invalid params"));
+        const pr = 0.94 - 0.51 * Math.pow((step - 1) / 24, 2.2);
+        const passed = Math.random() < pr;
+        if (passed) st.cowActive.step = step;
+        else st.cowActive = null;
+        mockSave(st);
+        return Promise.resolve({ pass: passed, step, next_x: passed ? MOCK_COW_XS[step] : null });
+    }
+    if (endpoint === '/api/cow/cash') {
+        if (!st.cowActive) return Promise.resolve(fail("Нет активной игры"));
+        const step = Number(payload?.step || 0);
+        const game = st.cowActive;
+        if (step < 0 || step > game.step || step > MOCK_COW_N) return Promise.resolve(fail("Invalid params"));
+        const payout = Math.round(game.bet * MOCK_COW_XS[step] * 100) / 100;
+        if (game.is_demo) st.demo_balance += payout; else st.balance += payout;
+        st.cowActive = null;
+        mockSave(st);
+        return Promise.resolve({ status: 'success', payout, x: MOCK_COW_XS[step], new_balance: game.is_demo ? st.demo_balance : st.balance });
+    }
+
+    // --- АПГРЕЙД-КОЛЕСО ---
     if (endpoint === '/api/giftwheel/prices') {
         const FALLBACK = {
             bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10,
@@ -134,7 +213,7 @@ function mockApi(endpoint, payload, method) {
         if (win) {
             st.inventory = st.inventory || [];
             gift_id = Date.now() + Math.floor(Math.random() * 1000);
-            st.inventory.push({ uid: gift_id, slug: payload?.slug, name: payload?.name, price });
+            st.inventory.push({ uid: gift_id, slug: payload?.slug, name: payload?.name, price, is_demo: isDemo });
         }
         mockSave(st);
         return Promise.resolve({ win, angle, chance, new_balance: getBal(), gift_id, gift: win ? { name: payload?.name, slug: payload?.slug, price } : null });
@@ -144,11 +223,13 @@ function mockApi(endpoint, payload, method) {
         const uids = payload?.uids || [];
         const inv = st.inventory || [];
         const sold = inv.filter(i => uids.includes(i.uid));
-        const amount = sold.reduce((s, i) => s + i.price, 0);
+        const amount = sold.reduce((s, i) => s + i.price * MOCK_SELL_RATE, 0);
         st.inventory = inv.filter(i => !uids.includes(i.uid));
-        st.balance += amount; mockSave(st);
+        st.balance += Math.round(amount * 100) / 100;
+        mockSave(st);
         return Promise.resolve({ status: 'success', amount: Math.round(amount * 100) / 100, new_balance: st.balance });
     }
+
     return Promise.resolve({ error: 'MOCK: unknown endpoint ' + endpoint });
 }
 
@@ -252,41 +333,28 @@ window.toggleDemoMode = function() {
     showToast(isDemoMode ? "Включен ДЕМО-режим!" : "Включен РЕАЛЬНЫЙ режим (GRAM).", isDemoMode);
 };
 
-// ===== WINDOW.OPENSCREEN с поддержкой arena =====
 window.openScreen = function(screenName) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     let target = document.getElementById('screen-' + screenName);
     if (target) target.classList.add('active');
-    if (screenName === 'iceUpgrade') {
-        import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
-    }
-    if (screenName === 'reis') {
-        import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
-    }
-    if (screenName === 'upgrade') {
-        import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
-    }
-    if (screenName === 'arena') {
-        import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
-    }
+    if (screenName === 'iceUpgrade') import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
+    if (screenName === 'reis') import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
+    if (screenName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
+    if (screenName === 'arena') import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
+    if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
+    if (screenName === 'cow') import('./cow.js').then(m => { if (m.resetCowVisuals) m.resetCowVisuals(); }).catch(e => console.log(e));
 };
 
-// ===== WINDOW.OPENGAME с поддержкой arena =====
 window.openGame = function(gameName) {
     window.openScreen(gameName);
-    if (gameName === 'iceUpgrade') {
-        import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
-    } else if (gameName === 'escape') {
-        import('./escape.js').then(m => { if (m.resetEscapeVisuals) m.resetEscapeVisuals(); }).catch(e => console.log(e));
-    } else if (gameName === 'mines') {
-        import('./mines.js').then(m => { if (m.initGrid) m.initGrid(); }).catch(e => console.log(e));
-    } else if (gameName === 'reis') {
-        import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
-    } else if (gameName === 'upgrade') {
-        import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
-    } else if (gameName === 'arena') {
-        import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
-    }
+    if (gameName === 'iceUpgrade') import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
+    else if (gameName === 'escape') import('./escape.js').then(m => { if (m.resetEscapeVisuals) m.resetEscapeVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'mines') import('./mines.js').then(m => { if (m.initGrid) m.initGrid(); }).catch(e => console.log(e));
+    else if (gameName === 'reis') import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'arena') import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
+    else if (gameName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'cow') import('./cow.js').then(m => { if (m.resetCowVisuals) m.resetCowVisuals(); }).catch(e => console.log(e));
 };
 
 window.switchNav = function(screenName, btnElement) {
