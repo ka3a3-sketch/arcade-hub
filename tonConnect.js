@@ -19,7 +19,6 @@ window.openDepositModal = function() {
     let modal = document.getElementById('depositModal');
     if (modal) modal.style.display = 'flex';
 };
-
 window.closeDepositModal = function() {
     let modal = document.getElementById('depositModal');
     if (modal) modal.style.display = 'none';
@@ -43,26 +42,31 @@ window.sendTonDeposit = async function() {
 
     const transaction = {
         validUntil: Math.floor(Date.now() / 1000) + 600,
-        messages: [{ address: MERCHANT_WALLET, amount: nanoAmount, payload: "te6cckEBAQEADgAAGiB1c2VyX2lk_" + userId }]
+        messages: [{ address: MERCHANT_WALLET, amount: nanoAmount }]
     };
 
     try {
         window.closeDepositModal();
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-        await tonConnectUI.sendTransaction(transaction);
+        const result = await tonConnectUI.sendTransaction(transaction);
+        // result.boc — base64 BOC. Отправляем серверу для проверки.
+        const boc = result && result.boc ? result.boc : null;
         showToast('Транзакция отправлена. Проверяем...', true);
+        if (!boc) { showToast('Не удалось получить BOC транзакции', false); return; }
+
         let res = await fetch(`${API_BASE_URL}/api/deposit`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': tg.initData },
-            body: JSON.stringify({ amount: gramAmount })
+            body: JSON.stringify({ boc })
         });
         if (res.ok) {
             let data = await res.json();
             updateBalance(data.new_balance);
-            showToast(`Оплата прошла! Зачислено +${gramAmount.toFixed(2)} GRAM.`, true);
+            showToast(`Оплата прошла! Зачислено +${(data.amount || gramAmount).toFixed(2)} GRAM.`, true);
             if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         } else {
-            showToast('Ошибка при зачислении на сервере.', false);
+            let err = await res.json().catch(() => ({}));
+            showToast('Ошибка при зачислении: ' + (err.error || 'сервер отклонил'), false);
         }
     } catch (e) {
         showToast('Оплата отменена или произошла ошибка.', false);
