@@ -23,10 +23,10 @@
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-        
+
         body {
             background-color: var(--bg-color);
-            background-image: 
+            background-image:
                 radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.05) 0%, transparent 40%),
                 radial-gradient(circle at 90% 80%, rgba(255, 170, 0, 0.05) 0%, transparent 40%);
             color: var(--text-main);
@@ -39,10 +39,9 @@
             justify-content: space-between;
             height: 100vh;
             height: 100dvh;
-            overflow: hidden; 
+            overflow: hidden;
         }
 
-        /* --- ОБЩИЕ СТИЛИ И УВЕДОМЛЕНИЯ --- */
         #toast-container {
             position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
             z-index: 9999; display: flex; flex-direction: column; gap: 8px;
@@ -59,7 +58,6 @@
         .toast-msg.show { opacity: 1; transform: translateY(0); }
         .toast-msg.success { background: rgba(16, 185, 129, 0.85); }
 
-        /* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
         .top-bar {
             display: flex; justify-content: space-between; align-items: center;
             width: 100%; max-width: 420px; flex-shrink: 0; margin-bottom: 8px;
@@ -89,9 +87,8 @@
         }
         .plus-btn:active { transform: scale(0.9); }
 
-        /* --- ЭКРАНЫ И НАВИГАЦИЯ --- */
-        .screen { 
-            width: 100%; max-width: 420px; flex-grow: 1; display: none; 
+        .screen {
+            width: 100%; max-width: 420px; flex-grow: 1; display: none;
             flex-direction: column; overflow-y: auto; padding-bottom: 10px; scrollbar-width: none;
         }
         .screen::-webkit-scrollbar { display: none; }
@@ -99,15 +96,14 @@
 
         .menu-title { font-size: 24px; font-weight: 800; margin: 4px 0 14px 4px; letter-spacing: -0.5px; }
 
-        /* --- DARK NEON FROST СТИЛИ --- */
         .glass-panel {
             background: var(--card-bg); backdrop-filter: blur(12px);
             border: 1px solid var(--border-color); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             border-radius: 20px; padding: 12px;
         }
         .upgrade-stats-row {
-            display: flex; justify-content: space-between; 
-            font-size: 13px; font-weight: 800; color: var(--text-sec); 
+            display: flex; justify-content: space-between;
+            font-size: 13px; font-weight: 800; color: var(--text-sec);
             margin-bottom: 8px; padding: 0 4px;
         }
         .upgrade-stats-row .cyan-text { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(0, 242, 254, 0.4); }
@@ -123,34 +119,33 @@
             margin-top: -8px; cursor: pointer; border: 2px solid #fff;
         }
 
-        /* --- КАРТОЧКИ ИГР --- */
         .card-banner {
-            border-radius: 24px; padding: 20px; display: flex; justify-content: space-between; align-items: center; 
-            margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; 
+            border-radius: 24px; padding: 20px; display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0;
             backdrop-filter: blur(10px); transition: transform 0.2s, box-shadow 0.2s;
         }
         .card-banner:active { transform: scale(0.98); }
         .games-row-2, .games-row-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; flex-shrink: 0; }
         .card-box {
-            border-radius: 24px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; 
+            border-radius: 24px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
             cursor: pointer; min-height: 145px; position: relative; overflow: hidden; backdrop-filter: blur(10px);
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .card-box:active { transform: scale(0.96); }
-        
+
         .card-box.escape { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 90%); border: 1.5px solid #3b82f6; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15); }
         .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; box-shadow: 0 8px 25px rgba(168, 85, 247, 0.15); }
         .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
         .card-box.slots { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(239, 68, 68, 0.35); }
+        .card-box.reis { background: linear-gradient(135deg, rgba(255, 170, 0, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1.5px solid rgba(255, 170, 0, 0.45); box-shadow: 0 8px 25px rgba(255, 170, 0, 0.15); }
 
         .card-content { position: relative; z-index: 2; width: 100%; }
         .card-content h3 { margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
         .card-content p { margin: 0; font-size: 11px; color: var(--text-sec); line-height: 1.3; }
         .card-link { font-size: 12px; font-weight: 700; color: var(--accent-blue); margin-top: 14px; display: inline-block; }
 
-        /* --- ИНТЕРФЕЙС ИГР --- */
         .escape-container { display: flex; flex-direction: column; align-items: center; width: 100%; position: relative; }
-        
+
         .control-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
         .presets-row { display: flex; gap: 6px; justify-content: center; }
         .preset-btn { background: var(--card-bg); border: 1px solid var(--border-color); color: #cbd5e1; padding: 10px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1; text-align: center; }
@@ -160,7 +155,6 @@
         .main-action-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; width: 100%; padding: 14px; border-radius: 18px; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); }
         .back-btn { background: var(--card-bg); color: #cbd5e1; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; align-self: flex-start; margin-bottom: 6px; }
 
-        /* МИНЫ */
         .grid-container { width: 100%; max-width: 300px; margin: 0 auto 6px auto; }
         .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
         .cell { aspect-ratio: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #64748b; cursor: pointer; }
@@ -169,7 +163,6 @@
         .mines-info-bar { display: flex; justify-content: space-between; width: 100%; max-width: 380px; margin: 0 auto 8px auto; background: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; }
         .mines-info-bar span { color: var(--accent-blue); }
 
-        /* --- ПРОФИЛЬ И НАСТРОЙКИ --- */
         .profile-header-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
         .profile-avatar-large { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #00f2fe, #4facfe); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
         .profile-user-info h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: 700; }
@@ -185,7 +178,7 @@
         .ref-stat-box h4 { margin: 0 0 2px 0; font-size: 18px; font-weight: 800; }
         .ref-stat-box p { margin: 0; font-size: 11px; color: var(--text-sec); }
         .ref-claim-btn { background: #14b8a6; color: #060913; border: none; width: 100%; padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; }
-        
+
         .settings-item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 14px; margin-top: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
         .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -194,21 +187,75 @@
         input:checked + .slider { background-color: var(--accent-green); }
         input:checked + .slider:before { transform: translateX(18px); }
 
-        /* --- МЕНЮ НАВИГАЦИИ --- */
-        .nav-bar { 
-            background: rgba(13, 18, 32, 0.85); backdrop-filter: blur(16px); 
-            border: 1px solid var(--border-color); border-radius: 24px; 
-            width: 100%; max-width: 420px; display: flex; justify-content: space-around; 
+        .nav-bar {
+            background: rgba(13, 18, 32, 0.85); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color); border-radius: 24px;
+            width: 100%; max-width: 420px; display: flex; justify-content: space-around;
             padding: 6px; margin-top: 6px; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .nav-item { 
-            display: flex; flex-direction: column; align-items: center; gap: 3px; 
-            background: transparent; border: none; color: var(--text-sec); 
-            font-size: 10px; font-weight: 600; cursor: pointer; padding: 6px 10px; 
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            background: transparent; border: none; color: var(--text-sec);
+            font-size: 10px; font-weight: 600; cursor: pointer; padding: 6px 10px;
             border-radius: 16px; transition: color 0.2s, background 0.2s;
         }
         .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
         .nav-item.active { color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); }
+
+        /* ===== СТИЛИ ЭКРАНА АПГРЕЙД (колесо) ===== */
+        #screen-upgrade .upg-app { max-width:480px; margin:0 auto; padding:4px 0 10px; }
+        #screen-upgrade .upg-glass { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+        #screen-upgrade .upg-stage-wrap { position:relative; display:flex; justify-content:center; margin-top:8px; }
+        #screen-upgrade .stage { position:relative; width:min(100%,360px); aspect-ratio:1; border-radius:36px; overflow:hidden;
+            background:radial-gradient(60% 60% at 50% 40%, rgba(139,92,246,.28), rgba(8,6,16,.9) 70%);
+            box-shadow:0 20px 60px rgba(0,0,0,.6), inset 0 0 40px rgba(139,92,246,.25); border:1px solid rgba(255,255,255,.1); }
+        #screen-upgrade .wheel { position:absolute; inset:0; will-change:transform; }
+        #screen-upgrade .wheel svg { width:100%; height:100%; display:block; overflow:visible; filter:drop-shadow(0 0 18px rgba(139,92,246,.35)); }
+        #screen-upgrade #upg-orbit { transform-origin:160px 160px; animation:upgOrb 40s linear infinite; }
+        @keyframes upgOrb { to { transform:rotate(360deg); } }
+        #screen-upgrade .center { position:absolute; inset:22%; display:flex; align-items:center; justify-content:center; }
+        #screen-upgrade .gimg { width:88%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:80px; animation:upgBob 3.4s ease-in-out infinite; transition:filter .5s,opacity .5s; }
+        #screen-upgrade .gimg img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 10px 18px rgba(0,0,0,.6)); }
+        @keyframes upgBob { 50% { transform:translateY(-6px); } }
+        #screen-upgrade .empty { color:#8e8aa6; font-size:14px; text-align:center; max-width:140px; }
+        #screen-upgrade .center.lost .gimg { filter:grayscale(1) brightness(.55); opacity:.75; animation:none; }
+        #screen-upgrade .center.won .gimg { filter:drop-shadow(0 0 26px rgba(52,245,160,.85)); }
+        #screen-upgrade .lost #upg-zone { stroke:#6d6a80 !important; filter:none !important; }
+        #screen-upgrade .lost #upg-ptr path, #screen-upgrade .lost #upg-ptr rect { fill:#8e8aa6; }
+        #screen-upgrade .won #upg-ptr { filter:drop-shadow(0 0 10px #34f5a0); }
+        #screen-upgrade #upg-fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+        #screen-upgrade .chance { text-align:center; font-size:48px; font-weight:900; margin:10px 0 0; letter-spacing:-1px; min-height:58px;
+            background:linear-gradient(180deg,#fff,#c9c3e6); -webkit-background-clip:text; background-clip:text; color:transparent;
+            text-shadow:0 0 28px rgba(139,92,246,.35); }
+        #screen-upgrade .chance.win { background:linear-gradient(180deg,#a7ffd6,#34f5a0); -webkit-background-clip:text; background-clip:text; }
+        #screen-upgrade .chance.lose { background:linear-gradient(180deg,#d9d6e8,#8e8aa6); -webkit-background-clip:text; background-clip:text; }
+        #screen-upgrade .sub { text-align:center; color:#8e8aa6; font-size:13px; min-height:20px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+        #screen-upgrade .sub b { color:#f4f2fb; }
+        #screen-upgrade .panel { border-radius:22px; padding:12px; margin-top:14px; }
+        #screen-upgrade .row { display:flex; gap:7px; align-items:stretch; }
+        #screen-upgrade .stake { flex:1; display:flex; align-items:center; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); border-radius:14px; overflow:hidden; }
+        #screen-upgrade .stake button { width:44px; font-size:22px; color:#c9c3e6; background:none; border:0; cursor:pointer; }
+        #screen-upgrade .stake .in { flex:1; display:flex; align-items:center; justify-content:center; }
+        #screen-upgrade .stake input { width:100%; background:none; border:0; outline:0; color:#f4f2fb; font:800 20px inherit; text-align:center; }
+        #screen-upgrade .mini { background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:0 11px; color:#c9c3e6; font-weight:800; min-width:46px; font-size:13px; cursor:pointer; }
+        #screen-upgrade .go { position:relative; overflow:hidden; width:100%; margin-top:10px; padding:17px; border-radius:18px; font-weight:900; font-size:18px; letter-spacing:.2px;
+            background:linear-gradient(135deg,#8b5cf6,#d946ef 55%,#ec4899); box-shadow:0 10px 34px rgba(217,70,239,.45), inset 0 1px 0 rgba(255,255,255,.25); color:#fff; border:0; cursor:pointer; }
+        #screen-upgrade .go:disabled { background:rgba(255,255,255,.09); color:#8e8aa6; box-shadow:none; cursor:default; }
+        #screen-upgrade h3 { margin:22px 2px 10px; font-size:17px; font-weight:800; }
+        #screen-upgrade h3 small { color:#8e8aa6; font-weight:600; font-size:12px; margin-left:6px; }
+        #screen-upgrade .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+        #screen-upgrade .card { --t:#8fa3b8; position:relative; border-radius:18px; padding:10px 6px 9px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center;
+            background:radial-gradient(90% 70% at 50% 0%, color-mix(in srgb,var(--t) 28%, transparent), transparent 75%), rgba(255,255,255,.05);
+            border:1px solid color-mix(in srgb,var(--t) 30%, transparent); transition:transform .15s, box-shadow .2s; }
+        #screen-upgrade .card .gi { width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:38px; }
+        #screen-upgrade .card img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+        #screen-upgrade .card .nm { font-size:11px; color:#c9c3e6; line-height:1.2; min-height:26px; display:flex; align-items:center; }
+        #screen-upgrade .card .pr { font-weight:800; font-size:13px; color:#f4f2fb; }
+        #screen-upgrade button.card { cursor:pointer; }
+        #screen-upgrade button.card:active { transform:scale(.96); }
+        #screen-upgrade .card.sel { border-color:var(--t); box-shadow:0 0 0 1px var(--t), 0 0 26px color-mix(in srgb,var(--t) 60%, transparent); }
+        #screen-upgrade .card:disabled { opacity:.25; cursor:default; }
+        #screen-upgrade .note { color:#8e8aa6; font-size:12px; margin:12px 2px 0; }
     </style>
 </head>
 <body>
@@ -246,7 +293,7 @@
                     <span class="card-link">Играть &rarr;</span>
                 </div>
             </div>
-            
+
             <div class="card-box mines" onclick="openGame('mines')">
                 <div class="card-content">
                     <h3>МИНЫ</h3>
@@ -257,18 +304,18 @@
         </div>
 
         <div class="games-row-bottom">
-            <div class="card-box upgrade" onclick="showToast('Апгрейд скоро будет доступен!', false)">
+            <div class="card-box upgrade" onclick="openGame('upgrade')">
                 <div class="card-content">
                     <h3>АПГРЕЙД</h3>
-                    <p>Улучшай лут</p>
-                    <span class="card-link">Скоро &rarr;</span>
+                    <p>Крути колесо, забирай подарки</p>
+                    <span class="card-link">Играть &rarr;</span>
                 </div>
             </div>
-            <div class="card-box slots" onclick="showToast('Слоты скоро будут доступны!', false)">
+            <div class="card-box reis" onclick="openGame('reis')">
                 <div class="card-content">
-                    <h3>СЛОТЫ</h3>
-                    <p>Джекпот</p>
-                    <span class="card-link">Скоро &rarr;</span>
+                    <h3>РЕЙС</h3>
+                    <p>Взлетай и умножай GRAM</p>
+                    <span class="card-link">Играть &rarr;</span>
                 </div>
             </div>
         </div>
@@ -278,12 +325,12 @@
     <div id="screen-iceUpgrade" class="screen">
         <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
         <div class="menu-title" style="font-size: 18px; margin-bottom: 6px; text-align: center;">ICE UPGRADE</div>
-        
+
         <div class="escape-container">
             <div id="upgradeCanvasWrap" style="width: 90vw; max-width: 380px; aspect-ratio: 1 / 1; background: #080E18; border-radius: 28px; border: 2px solid rgba(0, 242, 254, 0.3); box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); overflow: hidden; position: relative; margin: 0 auto;">
                 <canvas id="upgradeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
             </div>
-            
+
             <div class="glass-panel" style="width: 90vw; max-width: 380px; margin: 12px 0 4px 0;">
                 <div class="upgrade-stats-row">
                     <span>Шанс: <span id="upgradeChanceVal" class="cyan-text">50</span>%</span>
@@ -318,7 +365,7 @@
                 <span id="escapeBalanceDisplay" style="color: #38BDF8; text-shadow: 0 0 10px rgba(56,189,248,0.4);">0.00 DEMO</span>
             </div>
         </div>
-        
+
         <div class="escape-container">
             <div id="escapeCanvasWrap" style="position: relative; width: 90vw; max-width: 380px; height: 420px; background: #05070A; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; margin: 0 auto; box-shadow: 0 16px 40px rgba(0,0,0,0.7), inset 0 0 60px rgba(0,0,0,0.9);">
                 <canvas id="escapeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
@@ -366,7 +413,7 @@
     <div id="screen-tasks" class="screen"><div class="menu-title">Задания</div><p style="color:var(--text-sec);">Выполняйте задания для получения GRAM.</p></div>
     <div id="screen-inventory" class="screen"><div class="menu-title">Инвентарь</div><p style="color:var(--text-sec);">Ваши бустеры и кейсы.</p></div>
     <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-sec);">Топ игроков по балансу GRAM.</p></div>
-    
+
     <!-- ЭКРАН 5: ПРОФИЛЬ -->
     <div id="screen-profile" class="screen">
         <div class="menu-title">Профиль</div>
@@ -402,7 +449,6 @@
                 <span style="color: var(--text-sec);">&rsaquo;</span>
             </div>
 
-            <!-- КНОПКА ВЫВОДА СРЕДСТВ -->
             <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 10px; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);">
                 <span style="color: var(--accent-gold);">Вывести средства</span>
                 <span style="color: var(--accent-gold);">&rsaquo;</span>
@@ -414,6 +460,105 @@
                     <input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)">
                     <span class="slider"></span>
                 </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 6: АПГРЕЙД (колесо подарков) -->
+    <div id="screen-upgrade" class="screen">
+        <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
+        <div class="upg-app">
+            <div class="upg-stage-wrap">
+                <div class="stage" id="upg-stage">
+                    <div class="wheel" id="upg-wheel">
+                        <svg id="upg-svg" viewBox="-12 -12 344 344" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="upgDisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2a2450"/><stop offset="1" stop-color="#08060f"/></radialGradient>
+                                <radialGradient id="upgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(139,92,246,.35)"/><stop offset="1" stop-color="rgba(139,92,246,0)"/></radialGradient>
+                                <filter id="upgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+                                <linearGradient id="upgPtrGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient>
+                            </defs>
+                            <circle id="upg-orbit" cx="160" cy="160" r="157" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="2 9"/>
+                            <circle cx="160" cy="160" r="146" fill="none" stroke="#120f20" stroke-width="18"/>
+                            <circle cx="160" cy="160" r="155" fill="none" stroke="rgba(255,255,255,.09)"/>
+                            <circle id="upg-zone" cx="160" cy="160" r="146" fill="none" stroke="#34f5a0" stroke-width="18" stroke-dasharray="0 1000" style="filter:drop-shadow(0 0 10px rgba(52,245,160,.95))"/>
+                            <circle id="upg-trail" cx="160" cy="160" r="146" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-dasharray="0 1000"/>
+                            <g id="upg-ticks" stroke="rgba(255,255,255,.28)" stroke-width="1.2"></g>
+                            <circle cx="160" cy="160" r="120" fill="url(#upgDisc)" stroke="rgba(255,255,255,.1)"/>
+                            <circle id="upg-aura" cx="160" cy="160" r="72" fill="#8b5cf6" opacity=".5" filter="url(#upgBlur)"/>
+                            <g id="upg-ptr">
+                                <path d="M150 -8 L170 -8 L160 12 Z" fill="url(#upgPtrGrad)" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
+                                <rect x="158.5" y="12" width="3" height="18" rx="1.5" fill="url(#upgPtrGrad)"/>
+                            </g>
+                        </svg>
+                        <div class="center" id="upg-center"></div>
+                    </div>
+                    <canvas id="upg-fx"></canvas>
+                </div>
+            </div>
+            <div class="chance" id="upg-chance">—</div>
+            <div class="sub" id="upg-sub"></div>
+
+            <div class="panel upg-glass">
+                <div class="row">
+                    <div class="stake">
+                        <button id="upg-dec" onclick="upgStep(-1)" aria-label="Меньше">−</button>
+                        <div class="in"><input id="upg-stake" inputmode="decimal" autocomplete="off" aria-label="Ставка" onchange="upgStakeInput()"></div>
+                        <button id="upg-inc" onclick="upgStep(1)" aria-label="Больше">+</button>
+                    </div>
+                    <button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)/2)">½</button>
+                    <button class="mini" onclick="upgSetStake(parseFloat(document.getElementById('upg-stake').value)*2)">×2</button>
+                    <button class="mini" onclick="upgSetStake(999999)">MAX</button>
+                </div>
+                <button class="go" id="upg-go" onclick="upgStart()"></button>
+            </div>
+
+            <h3>Цель <small id="upg-range"></small></h3>
+            <div class="grid" id="upg-grid" onclick="(function(e){var b=e.target.closest('.card');if(!b||b.disabled)return;upgSelectGift(+b.dataset.i);})(event)"></div>
+            <p class="note">Цены обновляются каждые 2 часа. Доступны цели, при которых шанс от 0.5% до 95%.</p>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 7: РЕЙС -->
+    <div id="screen-reis" class="screen">
+        <div id="reis-screen" style="position:relative;width:100%;max-width:420px;height:calc(100vh - 150px);display:flex;flex-direction:column;">
+            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
+            <div style="position:relative;flex:1;min-height:0;border-radius:24px;overflow:hidden;">
+                <canvas id="reis-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+                <div style="position:absolute;left:0;right:0;top:8px;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none;">
+                    <div style="letter-spacing:6px;font-weight:600;font-size:13px;color:#ffe6c8;">РЕЙС</div>
+                    <div style="background:rgba(20,8,36,.45);backdrop-filter:blur(10px);border:1px solid rgba(255,214,170,.25);padding:6px 13px;border-radius:20px;font-weight:600;font-size:14px;"><span id="reis-bal">10.00</span> GRAM</div>
+                </div>
+                <div id="reis-hud" class="off" style="position:absolute;left:0;right:0;top:56px;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;">
+                    <div id="reis-xv" style="font-size:48px;font-weight:700;color:#fff4e0;text-shadow:0 0 24px #ffb35a,0 2px 10px #0009;">x1.00</div>
+                    <div id="reis-wv" style="font-size:15px;font-weight:600;color:#ffe2bd;">0.00 GRAM</div>
+                </div>
+                <div id="reis-msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,22,.4);backdrop-filter:blur(4px);">
+                    <div style="text-align:center;padding:26px 30px;border-radius:22px;background:rgba(24,10,44,.72);border:1px solid rgba(255,210,160,.28);box-shadow:0 20px 60px #000a;min-width:260px;">
+                        <h2 id="reis-mt" style="margin:0 0 6px;font-size:26px;font-weight:700;"></h2>
+                        <p id="reis-mp" style="margin:0 0 18px;color:#e5d6f5;font-size:15px;"></p>
+                        <button id="reis-again" class="main-action-btn" style="background:linear-gradient(135deg,#00f2fe,#4facfe);color:#000;" onclick="reisAgain()">Ещё раз</button>
+                    </div>
+                </div>
+            </div>
+            <div id="reis-setup" class="glass-panel" style="margin-top:8px;display:grid;gap:8px;padding:12px;">
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="preset-btn" onclick="reisBetStep(-0.1)">−</button>
+                    <div id="reis-bet" style="flex:1;text-align:center;font-weight:700;font-size:26px;color:var(--neon-amber);">0.1</div>
+                    <button class="preset-btn" onclick="reisBetStep(0.1)">+</button>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="preset-btn chip" data-v="0.1" onclick="reisSetBet(0.1)">0.1</button>
+                    <button class="preset-btn chip" data-v="0.5" onclick="reisSetBet(0.5)">0.5</button>
+                    <button class="preset-btn chip" data-v="1" onclick="reisSetBet(1)">1</button>
+                    <button class="preset-btn chip" data-v="3" onclick="reisSetBet(3)">3</button>
+                </div>
+                <div id="reis-vest" class="settings-item-row" onclick="reisToggleVest()" style="cursor:pointer;justify-content:space-between;">
+                    <span>Посадка на воду<br><small style="color:var(--text-sec);font-size:11px;">икс заберётся даже при падении</small></span>
+                    <span>+<b id="reis-vc" style="color:var(--neon-amber);">0.15</b> GRAM</span>
+                </div>
+                <button id="reis-start" class="main-action-btn" onclick="reisStart()">Взлёт · 0.10 GRAM</button>
+                <div style="font-size:11px;color:var(--text-sec);text-align:center;">Ставка 0.1–3 GRAM · макс. икс 1000</div>
             </div>
         </div>
     </div>
@@ -450,7 +595,7 @@
                 <span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span>
             </div>
             <p style="margin:0; font-size:12px; color:var(--text-sec);">Минимальная сумма: 100 GRAM.</p>
-            
+
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); justify-content: space-between; padding: 10px 15px;">
                 <span>СУММА</span>
                 <input type="number" id="withdrawAmountInput" placeholder="100" min="100" step="1" style="width:100px; text-align:right; font-size:16px; color:#fff; background:transparent; border:none; outline:none;">
@@ -464,6 +609,10 @@
             <button class="main-action-btn" onclick="submitWithdraw()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);">Создать заявку</button>
         </div>
     </div>
+
+    <svg width="0" height="0" style="position:absolute"><defs>
+        <symbol id="c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7fff"/><path d="M6.6 7.2h10.8c.5 0 .8.5.6.9l-5.1 9.4c-.2.4-.8.4-1 0L6 8.1c-.2-.4.1-.9.6-.9zm5.4 1.5v7.2m0-7.2H7.9m4.1 0h4.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs></svg>
 
     <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
     <div class="nav-bar">
@@ -489,97 +638,59 @@
         </button>
     </div>
 
-    <!-- ВСТРОЕННЫЙ СКРИПТ: ИНИЦИАЛИЗАЦИЯ БД И ЛОГИКА ВЫВОДА -->
+    <!-- ВСТРОЕННЫЙ СКРИПТ -->
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.ready();
                 window.Telegram.WebApp.expand();
-                
                 try {
                     const initData = window.Telegram.WebApp.initData;
-                    const res = await fetch('/api/balance', {
-                        method: 'GET',
-                        headers: { 'Authorization': initData }
-                    });
-                    
-                    if (res.ok) {
-                        const data = await res.json();
-                        const balElem = document.getElementById('balance');
-                        const demoBalElem = document.getElementById('escapeBalanceDisplay');
-                        
-                        if(balElem) balElem.innerText = (data.balance || 0).toFixed(2);
-                        if(demoBalElem) demoBalElem.innerText = (data.demo_balance || 0).toFixed(2) + ' DEMO';
-                        
-                        window.userBalance = data.balance;
-                        window.demoBalance = data.demo_balance;
+                    if (initData) {
+                        const res = await fetch('/api/balance', { method: 'GET', headers: { 'Authorization': initData } });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const balElem = document.getElementById('balance');
+                            const demoBalElem = document.getElementById('escapeBalanceDisplay');
+                            if(balElem) balElem.innerText = (data.balance || 0).toFixed(2);
+                            if(demoBalElem) demoBalElem.innerText = (data.demo_balance || 0).toFixed(2) + ' DEMO';
+                            window.userBalance = data.balance;
+                            window.demoBalance = data.demo_balance;
+                        }
                     }
-                } catch (error) {
-                    console.error("Ошибка синхронизации баланса:", error);
-                }
+                } catch (error) { console.error("Ошибка синхронизации баланса:", error); }
             }
         });
 
-        // ЛОГИКА ОКНА ВЫВОДА
-        window.openWithdrawModal = function() {
-            document.getElementById('withdrawModal').style.display = 'flex';
-        };
-
-        window.closeWithdrawModal = function() {
-            document.getElementById('withdrawModal').style.display = 'none';
-        };
+        window.openWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'flex'; };
+        window.closeWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'none'; };
 
         window.submitWithdraw = async function() {
             const amountInput = document.getElementById('withdrawAmountInput').value;
             const walletInput = document.getElementById('withdrawWalletInput').value;
             const amount = parseFloat(amountInput);
-            
-            if (isNaN(amount) || amount < 100) {
-                if(window.showToast) window.showToast('Минимальная сумма вывода: 100 GRAM', false);
-                return;
-            }
-            if (!walletInput || walletInput.trim().length < 20) {
-                if(window.showToast) window.showToast('Введите корректный адрес кошелька', false);
-                return;
-            }
-
+            if (isNaN(amount) || amount < 100) { if(window.showToast) window.showToast('Минимальная сумма вывода: 100 GRAM', false); return; }
+            if (!walletInput || walletInput.trim().length < 20) { if(window.showToast) window.showToast('Введите корректный адрес кошелька', false); return; }
             if(window.showToast) window.showToast('Создание заявки...', true);
-
             try {
                 const initData = window.Telegram.WebApp.initData;
-                const res = await fetch('/api/withdraw', {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': initData 
-                    },
-                    body: JSON.stringify({ amount: amount, wallet: walletInput.trim() })
-                });
-                
+                const res = await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': initData }, body: JSON.stringify({ amount: amount, wallet: walletInput.trim() }) });
                 const data = await res.json();
-                
                 if (res.ok) {
                     document.getElementById('balance').innerText = (data.new_balance || 0).toFixed(2);
                     window.userBalance = data.new_balance;
-                    
                     if(window.showToast) window.showToast('Заявка принята! Ожидайте в боте.', true);
-                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
-                        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
-                    }
+                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
                     closeWithdrawModal();
                     document.getElementById('withdrawAmountInput').value = '';
                 } else {
                     if(window.showToast) window.showToast(data.error || 'Ошибка при создании заявки', false);
-                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) {
-                        window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
-                    }
+                    if (window.Telegram && window.Telegram.WebApp.HapticFeedback) window.Telegram.WebApp.HapticFeedback.notificationOccurred('error');
                 }
-            } catch (e) {
-                if(window.showToast) window.showToast('Ошибка сети. Попробуйте позже.', false);
-            }
+            } catch (e) { if(window.showToast) window.showToast('Ошибка сети. Попробуйте позже.', false); }
         };
     </script>
 
-    <script type="module" src="./main.js?v=2033"></script>
+    <script type="module" src="./main.js?v=2035"></script>
 </body>
 </html>

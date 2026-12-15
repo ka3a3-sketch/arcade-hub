@@ -7,15 +7,10 @@ import * as tonConnect from './tonConnect.js';
 
 console.log("Arcade Hub модули успешно загружены!");
 
-// ==========================================
-// УПРАВЛЕНИЕ МОДАЛЬНЫМИ ОКНАМИ
-// ==========================================
-
 window.openDepositModal = function() {
     const modal = document.getElementById('depositModal');
     if (modal) modal.style.display = 'flex';
 };
-
 window.closeDepositModal = function() {
     const modal = document.getElementById('depositModal');
     if (modal) modal.style.display = 'none';

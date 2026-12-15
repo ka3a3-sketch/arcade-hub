@@ -1,9 +1,19 @@
+// --- START OF FILE tonConnect.js ---
 import { tg, updateBalance, score, showToast, userId, API_BASE_URL } from './core.js';
 
-const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-    manifestUrl: 'https://ka3a3-sketch.github.io/arcade-hub/tonconnect-manifest.json',
-    buttonRootId: 'ton-connect-button'
-});
+let tonConnectUI = null;
+try {
+    if (window.TON_CONNECT_UI && document.getElementById('ton-connect-button')) {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://ka3a3-sketch.github.io/arcade-hub/tonconnect-manifest.json',
+            buttonRootId: 'ton-connect-button'
+        });
+    } else {
+        console.warn("TON Connect UI не загружен — оплата через кошелёк недоступна.");
+    }
+} catch (e) {
+    console.error("TON Connect init error:", e);
+}
 
 window.openDepositModal = function() {
     let modal = document.getElementById('depositModal');
@@ -21,21 +31,15 @@ window.selectDepositTon = function(val) {
 };
 
 window.sendTonDeposit = async function() {
-    if (!tonConnectUI.connected) {
-        showToast('Пожалуйста, подключите кошелек!', false);
-        return;
-    }
+    if (!tonConnectUI) { showToast('Кошелёк недоступен (TON Connect не загружен)', false); return; }
+    if (!tonConnectUI.connected) { showToast('Пожалуйста, подключите кошелек!', false); return; }
 
     let input = document.getElementById('customTonInput');
     let gramAmount = parseFloat(input ? input.value : 1.0);
-
-    if (isNaN(gramAmount) || gramAmount <= 0) {
-        showToast('Введите корректную сумму!', false);
-        return;
-    }
+    if (isNaN(gramAmount) || gramAmount <= 0) { showToast('Введите корректную сумму!', false); return; }
 
     let nanoAmount = Math.floor(gramAmount * 1_000_000_000).toString();
-    const MERCHANT_WALLET = 'UQBDFjzLt03Y8uPDwLwQF7y_3DQI0hLA6-iV8srfE31_MweH'; 
+    const MERCHANT_WALLET = 'UQBDFjzLt03Y8uPDwLwQF7y_3DQI0hLA6-iV8srfE31_MweH';
 
     const transaction = {
         validUntil: Math.floor(Date.now() / 1000) + 600,
@@ -45,22 +49,13 @@ window.sendTonDeposit = async function() {
     try {
         window.closeDepositModal();
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-        
-        // 1. Отправляем транзакцию в кошелек TON
         await tonConnectUI.sendTransaction(transaction);
-        
         showToast('Транзакция отправлена. Проверяем...', true);
-        
-        // 2. Отправляем запрос на наш сервер для зачисления баланса
         let res = await fetch(`${API_BASE_URL}/api/deposit`, {
             method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': tg.initData 
-            },
+            headers: { 'Content-Type': 'application/json', 'Authorization': tg.initData },
             body: JSON.stringify({ amount: gramAmount })
         });
-        
         if (res.ok) {
             let data = await res.json();
             updateBalance(data.new_balance);
@@ -69,7 +64,6 @@ window.sendTonDeposit = async function() {
         } else {
             showToast('Ошибка при зачислении на сервере.', false);
         }
-
     } catch (e) {
         showToast('Оплата отменена или произошла ошибка.', false);
     }
