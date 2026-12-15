@@ -36,7 +36,8 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     if (!tg || !tg.initData) { showToast("Запустите игру внутри Telegram!", false); return { error: "Not in Telegram environment" }; }
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        // Таймаут 60 сек — Render free tier засыпает, первый запрос после сна идёт 30–60 сек
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
         let options = { method, headers: { 'Authorization': tg.initData }, signal: controller.signal };
         if (payload) { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(payload); }
         let res = await fetch(`${API_BASE_URL}${endpoint}`, options);
@@ -57,6 +58,7 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
         }
         return await res.json();
     } catch (e) {
+        console.error("apiCall error:", endpoint, e && e.name, e && e.message);
         if (e.name === 'AbortError') return { error: "Сервер не отвечает (тайм-аут)" };
         return { error: "Ошибка сети или сервер недоступен" };
     }
@@ -86,7 +88,6 @@ function mockApi(endpoint, payload, method) {
         setBal(getBal() - bet); mockSave(st);
         return Promise.resolve({ status: 'started', new_balance: getBal() });
     }
-    // ===== РЕЙС: списание полной стоимости (bet + vest) в начале =====
     if (endpoint === '/api/reis/bet') {
         const bet = Number(payload?.bet || 0);
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
@@ -94,7 +95,6 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', new_balance: getBal() });
     }
-    // ===== РЕЙС: выплата. bet = БАЗОВАЯ ставка (без жилета), payout = bet * x =====
     if (endpoint === '/api/reis/play') {
         const bet = Number(payload?.bet || 0);
         const landed = !!payload?.landed;
@@ -110,7 +110,6 @@ function mockApi(endpoint, payload, method) {
             new_balance: getBal()
         });
     }
-    // ===== АПГРЕЙД-КОЛЕСО =====
     if (endpoint === '/api/giftwheel/prices') {
         const FALLBACK = {
             bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10,
