@@ -5,11 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arcade Hub GRAM</title>
-    <link rel="stylesheet" href="./theme.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
-        /* Точечные стили, специфичные для экранов (не в теме) */
+        :root {
+            --bg-color: #050914;
+            --card-bg: rgba(18, 26, 38, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-gold: #fbbf24;
+            --neon-cyan: #00f2fe;
+            --neon-amber: #ffaa00;
+            --text-main: #f8fafc;
+            --text-sec: #94a3b8;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 170, 0, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 50% 0%, rgba(180, 220, 255, 0.10) 0%, transparent 55%);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            margin: 0; padding: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            height: 100vh; height: 100dvh; overflow: hidden;
+        }
         #snow-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9000; }
         .garland {
             position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 9500; pointer-events: none;
@@ -24,7 +47,6 @@
         }
         @keyframes garlandPulse { from { opacity: .55; } to { opacity: 1; } }
 
-        /* Загрузочный оверлей */
         #app-loader { position: fixed; inset: 0; z-index: 20000; background: radial-gradient(circle at 70% 20%, #35a8ff 0%, #1e90ff 35%, #0b63ce 100%); display: flex; align-items: center; justify-content: center; transition: opacity .6s ease, visibility .6s ease; }
         #app-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
         .loader { position: relative; width: 220px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
@@ -42,34 +64,102 @@
         .loader .dot:nth-child(4) { left: 15%; top: 80%; animation-delay: 1.8s; }
         @keyframes dotFloat { 0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.4; } 50% { transform: translateY(-8px) scale(1.2); opacity: 1; } }
 
-        /* Плинко — сохраняем собственную атмосферу, но в общих рамках */
-        #screen-plinko { background:#05020c; border-radius:22px; overflow:hidden; position:relative; padding:0; display:none; flex-direction:column; min-height:0; }
-        #screen-plinko.active { display:flex !important; }
-        #screen-plinko .plinko-wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
-        #screen-plinko .plinko-topbar { display:flex; justify-content:space-between; align-items:center; padding:8px 12px 0; position:relative; z-index:5; flex-shrink:0; }
-        #screen-plinko .plinko-brand { font-size:22px; font-weight:900; letter-spacing:4px; background:linear-gradient(90deg,#3ec1ff,#ff2d95); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 10px #ff2d9588); }
-        #screen-plinko .plinko-right { display:flex; gap:8px; align-items:center; }
-        #screen-plinko .plinko-pill { background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); border-radius:18px; padding:6px 13px; font-weight:700; font-size:14px; color:#f1eaff; }
-        #screen-plinko .plinko-ib { width:34px; height:34px; padding:0; display:grid; place-items:center; border-radius:50%; background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); cursor:pointer; color:#f1eaff; }
-        #screen-plinko .plinko-ib svg { width:18px; height:18px; }
-        #screen-plinko .plinko-hist { display:flex; justify-content:center; gap:6px; height:26px; padding:2px 12px 0; position:relative; z-index:5; pointer-events:none; flex-shrink:0; }
-        #screen-plinko .plinko-hist .chip { min-width:44px; padding:3px 7px; border-radius:9px; font-size:12px; font-weight:800; text-align:center; color:#12041f; background:var(--cc); box-shadow:0 0 12px var(--cc); }
-        #screen-plinko canvas#plinkoC { flex:1 1 auto; width:100%; min-height:0; display:block; position:relative; z-index:1; }
-        #screen-plinko .plinko-sheet { position:relative; z-index:5; padding:10px 12px 12px; display:grid; gap:8px; background:linear-gradient(180deg, rgba(24,8,52,.72), rgba(8,3,20,.94)); border-top:1px solid rgba(138,92,255,.35); flex-shrink:0; }
-        #screen-plinko .plinko-row { display:flex; gap:8px; align-items:center; }
-        #screen-plinko button { font:inherit; color:#f1eaff; border:1px solid rgba(138,92,255,.45); border-radius:12px; background:rgba(40,16,80,.55); padding:9px 12px; font-weight:700; cursor:pointer; }
-        #screen-plinko .plinko-seg { display:flex; gap:6px; }
-        #screen-plinko .plinko-seg button { flex:1; padding:8px 4px; font-size:14px; }
-        #screen-plinko .plinko-seg button.on { background:linear-gradient(180deg, rgba(62,193,255,.35), rgba(138,92,255,.4)); border-color:#3ec1ff; }
-        #screen-plinko .plinko-seg.lock { opacity:.45; pointer-events:none; }
-        #screen-plinko #plinkoBet { flex:1; text-align:center; font-weight:900; font-size:26px; color:#ffe36a; }
-        #screen-plinko .plinko-sm { width:46px; padding:8px 0; font-size:15px; }
-        #screen-plinko #plinkoDrop { flex:1; font-size:20px; font-weight:900; letter-spacing:2px; padding:14px; border:0; background:linear-gradient(90deg,#ff2d95,#8a5cff 60%,#3ec1ff); }
-        #screen-plinko #plinkoAuto { width:92px; font-size:14px; }
-        #screen-plinko #plinkoAuto.on { background:linear-gradient(180deg, rgba(255,45,149,.45), rgba(255,45,149,.2)); border-color:#ff2d95; }
-        #screen-plinko .plinko-note { font-size:11px; text-align:center; opacity:.6; color:#f1eaff; }
+        #toast-container { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; width: 90%; max-width: 380px; pointer-events: none; }
+        .toast-msg { background: rgba(239, 68, 68, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; padding: 12px 16px; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(-20px); transition: opacity 0.3s ease, transform 0.3s ease; pointer-events: auto; }
+        .toast-msg.show { opacity: 1; transform: translateY(0); }
+        .toast-msg.success { background: rgba(16, 185, 129, 0.85); }
 
-        /* Апгрейд-колесо — собственные стили (не ломаем) */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; flex-shrink: 0; margin-bottom: 8px; }
+        .profile-badge { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 30px; padding: 4px 12px 4px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #cbd5e1; }
+        .profile-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #00f2fe, #4facfe); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; font-weight: 700; box-shadow: 0 0 10px rgba(0, 242, 254, 0.4); }
+        .stars-badge { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 30px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.1); }
+        .stars-badge span { color: var(--accent-blue); }
+        .plus-btn { background: var(--accent-blue); color: #000; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; cursor: pointer; margin-left: 2px; transition: transform 0.1s; }
+        .plus-btn:active { transform: scale(0.9); }
+
+        .screen { width: 100%; max-width: 420px; flex-grow: 1; display: none; flex-direction: column; overflow-y: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .screen::-webkit-scrollbar { display: none; }
+        .screen.active { display: flex !important; }
+        .menu-title { font-size: 24px; font-weight: 800; margin: 4px 0 14px 4px; letter-spacing: -0.5px; }
+        .menu-title .frost { color: #bfe6ff; text-shadow: 0 0 18px rgba(160,220,255,.55); }
+        .glass-panel { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); border-radius: 20px; padding: 12px; }
+        .upgrade-stats-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--text-sec); margin-bottom: 8px; padding: 0 4px; }
+        .upgrade-stats-row .cyan-text { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(0, 242, 254, 0.4); }
+        .upgrade-stats-row .amber-text { color: var(--neon-amber); text-shadow: 0 0 8px rgba(255, 170, 0, 0.4); }
+        input[type=range].neon-slider { -webkit-appearance: none; width: 100%; background: transparent; margin: 10px 0; }
+        input[type=range].neon-slider::-webkit-slider-runnable-track { width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.05); }
+        input[type=range].neon-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--neon-cyan); box-shadow: 0 0 12px var(--neon-cyan); margin-top: -8px; cursor: pointer; border: 2px solid #fff; }
+
+        .card-banner { border-radius: 24px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; backdrop-filter: blur(10px); transition: transform 0.2s, box-shadow 0.2s; }
+        .card-banner:active { transform: scale(0.98); }
+        .games-row-2, .games-row-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; flex-shrink: 0; }
+        .card-box { border-radius: 24px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; min-height: 160px; position: relative; overflow: hidden; backdrop-filter: blur(10px); transition: transform 0.2s, box-shadow 0.2s; }
+        .card-box:active { transform: scale(0.96); }
+        .card-box::after { content: ""; position: absolute; right: -18px; top: -18px; width: 90px; height: 90px; background: radial-gradient(circle, rgba(255,255,255,.22) 0%, transparent 70%); pointer-events: none; }
+        .card-box .cover { position: absolute; right: 8px; bottom: 8px; width: 72px; height: 72px; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); pointer-events: none; }
+        .card-banner .cover { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 92px; height: 92px; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); pointer-events: none; }
+
+        .card-box.escape { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 90%); border: 1.5px solid #3b82f6; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15); }
+        .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; box-shadow: 0 8px 25px rgba(168, 85, 247, 0.15); }
+        .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
+        .card-box.reis { background: linear-gradient(135deg, rgba(255, 170, 0, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1.5px solid rgba(255, 170, 0, 0.45); box-shadow: 0 8px 25px rgba(255, 170, 0, 0.15); }
+        .card-box.plinko { background: linear-gradient(135deg, rgba(62,193,255,.25) 0%, rgba(255,45,149,.2) 100%); border: 1.5px solid rgba(62,193,255,.55); box-shadow: 0 8px 25px rgba(62,193,255,.2); }
+
+        .card-content { position: relative; z-index: 2; width: 100%; }
+        .card-content h3 { margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+        .card-content p { margin: 0; font-size: 11px; color: var(--text-sec); line-height: 1.3; max-width: 70%; }
+        .card-link { font-size: 12px; font-weight: 700; color: var(--accent-blue); margin-top: 12px; display: inline-block; }
+        .card-rules-btn { position: absolute; top: 10px; right: 10px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); color: #cbd5e1; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(6px); }
+        .card-rules-btn:active { transform: scale(.9); }
+
+        .escape-container { display: flex; flex-direction: column; align-items: center; width: 100%; position: relative; }
+        .control-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
+        .presets-row { display: flex; gap: 6px; justify-content: center; }
+        .preset-btn { background: var(--card-bg); border: 1px solid var(--border-color); color: #cbd5e1; padding: 10px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1; text-align: center; }
+        .actions-row { display: flex; gap: 8px; justify-content: center; align-items: center; }
+        .pill-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; flex: 1; justify-content: center; color: var(--text-sec); }
+        .pill-box input { background: transparent; border: none; color: #fff; font-size: 15px; font-weight: 800; width: 70px; text-align: center; outline: none; }
+        .main-action-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; width: 100%; padding: 14px; border-radius: 18px; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); }
+        .back-btn { background: var(--card-bg); color: #cbd5e1; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; align-self: flex-start; margin-bottom: 6px; }
+
+        .grid-container { width: 100%; max-width: 300px; margin: 0 auto 6px auto; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+        .cell { aspect-ratio: 1; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #64748b; cursor: pointer; }
+        .cell.safe { background: rgba(6, 78, 59, 0.8); border-color: var(--accent-green); color: var(--accent-green); }
+        .cell.mine { background: rgba(127, 29, 29, 0.9); border-color: #ef4444; color: #ef4444; }
+        .mines-info-bar { display: flex; justify-content: space-between; width: 100%; max-width: 380px; margin: 0 auto 8px auto; background: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; }
+        .mines-info-bar span { color: var(--accent-blue); }
+
+        .profile-header-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .profile-avatar-large { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #00f2fe, #4facfe); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
+        .profile-user-info h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: 700; }
+        .profile-user-info p { margin: 0; font-size: 12px; color: var(--text-sec); }
+
+        .ref-card, .settings-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+        .ref-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .ref-subtitle { font-size: 12px; color: var(--text-sec); margin-bottom: 12px; }
+        .ref-link-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .ref-link-box input { background: transparent; border: none; color: var(--text-sec); font-size: 11px; width: 100%; outline: none; }
+        .ref-share-btn { background: var(--accent-blue); color: #000; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
+        .ref-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .ref-stat-box h4 { margin: 0 0 2px 0; font-size: 18px; font-weight: 800; }
+        .ref-stat-box p { margin: 0; font-size: 11px; color: var(--text-sec); }
+        .ref-claim-btn { background: #14b8a6; color: #060913; border: none; width: 100%; padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; }
+
+        .settings-item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 14px; margin-top: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent-green); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .nav-bar { background: rgba(13, 18, 32, 0.85); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 24px; width: 100%; max-width: 420px; display: flex; justify-content: space-around; padding: 6px; margin-top: 6px; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: transparent; border: none; color: var(--text-sec); font-size: 10px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 16px; transition: color 0.2s, background 0.2s; }
+        .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+        .nav-item.active { color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); }
+
+        /* ===== АПГРЕЙД ===== */
         #screen-upgrade .upg-app { max-width:480px; margin:0 auto; padding:4px 0 10px; }
         #screen-upgrade .upg-glass { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); }
         #screen-upgrade .upg-stage-wrap { position:relative; display:flex; justify-content:center; margin-top:8px; }
@@ -116,21 +206,48 @@
         #screen-upgrade .card:disabled { opacity:.25; cursor:default; }
         #screen-upgrade .note { color:#8e8aa6; font-size:12px; margin:12px 2px 0; }
 
-        /* Рейс — canvas + HUD (не трогаем) */
-        #screen-reis { overflow:hidden; padding-bottom:0; display:none; flex-direction:column; min-height:0; }
-        #screen-reis.active { display:flex !important; }
-        #screen-reis #reis-screen { position:relative; width:100%; height:100%; display:flex; flex-direction:column; min-height:0; }
-        #screen-reis #reis-hud { transition: opacity .4s; }
-        #screen-reis #reis-hud.off { opacity: 0; }
+        /* ===== ПЛИНКО ===== */
+        #screen-plinko { background:#05020c; border-radius:22px; overflow:hidden; position:relative; padding:0; display:none; flex-direction:column; min-height:0; }
+        #screen-plinko.active { display:flex !important; }
+        #screen-plinko .plinko-wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+        #screen-plinko .plinko-topbar { display:flex; justify-content:space-between; align-items:center; padding:8px 12px 0; position:relative; z-index:5; flex-shrink:0; }
+        #screen-plinko .plinko-brand { font-size:22px; font-weight:900; letter-spacing:4px; background:linear-gradient(90deg,#3ec1ff,#ff2d95); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 10px #ff2d9588); }
+        #screen-plinko .plinko-right { display:flex; gap:8px; align-items:center; }
+        #screen-plinko .plinko-pill { background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); border-radius:18px; padding:6px 13px; font-weight:700; font-size:14px; color:#f1eaff; }
+        #screen-plinko .plinko-ib { width:34px; height:34px; padding:0; display:grid; place-items:center; border-radius:50%; background:rgba(20,8,44,.6); border:1px solid rgba(138,92,255,.5); cursor:pointer; color:#f1eaff; }
+        #screen-plinko .plinko-ib svg { width:18px; height:18px; }
+        #screen-plinko .plinko-hist { display:flex; justify-content:center; gap:6px; height:26px; padding:2px 12px 0; position:relative; z-index:5; pointer-events:none; flex-shrink:0; }
+        #screen-plinko .plinko-hist .chip { min-width:44px; padding:3px 7px; border-radius:9px; font-size:12px; font-weight:800; text-align:center; color:#12041f; background:var(--cc); box-shadow:0 0 12px var(--cc); }
+        #screen-plinko canvas#plinkoC { flex:1 1 auto; width:100%; min-height:0; display:block; position:relative; z-index:1; }
+        #screen-plinko .plinko-sheet { position:relative; z-index:5; padding:10px 12px 12px; display:grid; gap:8px; background:linear-gradient(180deg, rgba(24,8,52,.72), rgba(8,3,20,.94)); border-top:1px solid rgba(138,92,255,.35); flex-shrink:0; }
+        #screen-plinko .plinko-row { display:flex; gap:8px; align-items:center; }
+        #screen-plinko button { font:inherit; color:#f1eaff; border:1px solid rgba(138,92,255,.45); border-radius:12px; background:rgba(40,16,80,.55); padding:9px 12px; font-weight:700; cursor:pointer; }
+        #screen-plinko .plinko-seg { display:flex; gap:6px; }
+        #screen-plinko .plinko-seg button { flex:1; padding:8px 4px; font-size:14px; }
+        #screen-plinko .plinko-seg button.on { background:linear-gradient(180deg, rgba(62,193,255,.35), rgba(138,92,255,.4)); border-color:#3ec1ff; }
+        #screen-plinko .plinko-seg.lock { opacity:.45; pointer-events:none; }
+        #screen-plinko #plinkoBet { flex:1; text-align:center; font-weight:900; font-size:26px; color:#ffe36a; }
+        #screen-plinko .plinko-sm { width:46px; padding:8px 0; font-size:15px; }
+        #screen-plinko #plinkoDrop { flex:1; font-size:20px; font-weight:900; letter-spacing:2px; padding:14px; border:0; background:linear-gradient(90deg,#ff2d95,#8a5cff 60%,#3ec1ff); }
+        #screen-plinko #plinkoAuto { width:92px; font-size:14px; }
+        #screen-plinko #plinkoAuto.on { background:linear-gradient(180deg, rgba(255,45,149,.45), rgba(255,45,149,.2)); border-color:#ff2d95; }
+        #screen-plinko .plinko-note { font-size:11px; text-align:center; opacity:.6; color:#f1eaff; }
 
-        /* Эскейп — canvas-обёртка */
-        #screen-escape .escape-canvas-wrap { position: relative; width: 90vw; max-width: 380px; height: 420px; background: #05070A; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; margin: 0 auto; }
-        #screen-escape .escape-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
-        #screen-escape .escape-balance-display { color: var(--cyan); text-shadow: 0 0 10px rgba(0, 242, 254, .4); font-weight: 800; }
-
-        /* ICE UPGRADE — canvas-обёртка */
-        #screen-iceUpgrade .upgrade-canvas-wrap { width: 90vw; max-width: 380px; aspect-ratio: 1 / 1; background: #080E18; border-radius: 28px; border: 2px solid rgba(0, 242, 254, 0.3); box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); overflow: hidden; position: relative; margin: 0 auto; }
-        #screen-iceUpgrade .upgrade-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+        /* ===== ПРАВИЛА ===== */
+        #rulesModal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(5, 9, 20, 0.82); backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 20px; }
+        #rulesModal .rules-card { width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto; background: linear-gradient(160deg, rgba(22,30,48,.95), rgba(10,14,26,.95)); border: 1px solid rgba(160,220,255,.18); border-radius: 24px; padding: 20px 20px 16px; box-shadow: 0 24px 70px rgba(0,0,0,.7); scrollbar-width: none; }
+        #rulesModal .rules-card::-webkit-scrollbar { display: none; }
+        #rulesModal .rules-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        #rulesModal .rules-ico { width: 44px; height: 44px; flex: none; }
+        #rulesModal .rules-title { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -.3px; }
+        #rulesModal .rules-sub { font-size: 12px; color: var(--text-sec); margin: 2px 0 0; }
+        #rulesModal ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+        #rulesModal li { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: #dbe4f0; }
+        #rulesModal li .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #04121f; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(0,242,254,.45); margin-top: 1px; }
+        #rulesModal .rules-close { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #04121f; font-weight: 900; font-size: 15px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,242,254,.35); }
+        #rulesModal .rules-close:active { transform: scale(.98); }
+        .rules-btn-header { background: rgba(255,255,255,.06); border: 1px solid rgba(160,220,255,.2); color: #bfe6ff; border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; backdrop-filter: blur(8px); }
+        .rules-btn-header:active { transform: scale(.95); }
     </style>
 </head>
 <body>
@@ -150,8 +267,8 @@
     <div id="screen-games" class="screen active">
         <div class="menu-title">Arcade Hub <span class="frost">· Winter</span></div>
 
-        <div class="card-banner" onclick="openGame('iceUpgrade')">
-            <div class="card-content"><h3>ICE UPGRADE</h3><p>Выбирай шанс, крути шайбу и умножай GRAM</p><span class="card-link">Играть &rarr;</span></div>
+        <div class="card-banner" onclick="openGame('iceUpgrade')" style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(0, 242, 254, 0.4); box-shadow: 0 8px 30px rgba(0, 242, 254, 0.15); margin-bottom: 12px;">
+            <div class="card-content"><h3>ICE UPGRADE</h3><p>Выбирай шанс, крути шайбу и умножай GRAM</p><span class="card-link" style="color: var(--neon-cyan);">Играть &rarr;</span></div>
             <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('iceUpgrade')" title="Правила">?</button>
             <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
@@ -248,7 +365,7 @@
 
         <div class="games-row-bottom">
             <div class="card-box plinko" onclick="openGame('plinko')">
-                <div class="card-content"><h3>ПЛИНКО</h3><p>Бросай шарики и лови множители</p><span class="card-link">Играть &rarr;</span></div>
+                <div class="card-content"><h3>ПЛИНКО</h3><p>Бросай шарики и лови множители</p><span class="card-link" style="color:#bfe6ff;">Играть &rarr;</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('plinko')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
@@ -274,98 +391,53 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 2: ICE UPGRADE (оболочка по общему стилю, JS/ID не тронуты) -->
+    <!-- ЭКРАН 2: ICE UPGRADE -->
     <div id="screen-iceUpgrade" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <div class="screen-header-right">
-                <button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button>
-            </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button></div>
+        <div class="menu-title" style="font-size: 18px; margin-bottom: 6px; text-align: center;">ICE UPGRADE</div>
+        <div class="escape-container">
+            <div id="upgradeCanvasWrap" style="width: 90vw; max-width: 380px; aspect-ratio: 1 / 1; background: #080E18; border-radius: 28px; border: 2px solid rgba(0, 242, 254, 0.3); box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); overflow: hidden; position: relative; margin: 0 auto;"><canvas id="upgradeCanvas" style="width: 100%; height: 100%; display: block;"></canvas></div>
+            <div class="glass-panel" style="width: 90vw; max-width: 380px; margin: 12px 0 4px 0;"><div class="upgrade-stats-row"><span>Шанс: <span id="upgradeChanceVal" class="cyan-text">50</span>%</span><span>Множитель: <span id="upgradeMultVal" class="amber-text">1.96x</span></span></div><input type="range" id="upgradeChanceRange" class="neon-slider" min="30" max="75" value="50" step="1" oninput="updateUpgradeChance(this.value)"></div>
         </div>
-        <div class="screen-title screen-title-center">ICE UPGRADE</div>
-        <div class="game-stage" id="upgradeCanvasWrap" style="aspect-ratio:1/1;">
-            <canvas id="upgradeCanvas"></canvas>
-        </div>
-        <div class="glass-panel" style="width:90vw; max-width:380px; margin:12px auto 4px auto;">
-            <div class="upgrade-stats-row">
-                <span>Шанс: <span id="upgradeChanceVal" class="text-cyan">50</span>%</span>
-                <span>Множитель: <span id="upgradeMultVal" class="text-amber">1.96x</span></span>
-            </div>
-            <input type="range" id="upgradeChanceRange" class="neon-slider" min="30" max="75" value="50" step="1" oninput="updateUpgradeChance(this.value)">
-        </div>
-        <div class="bet-panel">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="multiplyUpgradeBet(0.5)">/2</button>
-                <button class="preset-btn" onclick="multiplyUpgradeBet(2)">x2</button>
-                <button class="preset-btn" onclick="maxUpgradeBet()">Max</button>
-            </div>
-            <div class="field" style="width:100%;">
-                <span class="field-label">СТАВКА</span>
-                <input type="number" id="upgradeBetInput" class="field-input" value="0.25" min="0.25" max="2.0" step="0.25">
-                <span class="field-label">GRAM</span>
-            </div>
-            <button class="main-action-btn" id="upgradeActionBtn" onclick="startIceUpgrade()">Сделать ставку</button>
+        <div class="control-panel glass-panel" style="margin-top: 4px; width: 90vw; max-width: 380px;">
+            <div class="presets-row"><button class="preset-btn" onclick="multiplyUpgradeBet(0.5)">/2</button><button class="preset-btn" onclick="multiplyUpgradeBet(2)">x2</button><button class="preset-btn" onclick="maxUpgradeBet()">Max</button></div>
+            <div class="actions-row"><div class="pill-box" style="width: 100%; background: rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.1);"><span>СТАВКА</span><input type="number" id="upgradeBetInput" value="0.25" min="0.25" max="2.0" step="0.25" style="color: var(--neon-cyan);"><span>GRAM</span></div></div>
+            <button class="main-action-btn" id="upgradeActionBtn" onclick="startIceUpgrade()" style="background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000;">Сделать ставку</button>
         </div>
     </div>
 
-    <!-- ЭКРАН 3: ESCAPE (оболочка по общему стилю, JS/ID не тронуты) -->
+    <!-- ЭКРАН 3: ESCAPE -->
     <div id="screen-escape" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="openScreen('games')">&larr; Назад</button>
-            <div class="screen-header-right">
-                <button class="rules-btn-header" onclick="openRules('escape')">Правила</button>
-                <div class="field" style="flex:0 0 auto; padding:8px 14px;">
-                    <span id="escapeBalanceDisplay" class="escape-balance-display">0.00 DEMO</span>
-                </div>
-            </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 90vw; max-width: 380px; margin: 0 auto 12px auto;">
+            <button class="back-btn" style="margin: 0;" onclick="openScreen('games')">&larr; Назад</button>
+            <div style="display:flex;gap:8px;align-items:center;"><button class="rules-btn-header" onclick="openRules('escape')">Правила</button><div id="escapeTopInfo" style="display: flex; align-items: center; background: rgba(18, 24, 38, 0.7); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 14px; font-weight: 800; font-size: 14px; color: #F8FAFC;"><span id="escapeBalanceDisplay" style="color: #38BDF8;">0.00 DEMO</span></div></div>
         </div>
-        <div class="escape-canvas-wrap">
-            <canvas id="escapeCanvas"></canvas>
-        </div>
-        <div class="bet-panel">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="multiplyEscapeBet(0.5)">/2</button>
-                <button class="preset-btn" onclick="multiplyEscapeBet(2)">x2</button>
-                <div class="field" style="flex:2;">
-                    <input type="number" id="escapeBetInput" class="field-input" value="0.10" min="0.10" step="0.10">
-                </div>
+        <div class="escape-container"><div id="escapeCanvasWrap" style="position: relative; width: 90vw; max-width: 380px; height: 420px; background: #05070A; border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; margin: 0 auto;"><canvas id="escapeCanvas" style="width: 100%; height: 100%; display: block;"></canvas></div></div>
+        <div class="control-panel" style="margin-top: 16px; width: 90vw; max-width: 380px; background: rgba(18, 24, 38, 0.65); padding: 18px; border-radius: 24px;">
+            <div class="presets-row" style="margin-bottom: 14px; gap: 8px;">
+                <button class="preset-btn" onclick="multiplyEscapeBet(0.5)">/2</button><button class="preset-btn" onclick="multiplyEscapeBet(2)">x2</button>
+                <div class="pill-box" style="flex: 2;"><input type="number" id="escapeBetInput" value="0.10" min="0.10" step="0.10"></div>
                 <button class="preset-btn" onclick="maxEscapeBet()">MAX</button>
             </div>
-            <button class="main-action-btn" id="escapeActionBtn" onclick="startEscapeGame()">Играть</button>
+            <div style="display: flex; gap: 12px;"><button class="main-action-btn" id="escapeActionBtn" onclick="startEscapeGame()">Играть</button></div>
         </div>
     </div>
 
-    <!-- ЭКРАН 4: МИНЫ (оболочка по общему стилю, JS/ID не тронуты) -->
+    <!-- ЭКРАН 4: МИНЫ -->
     <div id="screen-mines" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <div class="screen-header-right">
-                <button class="rules-btn-header" onclick="openRules('mines')">Правила</button>
-            </div>
-        </div>
-        <div class="mines-info-bar">
-            <div>Множитель: <span id="minesMultiplier">1.00x</span></div>
-            <div>Выигрыш: <span id="minesWinAmount">0.00</span></div>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('mines')">Правила</button></div>
+        <div class="mines-info-bar"><div>Множитель: <span id="minesMultiplier">1.00x</span></div><div>Выигрыш: <span id="minesWinAmount">0.00</span></div></div>
         <div class="grid-container"><div class="grid" id="grid"></div></div>
-        <div class="bet-panel">
-            <div class="presets-row">
-                <button class="preset-btn" onclick="setBetPercent(0.25)">25%</button>
-                <button class="preset-btn" onclick="setBetPercent(0.5)">50%</button>
-                <button class="preset-btn" onclick="setBetPercent(1)">MAX</button>
-                <button class="preset-btn" onclick="multiplyBet(2)">2x</button>
-            </div>
-            <div class="bet-row">
-                <div class="field"><span class="field-label">СТАВКА</span><input type="number" id="betInput" class="field-input" value="0.25" min="0.25" step="0.25"></div>
-                <div class="field"><span class="field-label">МИНЫ</span><input type="number" id="minesInput" class="field-input" value="3" min="1" max="24"></div>
-            </div>
+        <div class="control-panel glass-panel" style="margin-top: 4px; width: 90vw; max-width: 380px;">
+            <div class="presets-row"><button class="preset-btn" onclick="setBetPercent(0.25)">25%</button><button class="preset-btn" onclick="setBetPercent(0.5)">50%</button><button class="preset-btn" onclick="setBetPercent(1)">MAX</button><button class="preset-btn" onclick="multiplyBet(2)">2x</button></div>
+            <div class="actions-row"><div class="pill-box"><span>СТАВКА</span><input type="number" id="betInput" value="0.25" min="0.25" step="0.25"></div><div class="pill-box"><span>МИНЫ</span><input type="number" id="minesInput" value="3" min="1" max="24"></div></div>
             <button class="main-action-btn" id="actionBtn" onclick="startGame()">Сделать ставку</button>
         </div>
     </div>
 
-    <div id="screen-tasks" class="screen"><div class="menu-title">Задания</div><p class="text-dim">Выполняйте задания для получения GRAM.</p></div>
-    <div id="screen-inventory" class="screen"><div class="menu-title">Инвентарь</div><p class="text-dim">Ваши бустеры и кейсы.</p></div>
-    <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p class="text-dim">Топ игроков по балансу GRAM.</p></div>
+    <div id="screen-tasks" class="screen"><div class="menu-title">Задания</div><p style="color:var(--text-sec);">Выполняйте задания для получения GRAM.</p></div>
+    <div id="screen-inventory" class="screen"><div class="menu-title">Инвентарь</div><p style="color:var(--text-sec);">Ваши бустеры и кейсы.</p></div>
+    <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-sec);">Топ игроков по балансу GRAM.</p></div>
 
     <!-- ЭКРАН 5: ПРОФИЛЬ -->
     <div id="screen-profile" class="screen">
@@ -378,19 +450,16 @@
             <button class="ref-claim-btn" onclick="claimRefRewards()">Забрать награду</button>
         </div>
         <div class="settings-card">
-            <button id="demoModeToggleBtn" class="main-action-btn" style="margin-top: 12px;" onclick="toggleDemoMode()">Включить Демо-режим (Тест)</button>
-            <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 10px;"><span>Пополнить баланс (TON / GRAM)</span><span class="text-dim">&rsaquo;</span></div>
-            <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 10px; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);"><span class="text-amber">Вывести средства</span><span class="text-amber">&rsaquo;</span></div>
+            <button id="demoModeToggleBtn" class="main-action-btn" style="margin-top: 12px; background: linear-gradient(135deg, #3b82f6, #1d4ed8);" onclick="toggleDemoMode()">Включить Демо-режим (Тест)</button>
+            <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 10px;"><span>Пополнить баланс (TON / GRAM)</span><span style="color: var(--text-sec);">&rsaquo;</span></div>
+            <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 10px; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);"><span style="color: var(--accent-gold);">Вывести средства</span><span style="color: var(--accent-gold);">&rsaquo;</span></div>
             <div class="settings-item-row" style="cursor: default; margin-top: 8px;"><span>Звуки и вибро</span><label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label></div>
         </div>
     </div>
 
-    <!-- ЭКРАН 6: АПГРЕЙД (колесо) -->
+    <!-- ЭКРАН 6: АПГРЕЙД -->
     <div id="screen-upgrade" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="openScreen('games')">&larr; В меню</button>
-            <div class="screen-header-right"><button class="rules-btn-header" onclick="openRules('upgrade')">Правила</button></div>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('upgrade')">Правила</button></div>
         <div class="upg-app">
             <div class="upg-stage-wrap"><div class="stage" id="upg-stage"><div class="wheel" id="upg-wheel"><svg id="upg-svg" viewBox="-12 -12 344 344" aria-hidden="true"><defs><radialGradient id="upgDisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2a2450"/><stop offset="1" stop-color="#08060f"/></radialGradient><filter id="upgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter><linearGradient id="upgPtrGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b8ff"/></linearGradient></defs><circle id="upg-orbit" cx="160" cy="160" r="157" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="2 9"/><circle cx="160" cy="160" r="146" fill="none" stroke="#120f20" stroke-width="18"/><circle cx="160" cy="160" r="155" fill="none" stroke="rgba(255,255,255,.09)"/><circle id="upg-zone" cx="160" cy="160" r="146" fill="none" stroke="#34f5a0" stroke-width="18" stroke-dasharray="0 1000" style="filter:drop-shadow(0 0 10px rgba(52,245,160,.95))"/><circle id="upg-trail" cx="160" cy="160" r="146" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-dasharray="0 1000"/><g id="upg-ticks" stroke="rgba(255,255,255,.28)" stroke-width="1.2"></g><circle cx="160" cy="160" r="120" fill="url(#upgDisc)" stroke="rgba(255,255,255,.1)"/><circle id="upg-aura" cx="160" cy="160" r="72" fill="#8b5cf6" opacity=".5" filter="url(#upgBlur)"/><g id="upg-ptr"><path d="M150 -8 L170 -8 L160 12 Z" fill="url(#upgPtrGrad)" stroke="rgba(255,255,255,.6)" stroke-width="1"/><rect x="158.5" y="12" width="3" height="18" rx="1.5" fill="url(#upgPtrGrad)"/></g></svg><div class="center" id="upg-center"></div></div><canvas id="upg-fx"></canvas></div></div>
             <div class="chance" id="upg-chance">—</div><div class="sub" id="upg-sub"></div>
@@ -399,22 +468,11 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 7: РЕЙС (не трогаем, кроме общих классов шапки) -->
-    <div id="screen-reis" class="screen">
-        <div id="reis-screen">
-            <div class="screen-header">
-                <button class="back-btn" onclick="openScreen('games')" style="margin:0;">&larr; В меню</button>
-                <div class="screen-header-right">
-                    <button class="rules-btn-header" onclick="openRules('reis')">Правила</button>
-                    <div class="field" style="flex:0 0 auto; padding:6px 13px;"><span id="reis-bal">10.00</span> GRAM</div>
-                </div>
-            </div>
-            <div style="position:relative;flex:1 1 auto;min-height:160px;border-radius:24px;overflow:hidden;background:#0a0620;border:1px solid rgba(255,214,170,.15);">
-                <canvas id="reis-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
-                <div style="position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;"><div style="letter-spacing:6px;font-weight:700;font-size:12px;color:#ffe6c8;opacity:.9;">РЕЙС</div></div>
-                <div id="reis-hud" class="off" style="position:absolute;left:0;right:0;top:30px;text-align:center;pointer-events:none;opacity:0;"><div id="reis-xv" style="font-size:44px;font-weight:800;color:#fff4e0;">x1.00</div><div id="reis-wv" style="font-size:14px;font-weight:700;color:#ffe2bd;">Забрать: 0.10 GRAM</div></div>
-                <div id="reis-msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,22,.45);"><div style="text-align:center;padding:24px 26px;border-radius:22px;background:rgba(24,10,44,.82);min-width:240px;"><h2 id="reis-mt"></h2><p id="reis-mp"></p><button id="reis-again" class="main-action-btn" onclick="reisAgain()">Ещё раз</button></div></div>
-            </div>
+    <!-- ЭКРАН 7: РЕЙС -->
+    <div id="screen-reis" class="screen" style="overflow:hidden; padding-bottom:0; display:none; flex-direction:column; min-height:0;">
+        <div id="reis-screen" style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;min-height:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px 2px;flex-shrink:0;"><button class="back-btn" style="margin:0;" onclick="openScreen('games')">&larr; В меню</button><div style="display:flex;gap:8px;align-items:center;"><button class="rules-btn-header" onclick="openRules('reis')">Правила</button><div style="background:rgba(20,8,36,.55);border:1px solid rgba(255,214,170,.25);padding:6px 13px;border-radius:20px;font-weight:700;font-size:14px;"><span id="reis-bal">10.00</span> GRAM</div></div></div>
+            <div style="position:relative;flex:1 1 auto;min-height:160px;border-radius:24px;overflow:hidden;background:#0a0620;border:1px solid rgba(255,214,170,.15);"><canvas id="reis-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas><div style="position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;"><div style="letter-spacing:6px;font-weight:700;font-size:12px;color:#ffe6c8;opacity:.9;">РЕЙС</div></div><div id="reis-hud" class="off" style="position:absolute;left:0;right:0;top:30px;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;"><div id="reis-xv" style="font-size:44px;font-weight:800;color:#fff4e0;">x1.00</div><div id="reis-wv" style="font-size:14px;font-weight:700;color:#ffe2bd;">Забрать: 0.10 GRAM</div></div><div id="reis-msg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,4,22,.45);"><div style="text-align:center;padding:24px 26px;border-radius:22px;background:rgba(24,10,44,.82);min-width:240px;"><h2 id="reis-mt"></h2><p id="reis-mp"></p><button id="reis-again" class="main-action-btn" onclick="reisAgain()">Ещё раз</button></div></div></div>
             <div id="reis-setup" class="glass-panel" style="margin-top:8px;display:grid;gap:8px;padding:10px;flex-shrink:0;">
                 <div style="display:flex;gap:8px;align-items:center;"><button class="preset-btn" onclick="reisBetStep(-0.1)">−</button><div id="reis-bet" style="flex:1;text-align:center;font-weight:700;font-size:24px;color:var(--neon-amber);">0.1</div><button class="preset-btn" onclick="reisBetStep(0.1)">+</button></div>
                 <div style="display:flex;gap:8px;"><button class="preset-btn chip" data-v="0.1" onclick="reisSetBet(0.1)">0.1</button><button class="preset-btn chip" data-v="0.5" onclick="reisSetBet(0.5)">0.5</button><button class="preset-btn chip" data-v="1" onclick="reisSetBet(1)">1</button><button class="preset-btn chip" data-v="3" onclick="reisSetBet(3)">3</button></div>
@@ -458,35 +516,30 @@
     </div>
 
     <!-- МОДАЛКА ОПЛАТЫ -->
-    <div id="depositModal" class="modal">
-        <div class="modal-card">
-            <div class="modal-head"><h3 class="modal-title">Пополнение GRAM</h3><span class="modal-close" onclick="closeDepositModal()">&times;</span></div>
-            <p class="text-dim" style="margin:0 0 12px; font-size:12px;">Курс 1 к 1 (1 TON = 1 GRAM). Выберите сумму:</p>
-            <div id="ton-connect-button" style="display:flex; justify-content:center; margin: 5px 0 12px; width: 100%;"></div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
-                <button class="preset-btn" onclick="selectDepositTon(1.0)">1 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(5.0)">5 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(10.0)">10 GRAM</button>
-                <button class="preset-btn" onclick="selectDepositTon(50.0)">50 GRAM</button>
-            </div>
-            <div class="field" style="width:100%; margin-bottom: 12px;"><span class="field-label">GRAM</span><input type="number" id="customTonInput" class="field-input" value="1.0" min="0.1" step="0.1"><span class="field-label">СУММА</span></div>
+    <div id="depositModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
+        <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3><span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-sec);">Курс 1 к 1 (1 TON = 1 GRAM). Выберите сумму:</p>
+            <div id="ton-connect-button" style="display:flex; justify-content:center; margin: 5px 0; width: 100%;"></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;"><button class="preset-btn" onclick="selectDepositTon(1.0)">1 GRAM</button><button class="preset-btn" onclick="selectDepositTon(5.0)">5 GRAM</button><button class="preset-btn" onclick="selectDepositTon(10.0)">10 GRAM</button><button class="preset-btn" onclick="selectDepositTon(50.0)">50 GRAM</button></div>
+            <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4);"><span>GRAM</span><input type="number" id="customTonInput" value="1.0" min="0.1" step="0.1"><span>СУММА</span></div>
             <button class="main-action-btn" onclick="sendTonDeposit()">Оплатить</button>
         </div>
     </div>
 
     <!-- МОДАЛКА ВЫВОДА -->
-    <div id="withdrawModal" class="modal">
-        <div class="modal-card">
-            <div class="modal-head"><h3 class="modal-title">Вывод средств</h3><span class="modal-close" onclick="closeWithdrawModal()">&times;</span></div>
-            <p class="text-dim" style="margin:0 0 12px; font-size:12px;">Минимальная сумма: 100 GRAM.</p>
-            <div class="field" style="width:100%; margin-bottom: 12px; justify-content: space-between;"><span class="field-label">СУММА</span><input type="number" id="withdrawAmountInput" class="field-input" placeholder="100" min="100" step="1" style="text-align:right;"></div>
-            <div class="field" style="width:100%; margin-bottom: 12px; flex-direction: column; align-items: flex-start;"><span class="field-label">АДРЕС КОШЕЛЬКА TON</span><input type="text" id="withdrawWalletInput" class="field-input" placeholder="UQ..." style="width:100%; text-align:left;"></div>
-            <button class="main-action-btn" onclick="submitWithdraw()">Создать заявку</button>
+    <div id="withdrawModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
+        <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-sec);">Минимальная сумма: 100 GRAM.</p>
+            <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); justify-content: space-between; padding: 10px 15px;"><span>СУММА</span><input type="number" id="withdrawAmountInput" placeholder="100" min="100" step="1" style="width:100px; text-align:right; font-size:16px; color:#fff; background:transparent; border:none; outline:none;"></div>
+            <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); flex-direction: column; align-items: flex-start;"><span style="margin-bottom: 5px;">АДРЕС КОШЕЛЬКА TON</span><input type="text" id="withdrawWalletInput" placeholder="UQ..." style="width:100%; text-align:left; font-size:13px; color:#fff; background:transparent; border:none; outline:none;"></div>
+            <button class="main-action-btn" onclick="submitWithdraw()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;">Создать заявку</button>
         </div>
     </div>
 
     <!-- МОДАЛКА ПРАВИЛ -->
-    <div id="rulesModal" class="modal" onclick="if(event.target===this) closeRules()">
+    <div id="rulesModal" onclick="if(event.target===this) closeRules()">
         <div class="rules-card">
             <div class="rules-head"><svg class="rules-ico" id="rulesIco" viewBox="0 0 120 120" aria-hidden="true"></svg><div><h2 class="rules-title" id="rulesTitle">Правила</h2><p class="rules-sub" id="rulesSub"></p></div></div>
             <ul id="rulesList"></ul>
@@ -518,10 +571,8 @@
                 } catch (error) { console.error("Ошибка синхронизации баланса:", error); }
             }
         });
-        window.openWithdrawModal = function() { document.getElementById('withdrawModal').classList.add('open'); };
-        window.closeWithdrawModal = function() { document.getElementById('withdrawModal').classList.remove('open'); };
-        window.openDepositModal = function() { const m = document.getElementById('depositModal'); if (m) m.classList.add('open'); };
-        window.closeDepositModal = function() { const m = document.getElementById('depositModal'); if (m) m.classList.remove('open'); };
+        window.openWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'flex'; };
+        window.closeWithdrawModal = function() { document.getElementById('withdrawModal').style.display = 'none'; };
         window.submitWithdraw = async function() { const a = parseFloat(document.getElementById('withdrawAmountInput').value); const w = document.getElementById('withdrawWalletInput').value; if (isNaN(a) || a < 100) { if(window.showToast) window.showToast('Минимальная сумма вывода: 100 GRAM', false); return; } if (!w || w.trim().length < 20) { if(window.showToast) window.showToast('Введите корректный адрес кошелька', false); return; } if(window.showToast) window.showToast('Создание заявки...', true); try { const res = await fetch('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': window.Telegram.WebApp.initData }, body: JSON.stringify({ amount: a, wallet: w.trim() }) }); const data = await res.json(); if (res.ok) { document.getElementById('balance').innerText = (data.new_balance || 0).toFixed(2); window.userBalance = data.new_balance; if(window.showToast) window.showToast('Заявка принята! Ожидайте в боте.', true); closeWithdrawModal(); document.getElementById('withdrawAmountInput').value = ''; } else { if(window.showToast) window.showToast(data.error || 'Ошибка', false); } } catch (e) { if(window.showToast) window.showToast('Ошибка сети. Попробуйте позже.', false); } };
 
         const RULES = {
@@ -532,14 +583,14 @@
             reis: { title: "РЕЙС", sub: "Взлетай и умножай", rules: ["Ставка списывается при взлёте.", "Собирай монеты и множители, избегай мин (−50%).", "Жилет страхует от воды, но макс. икс — 10.", "Чем выше икс — тем ниже шанс сесть.", "Выплата = ставка × икс. Икс может быть < 1."] },
             plinko: { title: "ПЛИНКО", sub: "Шарики и множители", rules: ["Выбери ставку, число рядов (8–16) и риск.", "Шарик падает по бинам 50/50; крайние секции — высокие множители, но редкие.", "RTP 97%, выплата = ставка × множитель секции.", "«АВТО» — серия бросков подряд.", "Чем выше риск — тем больше разброс множителей."] }
         };
-        window.openRules = function(game) { const r = RULES[game]; if (!r) return; document.getElementById('rulesTitle').textContent = r.title; document.getElementById('rulesSub').textContent = r.sub; const list = document.getElementById('rulesList'); list.innerHTML = r.rules.map((t, i) => '<li><span class="dot">' + (i + 1) + '</span><span>' + t + '</span></li>').join(""); const ico = document.getElementById('rulesIco'); ico.innerHTML = ""; const map = { iceUpgrade: '.card-banner .cover', escape: '.card-box.escape .cover', mines: '.card-box.mines .cover', upgrade: '.card-box.upgrade .cover', reis: '.card-box.reis .cover', plinko: '.card-box.plinko .cover' }; const src = document.querySelector('#screen-games ' + (map[game] || '.card-banner .cover')); if (src) ico.innerHTML = src.innerHTML; document.getElementById('rulesModal').classList.add('open'); };
-        window.closeRules = function() { document.getElementById('rulesModal').classList.remove('open'); };
+        window.openRules = function(game) { const r = RULES[game]; if (!r) return; document.getElementById('rulesTitle').textContent = r.title; document.getElementById('rulesSub').textContent = r.sub; const list = document.getElementById('rulesList'); list.innerHTML = r.rules.map((t, i) => '<li><span class="dot">' + (i + 1) + '</span><span>' + t + '</span></li>').join(""); const ico = document.getElementById('rulesIco'); ico.innerHTML = ""; const map = { iceUpgrade: '.card-banner .cover', escape: '.card-box.escape .cover', mines: '.card-box.mines .cover', upgrade: '.card-box.upgrade .cover', reis: '.card-box.reis .cover', plinko: '.card-box.plinko .cover' }; const src = document.querySelector('#screen-games ' + (map[game] || '.card-banner .cover')); if (src) ico.innerHTML = src.innerHTML; document.getElementById('rulesModal').style.display = 'flex'; };
+        window.closeRules = function() { document.getElementById('rulesModal').style.display = 'none'; };
 
         (function snow() { const cv = document.getElementById('snow-layer'), ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = []; const dpr = Math.min(2, window.devicePixelRatio || 1); function resize() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); } function makeFlakes() { const n = Math.round((W * H) / 26000); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, sp: 0.3 + Math.random() * 0.9, drift: (Math.random() - 0.5) * 0.4, ph: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 })); } function loop(t) { ctx.clearRect(0, 0, W, H); for (const f of flakes) { f.y += f.sp; f.x += f.drift + Math.sin(t / 1400 + f.ph) * 0.35; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; ctx.beginPath(); ctx.fillStyle = 'rgba(234,246,255,' + f.a + ')'; ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); } requestAnimationFrame(loop); } function init() { resize(); makeFlakes(); requestAnimationFrame(loop); } window.addEventListener('resize', () => { resize(); makeFlakes(); }); init(); })();
 
         (function hideLoader() { const loader = document.getElementById('app-loader'); if (!loader) return; setTimeout(() => { loader.classList.add('hide'); setTimeout(() => { loader.style.display = 'none'; }, 700); }, 5000); })();
     </script>
 
-    <script type="module" src="./main.js?v=2047"></script>
+    <script type="module" src="./main.js?v=2046"></script>
 </body>
 </html>
