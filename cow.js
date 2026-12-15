@@ -44,21 +44,16 @@ const cloudsS = Array.from({ length: 4 }, () => ({ x: rnd(0, 1), y: rnd(0, 1), r
 
 function fit() {
     if (!cv) return;
-    const r = cv.getBoundingClientRect();
-    if (r.width < 50 || r.height < 50) { setTimeout(fit, 80); return; }
+    const stage = cv.parentElement;
+    const r = (stage || cv).getBoundingClientRect();
+    if (r.width < 50 || r.height < 120) { setTimeout(fit, 80); return; }
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const usable = Math.max(200, W - 12);
     LW = Math.max(72, Math.min(100, usable / 2.6 - MW));
     PT = LW + MW;
-    const setupH = $('cowSetup')?.offsetHeight || 140;
-    const playH = $('cowPlay')?.offsetHeight || 80;
-    CY = Math.round(H * 0.52);
-    const minY = 96 + 40;
-    const maxY = H - Math.max(setupH, playH) - 60;
-    if (CY < minY) CY = minY;
-    if (CY > maxY) CY = maxY;
+    CY = Math.round(Math.max(118, Math.min(H - 100, H * 0.58)));
 }
 addEventListener('resize', fit);
 const lx = k => k * PT - (LW * 0.5);
@@ -109,16 +104,23 @@ async function startCow() {
     updateBalance(res.new_balance); balance = res.new_balance;
     const t = G.t; G = mk(bet); G.t = t; G.phase = 'ready';
     $('cowSetup')?.classList.add('hide'); $('cowPlay')?.classList.remove('hide'); $('cowHud')?.classList.remove('off');
-    fit(); hap('medium'); ui();
+    requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); });
+    hap('medium'); ui();
 }
 
 async function pressFwd() {
     if (G.phase !== 'ready') return;
     G.phase = 'wait'; G.wait = 0; G.hitDone = false; ui(); hap();
     let res;
-    try { res = await apiCall('/api/cow/step', { step: G.k + 1 }); }
+    try { res = await apiCall('/api/cow/step', { step: G.k + 1, is_demo: isDemoMode }); }
     catch (e) { res = { error: 'Ошибка сети' }; }
-    if (res && res.error) { showToast(res.error, false); G.phase = 'ready'; ui(); return; }
+    if (res && res.error) {
+        showToast(res.error, false);
+        if (/активн|начните|No active/i.test(res.error)) {
+            G.phase = 'over'; done('lose', 0);
+        } else { G.phase = 'ready'; ui(); }
+        return;
+    }
     G.fail = !res.pass;
 }
 
@@ -126,7 +128,13 @@ async function pressCash() {
     if (G.phase !== 'ready' || G.k < 1) return;
     G.phase = 'cash';
     const res = await apiCall('/api/cow/cash', { bet: G.bet, step: G.k, is_demo: isDemoMode });
-    if (res && res.error) { showToast(res.error, false); G.phase = 'ready'; return; }
+    if (res && res.error) {
+        showToast(res.error, false);
+        if (/активн|начните|No active/i.test(res.error)) {
+            G.phase = 'over'; done('lose', 0);
+        } else { G.phase = 'ready'; ui(); }
+        return;
+    }
     updateBalance(res.new_balance); balance = res.new_balance;
     const pay = res.payout;
     G.cow.face = 'happy'; ui(); hap('medium');
@@ -176,6 +184,7 @@ function beginHop() {
         G.sched.push({ d: dl, fn: () => { const n = newCar(l, ent, 2); n.v = v; n.tv = l.v; n.near = 1; l.cars.push(n); } });
     }
 }
+
 function doHit() {
     const cw = G.cow, l = G.L[G.k + 1];
     G.phase = 'hit'; G.hitDone = true;
@@ -193,7 +202,12 @@ async function land() {
     pop(cw.x, CY - 70, 'x' + fx_(XS[G.k]), '#fff', 0, 20);
     if (G.k === N) {
         const res = await apiCall('/api/cow/cash', { bet: G.bet, step: N, is_demo: isDemoMode });
-        if (res && res.error) { showToast(res.error, false); G.phase = 'ready'; ui(); return; }
+        if (res && res.error) {
+            showToast(res.error, false);
+            if (/активн|начните|No active/i.test(res.error)) { G.phase = 'over'; done('lose', 0); }
+            else { G.phase = 'ready'; ui(); }
+            return;
+        }
         updateBalance(res.new_balance); balance = res.new_balance;
         const pay = res.payout;
         cw.face = 'happy'; G.phase = 'cash';
@@ -241,7 +255,7 @@ function stepCow(d) {
 function loop(ts) {
     const d = Math.min(2.5, (ts - last) / 16.67 || 1); last = ts;
     if (!G) { requestAnimationFrame(loop); return; }
-    if (W < 50 || H < 50) fit();
+    if (W < 50 || H < 120) fit();
     G.t += d; G.shake *= .9; G.flash *= .92; stepCow(d);
     const kA = Math.max(1, Math.floor((G.cam - 200) / PT)), kB = Math.min(N, Math.ceil((G.cam + W + 200) / PT) + 1);
     for (let k = kA; k <= kB; k++) {
@@ -525,6 +539,7 @@ function bindCowUI() {
         $('cowMsg').style.display = 'none';
         const t = G.t; G = mk(bet); G.t = t;
         $('cowPlay')?.classList.add('hide'); $('cowSetup')?.classList.remove('hide'); $('cowHud')?.classList.add('off');
+        requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); });
         upd();
     });
 }
