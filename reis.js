@@ -9,7 +9,7 @@ const hap = (t = 'light') => { try { tg?.HapticFeedback?.impactOccurred(t); } ca
 
 let cv, ctx, W = 0, H = 0, WY = 0, G = null, rafId = null, last = 0;
 let balance = 10, bet = 0.1, vest = false, running = false;
-let ro = null;
+let ro = null, fitTimer = null;
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const PH = 30, VEST_K = 1.5, VMAX = 3;
 const MAXX = 1000;
@@ -25,13 +25,16 @@ const clouds = Array.from({ length: 11 }, (_, i) => ({ wx: i * 240 + rnd(0, 120)
 function fit() {
     if (!cv) return;
     const r = cv.getBoundingClientRect();
-    // Если контейнер ещё не отрисован — пробуем чуть позже
-    if (r.width < 10 || r.height < 10) { requestAnimationFrame(fit); return; }
+    if (r.width < 10 || r.height < 10) {
+        clearTimeout(fitTimer);
+        fitTimer = setTimeout(fit, 80);
+        return;
+    }
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const setupH = $('reis-setup')?.offsetHeight || 150;
-    WY = Math.max(120, Math.min(H * 0.72, H - 26));
+    // Вода — нижние ~30% canvas
+    WY = Math.max(120, H * 0.72);
 }
 window.addEventListener('resize', fit);
 
@@ -61,7 +64,6 @@ function showSetup() {
     $('reis-hud').style.opacity = '0';
     $('reis-hud').classList.add('off');
 }
-
 function showHud() {
     $('reis-hud').style.opacity = '1';
     $('reis-hud').classList.remove('off');
@@ -75,15 +77,13 @@ export function resetReisVisuals() {
     G = mk(bet, vest);
     G.phase = 'idle'; G.over = false;
     upd();
-    // Принудительно пересчитываем размеры после показа экрана
-    requestAnimationFrame(() => { fit(); });
-    // ResizeObserver — если контейнер меняет размер (первый рендер, поворот, смена экрана) — пересчитываем
+    // Пересчёт размеров после того, как экран реально показан (2 кадра)
+    requestAnimationFrame(() => { fit(); requestAnimationFrame(() => fit()); });
     if (ro) ro.disconnect();
     if (window.ResizeObserver) {
         ro = new ResizeObserver(() => fit());
         ro.observe(cv.parentElement);
     }
-    // Запускаем цикл, если ещё не запущен
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
 }
 
@@ -93,7 +93,7 @@ window.reisAgain = function() {
     G.phase = 'idle'; G.over = false;
     balance = score;
     upd();
-    requestAnimationFrame(() => fit());
+    requestAnimationFrame(() => { fit(); requestAnimationFrame(() => fit()); });
 };
 
 window.reisStart = async function() {
@@ -121,7 +121,7 @@ window.reisStart = async function() {
     $('reis-xv').textContent = 'x1.00';
     $('reis-wv').textContent = 'Забрать: ' + fmt(G.win) + ' GRAM';
     upd();
-    requestAnimationFrame(() => fit());
+    requestAnimationFrame(() => { fit(); requestAnimationFrame(() => fit()); });
 };
 
 const curX = () => G.win / G.bet;
@@ -172,12 +172,7 @@ async function finish(kind) {
     const landed = (kind === 'land') || (kind === 'sink' && G.vest);
 
     let res = { win_amount: 0, new_balance: balance, error: null };
-    res = await apiCall('/api/reis/play', {
-        bet: G.bet,
-        is_demo: G.isDemo,
-        landed: landed,
-        collected_multiplier: mult
-    }) || res;
+    res = await apiCall('/api/reis/play', { bet: G.bet, is_demo: G.isDemo, landed: landed, collected_multiplier: mult }) || res;
 
     let payout = 0;
     if (res && !res.error) {
