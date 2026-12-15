@@ -19,8 +19,8 @@ window.openScreen = window.openScreen || function(screenName) {
 };
 window.openGame = window.openGame || function(gameName) {
     window.openScreen(gameName);
-    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js' };
-    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals' };
+    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js', arena: './arena.js' };
+    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals', arena: 'initArenaOnOpen' };
     if (mods[gameName]) {
         import(mods[gameName]).then(m => { if (m[fns[gameName]]) m[fns[gameName]](); }).catch(e => console.log(e));
     }
@@ -36,7 +36,6 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     if (!tg || !tg.initData) { showToast("Запустите игру внутри Telegram!", false); return { error: "Not in Telegram environment" }; }
     try {
         const controller = new AbortController();
-        // Таймаут 60 сек — Render free tier засыпает, первый запрос после сна идёт 30–60 сек
         const timeoutId = setTimeout(() => controller.abort(), 60000);
         let options = { method, headers: { 'Authorization': tg.initData }, signal: controller.signal };
         if (payload) { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(payload); }
@@ -251,6 +250,49 @@ window.toggleDemoMode = function() {
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
     updateBalanceUI();
     showToast(isDemoMode ? "Включен ДЕМО-режим!" : "Включен РЕАЛЬНЫЙ режим (GRAM).", isDemoMode);
+};
+
+// ===== WINDOW.OPENSCREEN с поддержкой arena =====
+window.openScreen = function(screenName) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    let target = document.getElementById('screen-' + screenName);
+    if (target) target.classList.add('active');
+    if (screenName === 'iceUpgrade') {
+        import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
+    }
+    if (screenName === 'reis') {
+        import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
+    }
+    if (screenName === 'upgrade') {
+        import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
+    }
+    if (screenName === 'arena') {
+        import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
+    }
+};
+
+// ===== WINDOW.OPENGAME с поддержкой arena =====
+window.openGame = function(gameName) {
+    window.openScreen(gameName);
+    if (gameName === 'iceUpgrade') {
+        import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
+    } else if (gameName === 'escape') {
+        import('./escape.js').then(m => { if (m.resetEscapeVisuals) m.resetEscapeVisuals(); }).catch(e => console.log(e));
+    } else if (gameName === 'mines') {
+        import('./mines.js').then(m => { if (m.initGrid) m.initGrid(); }).catch(e => console.log(e));
+    } else if (gameName === 'reis') {
+        import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
+    } else if (gameName === 'upgrade') {
+        import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
+    } else if (gameName === 'arena') {
+        import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
+    }
+};
+
+window.switchNav = function(screenName, btnElement) {
+    window.openScreen(screenName);
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    if (btnElement) btnElement.classList.add('active');
 };
 
 window.shareRefLink = function() {
