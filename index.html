@@ -4,11 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Arcade Hub GRAM</title>
+    <title>Arcade Hub</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
+            --bg: #0A0B0F;
+            --card: #15171E;
+            --card-hover: #1A1D26;
+            --border: rgba(255,255,255,.06);
+            --accent: #7B61FF;
+            --accent-2: #5B47D6;
+            --green: #10B981;
+            --red: #EF4444;
+            --text: #FFFFFF;
+            --text-2: #8E9299;
+            --text-3: #5A6070;
+
+            /* Легаси-переменные для игр */
             --bg-color: #050914;
             --card-bg: rgba(18, 26, 38, 0.75);
             --border-color: rgba(255, 255, 255, 0.08);
@@ -21,67 +34,83 @@
             --text-sec: #94a3b8;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+        html, body { margin: 0; padding: 0; }
         body {
-            background-color: var(--bg-color);
-            background-image:
-                radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.06) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(255, 170, 0, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 50% 0%, rgba(180, 220, 255, 0.10) 0%, transparent 55%);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-            margin: 0; padding: 12px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+            padding: 12px;
             display: flex; flex-direction: column; align-items: center; justify-content: space-between;
             height: 100vh; height: 100dvh; overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            font-feature-settings: 'ss01';
         }
-        #snow-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9000; }
-        .garland {
-            position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 9500; pointer-events: none;
-            background:
-                radial-gradient(circle at 10% 3px, #ff5a5a 0 2px, transparent 3px),
-                radial-gradient(circle at 30% 3px, #ffd166 0 2px, transparent 3px),
-                radial-gradient(circle at 50% 3px, #7df9ff 0 2px, transparent 3px),
-                radial-gradient(circle at 70% 3px, #a78bfa 0 2px, transparent 3px),
-                radial-gradient(circle at 90% 3px, #34f5a0 0 2px, transparent 3px);
-            filter: drop-shadow(0 0 6px rgba(255,255,255,.35));
-            animation: garlandPulse 2.4s ease-in-out infinite alternate;
-        }
-        @keyframes garlandPulse { from { opacity: .55; } to { opacity: 1; } }
-
-        #app-loader { position: fixed; inset: 0; z-index: 20000; background: radial-gradient(circle at 70% 20%, #35a8ff 0%, #1e90ff 35%, #0b63ce 100%); display: flex; align-items: center; justify-content: center; transition: opacity .6s ease, visibility .6s ease; }
-        #app-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-        .loader { position: relative; width: 220px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
-        .loader .glow { position: absolute; top: 50%; left: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; background: rgba(255,255,255,0.35); filter: blur(40px); animation: glowPulse 2s ease-in-out infinite; pointer-events: none; }
-        @keyframes glowPulse { 0%, 100% { transform: scale(0.9); opacity: 0.45; } 50% { transform: scale(1.25); opacity: 0.9; } }
-        .loader .label { position: relative; z-index: 1; color: #fff; font-weight: 800; letter-spacing: 3px; font-size: 22px; text-shadow: 0 2px 14px rgba(0,0,0,0.25); animation: labelPulse 2s ease-in-out infinite; }
-        @keyframes labelPulse { 0%, 100% { opacity: 0.75; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
-        .loader .bar { position: relative; z-index: 1; width: 160px; height: 6px; background: rgba(255,255,255,0.25); border-radius: 99px; overflow: hidden; }
-        .loader .bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: #fff; border-radius: 99px; animation: barMove 1.4s ease-in-out infinite; }
-        @keyframes barMove { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
-        .loader .dot { position: absolute; z-index: 1; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.9); animation: dotFloat 2.2s ease-in-out infinite; }
-        .loader .dot:nth-child(1) { left: 10%; top: 30%; animation-delay: 0s; }
-        .loader .dot:nth-child(2) { left: 85%; top: 20%; animation-delay: 0.6s; }
-        .loader .dot:nth-child(3) { left: 75%; top: 75%; animation-delay: 1.2s; }
-        .loader .dot:nth-child(4) { left: 15%; top: 80%; animation-delay: 1.8s; }
-        @keyframes dotFloat { 0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.4; } 50% { transform: translateY(-8px) scale(1.2); opacity: 1; } }
-
-        #toast-container { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; width: 90%; max-width: 380px; pointer-events: none; }
-        .toast-msg { background: rgba(239, 68, 68, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; padding: 12px 16px; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(-20px); transition: opacity 0.3s ease, transform 0.3s ease; pointer-events: auto; }
+        #toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; width: 90%; max-width: 380px; pointer-events: none; }
+        .toast-msg { background: rgba(239, 68, 68, 0.95); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.4); opacity: 0; transform: translateY(-12px); transition: opacity .25s ease, transform .25s ease; pointer-events: auto; }
         .toast-msg.show { opacity: 1; transform: translateY(0); }
-        .toast-msg.success { background: rgba(16, 185, 129, 0.85); }
+        .toast-msg.success { background: rgba(16, 185, 129, 0.95); }
 
-        .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; flex-shrink: 0; margin-bottom: 8px; }
-        .profile-badge { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 30px; padding: 4px 12px 4px 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #cbd5e1; }
-        .profile-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #00f2fe, #4facfe); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; font-weight: 700; box-shadow: 0 0 10px rgba(0, 242, 254, 0.4); }
-        .stars-badge { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 30px; padding: 6px 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.1); }
-        .stars-badge span { color: var(--accent-blue); }
-        .plus-btn { background: var(--accent-blue); color: #000; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; cursor: pointer; margin-left: 2px; transition: transform 0.1s; }
-        .plus-btn:active { transform: scale(0.9); }
+        /* ===== TOP BAR ===== */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; flex-shrink: 0; margin-bottom: 12px; gap: 8px; }
+        .profile-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); min-width: 0; }
+        .profile-avatar { width: 28px; height: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text); font-weight: 600; flex-shrink: 0; }
+        #username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100px; }
+        .stars-badge { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--text); }
+        .stars-badge span { color: var(--text); }
+        .plus-btn { background: var(--accent); color: #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; cursor: pointer; margin-left: 2px; line-height: 1; }
 
+        /* ===== SCREENS ===== */
         .screen { width: 100%; max-width: 420px; flex-grow: 1; display: none; flex-direction: column; overflow-y: auto; padding-bottom: 10px; scrollbar-width: none; }
         .screen::-webkit-scrollbar { display: none; }
         .screen.active { display: flex !important; }
-        .menu-title { font-size: 24px; font-weight: 800; margin: 4px 0 14px 4px; letter-spacing: -0.5px; }
-        .menu-title .frost { color: #bfe6ff; text-shadow: 0 0 18px rgba(160,220,255,.55); }
+        .menu-title { font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.4px; color: var(--text); }
+
+        /* ===== GAME CARDS ===== */
+        .card-banner {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden;
+            transition: background .15s;
+            flex-shrink: 0;
+        }
+        .card-banner:active { background: var(--card-hover); }
+
+        .games-row-2, .games-row-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; flex-shrink: 0; }
+        .card-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            cursor: pointer; min-height: 130px; position: relative; overflow: hidden;
+            transition: background .15s;
+        }
+        .card-box:active { background: var(--card-hover); }
+
+        .card-content { position: relative; z-index: 2; width: 100%; }
+        .card-content h3 { margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+        .card-content p { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.35; max-width: 85%; }
+        .card-link { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 10px; display: inline-block; }
+
+        .card-rules-btn { position: absolute; top: 12px; right: 12px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.04); border: 1px solid var(--border); color: var(--text-2); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .card-rules-btn:active { background: rgba(255,255,255,.08); }
+
+        /* Иконки игр — в правом верхнем углу, компактные */
+        .card-box .cover {
+            position: absolute; right: 10px; top: 10px;
+            width: 44px; height: 44px; opacity: .9;
+            pointer-events: none;
+        }
+        .card-banner .cover {
+            position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+            width: 64px; height: 64px; opacity: .95;
+            pointer-events: none;
+        }
+
+        /* ===== LEGACY: игровые элементы (не трогаем) ===== */
         .glass-panel { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); border-radius: 20px; padding: 12px; }
         .upgrade-stats-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--text-sec); margin-bottom: 8px; padding: 0 4px; }
         .upgrade-stats-row .cyan-text { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(0, 242, 254, 0.4); }
@@ -89,28 +118,11 @@
         input[type=range].neon-slider { -webkit-appearance: none; width: 100%; background: transparent; margin: 10px 0; }
         input[type=range].neon-slider::-webkit-slider-runnable-track { width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.05); }
         input[type=range].neon-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--neon-cyan); box-shadow: 0 0 12px var(--neon-cyan); margin-top: -8px; cursor: pointer; border: 2px solid #fff; }
-
-        .card-banner { border-radius: 24px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; cursor: pointer; position: relative; overflow: hidden; flex-shrink: 0; backdrop-filter: blur(10px); transition: transform 0.2s, box-shadow 0.2s; }
-        .card-banner:active { transform: scale(0.98); }
-        .games-row-2, .games-row-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; flex-shrink: 0; }
-        .card-box { border-radius: 24px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; min-height: 160px; position: relative; overflow: hidden; backdrop-filter: blur(10px); transition: transform 0.2s, box-shadow 0.2s; }
-        .card-box:active { transform: scale(0.96); }
-        .card-box::after { content: ""; position: absolute; right: -18px; top: -18px; width: 90px; height: 90px; background: radial-gradient(circle, rgba(255,255,255,.22) 0%, transparent 70%); pointer-events: none; }
-        .card-box .cover { position: absolute; right: 8px; bottom: 8px; width: 72px; height: 72px; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); pointer-events: none; }
-        .card-banner .cover { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 92px; height: 92px; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); pointer-events: none; }
-
-        .card-box.escape { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 90%); border: 1.5px solid #3b82f6; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15); }
-        .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; box-shadow: 0 8px 25px rgba(168, 85, 247, 0.15); }
+        .card-box.escape { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 90%); border: 1.5px solid #3b82f6; }
+        .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; }
         .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
-        .card-box.reis { background: linear-gradient(135deg, rgba(255, 170, 0, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1.5px solid rgba(255, 170, 0, 0.45); box-shadow: 0 8px 25px rgba(255, 170, 0, 0.15); }
-        .card-box.plinko { background: linear-gradient(135deg, rgba(62,193,255,.25) 0%, rgba(255,45,149,.2) 100%); border: 1.5px solid rgba(62,193,255,.55); box-shadow: 0 8px 25px rgba(62,193,255,.2); }
-
-        .card-content { position: relative; z-index: 2; width: 100%; }
-        .card-content h3 { margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
-        .card-content p { margin: 0; font-size: 11px; color: var(--text-sec); line-height: 1.3; max-width: 70%; }
-        .card-link { font-size: 12px; font-weight: 700; color: var(--accent-blue); margin-top: 12px; display: inline-block; }
-        .card-rules-btn { position: absolute; top: 10px; right: 10px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); color: #cbd5e1; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(6px); }
-        .card-rules-btn:active { transform: scale(.9); }
+        .card-box.reis { background: linear-gradient(135deg, rgba(255, 170, 0, 0.22) 0%, rgba(15, 23, 42, 0.85) 100%); border: 1.5px solid rgba(255, 170, 0, 0.45); }
+        .card-box.plinko { background: linear-gradient(135deg, rgba(62,193,255,.25) 0%, rgba(255,45,149,.2) 100%); border: 1.5px solid rgba(62,193,255,.55); }
 
         .escape-container { display: flex; flex-direction: column; align-items: center; width: 100%; position: relative; }
         .control-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
@@ -120,7 +132,7 @@
         .pill-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; flex: 1; justify-content: center; color: var(--text-sec); }
         .pill-box input { background: transparent; border: none; color: #fff; font-size: 15px; font-weight: 800; width: 70px; text-align: center; outline: none; }
         .main-action-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; width: 100%; padding: 14px; border-radius: 18px; font-size: 15px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); }
-        .back-btn { background: var(--card-bg); color: #cbd5e1; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; align-self: flex-start; margin-bottom: 6px; }
+        .back-btn { background: var(--card); color: var(--text-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; align-self: flex-start; margin-bottom: 6px; }
 
         .grid-container { width: 100%; max-width: 300px; margin: 0 auto 6px auto; }
         .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
@@ -130,36 +142,39 @@
         .mines-info-bar { display: flex; justify-content: space-between; width: 100%; max-width: 380px; margin: 0 auto 8px auto; background: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; }
         .mines-info-bar span { color: var(--accent-blue); }
 
-        .profile-header-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .profile-avatar-large { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #00f2fe, #4facfe); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
-        .profile-user-info h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: 700; }
-        .profile-user-info p { margin: 0; font-size: 12px; color: var(--text-sec); }
+        /* ===== PROFILE ===== */
+        .profile-header-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+        .profile-avatar-large { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .profile-user-info h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: 700; color: var(--text); }
+        .profile-user-info p { margin: 0; font-size: 13px; color: var(--text-2); }
 
-        .ref-card, .settings-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
-        .ref-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-        .ref-subtitle { font-size: 12px; color: var(--text-sec); margin-bottom: 12px; }
-        .ref-link-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-        .ref-link-box input { background: transparent; border: none; color: var(--text-sec); font-size: 11px; width: 100%; outline: none; }
-        .ref-share-btn { background: var(--accent-blue); color: #000; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
+        .ref-card, .settings-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .ref-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+        .ref-subtitle { font-size: 13px; color: var(--text-2); margin-bottom: 12px; line-height: 1.35; }
+        .ref-link-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .ref-link-box input { background: transparent; border: none; color: var(--text-2); font-size: 12px; width: 100%; outline: none; font-family: inherit; }
+        .ref-share-btn { background: var(--accent); color: #fff; border-radius: 10px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer; border: none; flex-shrink: 0; }
         .ref-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-        .ref-stat-box h4 { margin: 0 0 2px 0; font-size: 18px; font-weight: 800; }
-        .ref-stat-box p { margin: 0; font-size: 11px; color: var(--text-sec); }
-        .ref-claim-btn { background: #14b8a6; color: #060913; border: none; width: 100%; padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; }
+        .ref-stat-box h4 { margin: 0 0 2px 0; font-size: 20px; font-weight: 700; color: var(--text); }
+        .ref-stat-box p { margin: 0; font-size: 12px; color: var(--text-2); }
+        .ref-claim-btn { background: var(--accent); color: #fff; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; font-family: inherit; }
 
-        .settings-item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 14px; margin-top: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .settings-item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.03); border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; margin-top: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
+        .settings-item-row:active { background: rgba(255,255,255,.05); }
         .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
         .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .3s; border-radius: 24px; }
-        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
-        input:checked + .slider { background-color: var(--accent-green); }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #2A2E3A; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
         input:checked + .slider:before { transform: translateX(18px); }
 
-        .nav-bar { background: rgba(13, 18, 32, 0.85); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 24px; width: 100%; max-width: 420px; display: flex; justify-content: space-around; padding: 6px; margin-top: 6px; flex-shrink: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: transparent; border: none; color: var(--text-sec); font-size: 10px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 16px; transition: color 0.2s, background 0.2s; }
+        /* ===== NAV BAR ===== */
+        .nav-bar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; display: flex; justify-content: space-around; padding: 6px; margin-top: 6px; flex-shrink: 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; background: transparent; border: none; color: var(--text-3); font-size: 10px; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: 10px; transition: color .15s, background .15s; font-family: inherit; }
         .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
-        .nav-item.active { color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); }
+        .nav-item.active { color: var(--accent); background: rgba(123,97,255,.1); }
 
-        /* ===== АПГРЕЙД ===== */
+        /* ===== АПГРЕЙД (не трогаем) ===== */
         #screen-upgrade .upg-app { max-width:480px; margin:0 auto; padding:4px 0 10px; }
         #screen-upgrade .upg-glass { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); }
         #screen-upgrade .upg-stage-wrap { position:relative; display:flex; justify-content:center; margin-top:8px; }
@@ -206,7 +221,7 @@
         #screen-upgrade .card:disabled { opacity:.25; cursor:default; }
         #screen-upgrade .note { color:#8e8aa6; font-size:12px; margin:12px 2px 0; }
 
-        /* ===== ПЛИНКО ===== */
+        /* ===== ПЛИНКО (не трогаем) ===== */
         #screen-plinko { background:#05020c; border-radius:22px; overflow:hidden; position:relative; padding:0; display:none; flex-direction:column; min-height:0; }
         #screen-plinko.active { display:flex !important; }
         #screen-plinko .plinko-wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
@@ -233,7 +248,7 @@
         #screen-plinko #plinkoAuto.on { background:linear-gradient(180deg, rgba(255,45,149,.45), rgba(255,45,149,.2)); border-color:#ff2d95; }
         #screen-plinko .plinko-note { font-size:11px; text-align:center; opacity:.6; color:#f1eaff; }
 
-        /* ===== ПРАВИЛА ===== */
+        /* ===== ПРАВИЛА (не трогаем) ===== */
         #rulesModal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(5, 9, 20, 0.82); backdrop-filter: blur(12px); justify-content: center; align-items: center; padding: 20px; }
         #rulesModal .rules-card { width: 100%; max-width: 380px; max-height: 80vh; overflow-y: auto; background: linear-gradient(160deg, rgba(22,30,48,.95), rgba(10,14,26,.95)); border: 1px solid rgba(160,220,255,.18); border-radius: 24px; padding: 20px 20px 16px; box-shadow: 0 24px 70px rgba(0,0,0,.7); scrollbar-width: none; }
         #rulesModal .rules-card::-webkit-scrollbar { display: none; }
@@ -248,12 +263,14 @@
         #rulesModal .rules-close:active { transform: scale(.98); }
         .rules-btn-header { background: rgba(255,255,255,.06); border: 1px solid rgba(160,220,255,.2); color: #bfe6ff; border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; backdrop-filter: blur(8px); }
         .rules-btn-header:active { transform: scale(.95); }
+
+        /* ===== TASKS (новый стиль) ===== */
+        #screen-tasks { gap: 0; }
+        #screen-tasks .menu-title { margin-bottom: 12px; }
     </style>
 </head>
 <body>
 
-    <div class="garland"></div>
-    <canvas id="snow-layer"></canvas>
     <div id="toast-container"></div>
 
     <div class="top-bar">
@@ -263,17 +280,19 @@
 
     <!-- ЭКРАН 1: ИГРЫ -->
     <div id="screen-games" class="screen active">
-        <div class="menu-title">Arcade Hub <span class="frost">· Winter</span></div>
+        <div class="menu-title">Игры</div>
 
-        <div class="card-banner" onclick="openGame('iceUpgrade')" style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(0, 242, 254, 0.4); box-shadow: 0 8px 30px rgba(0, 242, 254, 0.15); margin-bottom: 12px;">
-            <div class="card-content"><h3>ICE UPGRADE</h3><p>Выбирай шанс, крути шайбу и умножай GRAM</p><span class="card-link" style="color: var(--neon-cyan);">Играть &rarr;</span></div>
+        <div class="card-banner" onclick="openGame('iceUpgrade')">
+            <div class="card-content">
+                <h3>ICE UPGRADE</h3>
+                <p>Выбирай шанс и умножай GRAM</p>
+                <span class="card-link">Играть</span>
+            </div>
             <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('iceUpgrade')" title="Правила">?</button>
             <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
                     <linearGradient id="iceA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset=".5" stop-color="#7ee8fa"/><stop offset="1" stop-color="#1a6fd4"/></linearGradient>
-                    <radialGradient id="iceGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7ee8fa" stop-opacity=".55"/><stop offset="1" stop-color="#7ee8fa" stop-opacity="0"/></radialGradient>
                 </defs>
-                <circle cx="60" cy="60" r="54" fill="url(#iceGlow)"/>
                 <g transform="translate(60 60)">
                     <polygon points="0,-46 20,-23 12,0 20,23 0,46 -20,23 -12,0 -20,-23" fill="url(#iceA)" stroke="#bff3ff" stroke-width="2"/>
                     <polygon points="0,-46 0,0 -20,-23" fill="#ffffff" opacity=".35"/>
@@ -285,14 +304,12 @@
 
         <div class="games-row-2">
             <div class="card-box escape" onclick="openGame('escape')">
-                <div class="card-content"><h3>ESCAPE</h3><p>Побег из кольца</p><span class="card-link">Играть &rarr;</span></div>
+                <div class="card-content"><h3>ESCAPE</h3><p>Побег из кольца</p><span class="card-link">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('escape')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
-                        <radialGradient id="escBg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
                         <linearGradient id="escRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="52" fill="url(#escBg)"/>
                     <circle cx="60" cy="60" r="38" fill="none" stroke="url(#escRing)" stroke-width="8" stroke-dasharray="170 70" stroke-linecap="round"/>
                     <circle cx="60" cy="60" r="26" fill="none" stroke="#93c5fd" stroke-width="2" opacity=".5"/>
                     <path d="M60 34 A26 26 0 0 1 86 60" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
@@ -300,14 +317,12 @@
                 </svg>
             </div>
             <div class="card-box mines" onclick="openGame('mines')">
-                <div class="card-content"><h3>МИНЫ</h3><p>Найди кристаллы</p><span class="card-link">Играть &rarr;</span></div>
+                <div class="card-content"><h3>МИНЫ</h3><p>Найди кристаллы</p><span class="card-link">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('mines')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
-                        <radialGradient id="minesBg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a855f7" stop-opacity=".5"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
                         <linearGradient id="cry" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="52" fill="url(#minesBg)"/>
                     <polygon points="60,26 74,48 66,72 54,72 46,48" fill="url(#cry)" stroke="#f3e8ff" stroke-width="2"/>
                     <polygon points="60,26 74,48 60,54" fill="#ffffff" opacity=".35"/>
                     <g fill="#1f2937" stroke="#6b7280" stroke-width="2"><circle cx="34" cy="80" r="9"/><circle cx="86" cy="82" r="8"/></g>
@@ -323,14 +338,12 @@
 
         <div class="games-row-bottom">
             <div class="card-box upgrade" onclick="openGame('upgrade')">
-                <div class="card-content"><h3>АПГРЕЙД</h3><p>Крути колесо, забирай подарки</p><span class="card-link">Играть &rarr;</span></div>
+                <div class="card-content"><h3>АПГРЕЙД</h3><p>Колесо подарков</p><span class="card-link">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('upgrade')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
-                        <radialGradient id="upgBg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#34f5a0" stop-opacity=".45"/><stop offset="1" stop-color="#34f5a0" stop-opacity="0"/></radialGradient>
                         <linearGradient id="upgRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="52" fill="url(#upgBg)"/>
                     <circle cx="60" cy="60" r="40" fill="none" stroke="url(#upgRing)" stroke-width="10"/>
                     <circle cx="60" cy="60" r="40" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="10" stroke-dasharray="3 9"/>
                     <path d="M60 14 l6 10 h-12 z" fill="#ffffff"/>
@@ -340,14 +353,12 @@
                 </svg>
             </div>
             <div class="card-box reis" onclick="openGame('reis')">
-                <div class="card-content"><h3>РЕЙС</h3><p>Взлетай и умножай GRAM</p><span class="card-link">Играть &rarr;</span></div>
+                <div class="card-content"><h3>РЕЙС</h3><p>Взлетай и умножай</p><span class="card-link">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('reis')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
-                        <linearGradient id="reisSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb35a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></linearGradient>
                         <linearGradient id="reisPlane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="52" fill="url(#reisSky)"/>
                     <circle cx="86" cy="40" r="14" fill="#ffd08a" opacity=".85"/>
                     <path d="M18 92 Q60 82 102 92 L102 100 L18 100 Z" fill="#1e293b" opacity=".6"/>
                     <g transform="translate(60 62) rotate(-18)">
@@ -363,14 +374,13 @@
 
         <div class="games-row-bottom">
             <div class="card-box plinko" onclick="openGame('plinko')">
-                <div class="card-content"><h3>ПЛИНКО</h3><p>Бросай шарики и лови множители</p><span class="card-link" style="color:#bfe6ff;">Играть &rarr;</span></div>
+                <div class="card-content"><h3>ПЛИНКО</h3><p>Шарики и множители</p><span class="card-link">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('plinko')" title="Правила">?</button>
                 <svg class="cover" viewBox="0 0 120 120" aria-hidden="true">
                     <defs>
                         <linearGradient id="plkPeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
                         <linearGradient id="plkBall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#3ec1ff"/><stop offset="1" stop-color="#ff2d95"/></linearGradient>
                     </defs>
-                    <circle cx="60" cy="60" r="54" fill="#1a0838"/>
                     <g fill="url(#plkPeg)">
                         <circle cx="60" cy="30" r="4"/><circle cx="48" cy="44" r="4"/><circle cx="72" cy="44" r="4"/>
                         <circle cx="36" cy="58" r="4"/><circle cx="60" cy="58" r="4"/><circle cx="84" cy="58" r="4"/>
@@ -389,7 +399,7 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 2: ICE UPGRADE -->
+    <!-- ЭКРАН 2: ICE UPGRADE (не тронут) -->
     <div id="screen-iceUpgrade" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button></div>
         <div class="menu-title" style="font-size: 18px; margin-bottom: 6px; text-align: center;">ICE UPGRADE</div>
@@ -433,42 +443,68 @@
         </div>
     </div>
 
+    <!-- ЭКРАН 5: ЗАДАНИЯ -->
     <div id="screen-tasks" class="screen">
         <div class="menu-title">Задания</div>
         <div id="tasksList" style="display:grid; gap:10px;"></div>
     </div>
 
-    <div id="screen-inventory" class="screen"><div class="menu-title">Инвентарь</div><p style="color:var(--text-sec);">Ваши бустеры и кейсы.</p></div>
-    <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-sec);">Топ игроков по балансу GRAM.</p></div>
+    <div id="screen-inventory" class="screen"><div class="menu-title">Инвентарь</div><p style="color:var(--text-2); font-size:14px;">Ваши бустеры и кейсы.</p></div>
+    <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-2); font-size:14px;">Топ игроков по балансу GRAM.</p></div>
 
-    <!-- ЭКРАН 5: ПРОФИЛЬ -->
+    <!-- ЭКРАН 6: ПРОФИЛЬ -->
     <div id="screen-profile" class="screen">
         <div class="menu-title">Профиль</div>
-        <div class="profile-header-card"><div class="profile-avatar-large" id="profile-avatar-large">US</div><div class="profile-user-info"><h3 id="profile-name">Игрок</h3><p id="profile-username">@username</p></div></div>
-        <div class="ref-card">
-            <div class="ref-title">Реферальная система</div><div class="ref-subtitle">Приглашайте друзей и получайте бонус</div>
-            <div class="ref-link-box"><input type="text" id="refLinkInput" readonly value=""><button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button></div>
-            <div class="ref-stats-row"><div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div><div class="ref-stat-box"><h4 id="refEarned">0.00</h4><p>Заработано GRAM</p></div></div>
-            <button class="ref-claim-btn" onclick="claimRefRewards()">Забрать награду</button>
+        <div class="profile-header-card">
+            <div class="profile-avatar-large" id="profile-avatar-large">US</div>
+            <div class="profile-user-info">
+                <h3 id="profile-name">Игрок</h3>
+                <p id="profile-username">@username</p>
+            </div>
         </div>
+
         <div class="ref-card">
             <div class="ref-title">Промокод</div>
-            <div class="ref-subtitle">Активируйте код и получите GRAM или % к следующему депозиту</div>
+            <div class="ref-subtitle">Активируйте код и получите GRAM или % к депозиту</div>
             <div class="ref-link-box" style="gap:8px;">
-                <input type="text" id="promoCodeInput" placeholder="ВВЕДИТЕ КОД" maxlength="32" style="color:#fff; text-transform:uppercase; font-weight:700; letter-spacing:1px;">
-                <button class="ref-share-btn" onclick="activatePromo()" style="background:var(--accent-green);">&#10003;</button>
+                <input type="text" id="promoCodeInput" placeholder="Введите код" maxlength="32" style="color:#fff; text-transform:uppercase; font-weight:600; letter-spacing:1px;">
+                <button class="ref-share-btn" onclick="activatePromo()">&#10003;</button>
             </div>
-            <div id="promoBonusInfo" style="font-size:12px; color:var(--accent-gold); text-align:center; margin-top:6px; min-height:16px;"></div>
+            <div id="promoBonusInfo" style="font-size:12px; color:#FBBF24; text-align:center; margin-top:6px; min-height:16px;"></div>
         </div>
+
+        <div class="ref-card">
+            <div class="ref-title">Реферальная система</div>
+            <div class="ref-subtitle">Приглашайте друзей и получайте бонус</div>
+            <div class="ref-link-box">
+                <input type="text" id="refLinkInput" readonly value="">
+                <button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button>
+            </div>
+            <div class="ref-stats-row">
+                <div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div>
+                <div class="ref-stat-box"><h4 id="refEarned">0.00</h4><p>Заработано GRAM</p></div>
+            </div>
+            <button class="ref-claim-btn" onclick="claimRefRewards()">Забрать награду</button>
+        </div>
+
         <div class="settings-card">
-            <button id="demoModeToggleBtn" class="main-action-btn" style="margin-top: 12px; background: linear-gradient(135deg, #3b82f6, #1d4ed8);" onclick="toggleDemoMode()">Включить Демо-режим (Тест)</button>
-            <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 10px;"><span>Пополнить баланс (TON / GRAM)</span><span style="color: var(--text-sec);">&rsaquo;</span></div>
-            <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 10px; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);"><span style="color: var(--accent-gold);">Вывести средства</span><span style="color: var(--accent-gold);">&rsaquo;</span></div>
-            <div class="settings-item-row" style="cursor: default; margin-top: 8px;"><span>Звуки и вибро</span><label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label></div>
+            <button id="demoModeToggleBtn" class="main-action-btn" style="background: rgba(255,255,255,.06); color: var(--text);" onclick="toggleDemoMode()">Включить Демо-режим</button>
+            <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 12px;">
+                <span>Пополнить баланс</span>
+                <span style="color: var(--text-3);">&rsaquo;</span>
+            </div>
+            <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 8px;">
+                <span>Вывести средства</span>
+                <span style="color: var(--text-3);">&rsaquo;</span>
+            </div>
+            <div class="settings-item-row" style="cursor: default; margin-top: 8px;">
+                <span>Звуки и вибро</span>
+                <label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label>
+            </div>
         </div>
     </div>
 
-    <!-- ЭКРАН 6: АПГРЕЙД -->
+    <!-- ЭКРАН 7: АПГРЕЙД (не тронут) -->
     <div id="screen-upgrade" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('upgrade')">Правила</button></div>
         <div class="upg-app">
@@ -479,7 +515,7 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 7: РЕЙС -->
+    <!-- ЭКРАН 8: РЕЙС (не тронут) -->
     <div id="screen-reis" class="screen" style="overflow:hidden; padding-bottom:0; display:none; flex-direction:column; min-height:0;">
         <div id="reis-screen" style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;min-height:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px 2px;flex-shrink:0;"><button class="back-btn" style="margin:0;" onclick="openScreen('games')">&larr; В меню</button><div style="display:flex;gap:8px;align-items:center;"><button class="rules-btn-header" onclick="openRules('reis')">Правила</button><div style="background:rgba(20,8,36,.55);border:1px solid rgba(255,214,170,.25);padding:6px 13px;border-radius:20px;font-weight:700;font-size:14px;"><span id="reis-bal">10.00</span> GRAM</div></div></div>
@@ -493,7 +529,7 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 8: ПЛИНКО -->
+    <!-- ЭКРАН 9: ПЛИНКО (не тронут) -->
     <div id="screen-plinko" class="screen">
         <div class="plinko-wrap">
             <div class="plinko-topbar">
@@ -529,8 +565,8 @@
     <!-- МОДАЛКА ОПЛАТЫ -->
     <div id="depositModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
-            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3><span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
-            <p style="margin:0; font-size:12px; color:var(--text-sec);">Курс 1 к 1 (1 TON = 1 GRAM). Выберите сумму:</p>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3><span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-2);">&times;</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-2);">Курс 1 к 1 (1 TON = 1 GRAM). Выберите сумму:</p>
             <div id="ton-connect-button" style="display:flex; justify-content:center; margin: 5px 0; width: 100%;"></div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;"><button class="preset-btn" onclick="selectDepositTon(1.0)">1 GRAM</button><button class="preset-btn" onclick="selectDepositTon(5.0)">5 GRAM</button><button class="preset-btn" onclick="selectDepositTon(10.0)">10 GRAM</button><button class="preset-btn" onclick="selectDepositTon(50.0)">50 GRAM</button></div>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4);"><span>GRAM</span><input type="number" id="customTonInput" value="1.0" min="0.1" step="0.1"><span>СУММА</span></div>
@@ -541,8 +577,8 @@
     <!-- МОДАЛКА ВЫВОДА -->
     <div id="withdrawModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
-            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-sec);">&times;</span></div>
-            <p style="margin:0; font-size:12px; color:var(--text-sec);">Минимальная сумма: 100 GRAM.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-2);">&times;</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-2);">Минимальная сумма: 100 GRAM.</p>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); justify-content: space-between; padding: 10px 15px;"><span>СУММА</span><input type="number" id="withdrawAmountInput" placeholder="100" min="100" step="1" style="width:100px; text-align:right; font-size:16px; color:#fff; background:transparent; border:none; outline:none;"></div>
             <div class="pill-box" style="width:100%; background: rgba(0,0,0,0.4); flex-direction: column; align-items: flex-start;"><span style="margin-bottom: 5px;">АДРЕС КОШЕЛЬКА TON</span><input type="text" id="withdrawWalletInput" placeholder="UQ..." style="width:100%; text-align:left; font-size:13px; color:#fff; background:transparent; border:none; outline:none;"></div>
             <button class="main-action-btn" onclick="submitWithdraw()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;">Создать заявку</button>
@@ -562,9 +598,18 @@
 
     <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
     <div class="nav-bar">
-        <button class="nav-item active" onclick="switchNav('games', this)"><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5S19.33 11 18.5 11z"/></svg><span>Игры</span></button>
-        <button class="nav-item" onclick="switchNav('tasks', this)"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span>Задания</span></button>
-        <button class="nav-item" onclick="switchNav('profile', this)"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Профиль</span></button>
+        <button class="nav-item active" onclick="switchNav('games', this)">
+            <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5S19.33 11 18.5 11z"/></svg>
+            <span>Игры</span>
+        </button>
+        <button class="nav-item" onclick="switchNav('tasks', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span>Задания</span>
+        </button>
+        <button class="nav-item" onclick="switchNav('profile', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>Профиль</span>
+        </button>
     </div>
 
     <script type="module" src="main.js"></script>
