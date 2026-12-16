@@ -202,7 +202,10 @@ function mockApi(endpoint, payload, method) {
     if (endpoint === '/api/tasks/list') {
         const tasks = st.tasks || [];
         const done = st.tasksDone || [];
-        return Promise.resolve({ tasks: tasks.map(t => ({ ...t, completed: done.includes(t.id) })) });
+        return Promise.resolve({ tasks: tasks.map(t => ({ ...t, completed: done.includes(t.id), clicked: true, can_claim: true })) });
+    }
+    if (endpoint === '/api/tasks/click') {
+        return Promise.resolve({ status: 'ok' });
     }
     if (endpoint === '/api/tasks/claim') {
         const id = Number(payload?.task_id || 0);
@@ -329,6 +332,7 @@ window.openScreen = function(screenName) {
     if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
     if (screenName === 'profile') import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
+    if (screenName === 'inventory') import('./inventory.js').then(m => { if (m.renderInventoryScreen) m.renderInventoryScreen(); }).catch(e => console.log(e));
 };
 
 window.openGame = function(gameName) {
@@ -371,5 +375,120 @@ window.claimCashback = function() {
 
 let soundEnabled = true;
 window.toggleSound = function(checkbox) { soundEnabled = checkbox.checked; };
+
+// ===== ПРАВИЛА =====
+const RULES_DATA = {
+    iceUpgrade: {
+        title: 'ICE UPGRADE',
+        sub: 'Крути шайбу и умножай GRAM',
+        rules: [
+            'Выберите шанс победы (30% — 75%)',
+            'Множитель = 98 / шанс',
+            'Крутите шайбу — результат случаен',
+            'При победе получаете: ставка × множитель'
+        ]
+    },
+    escape: {
+        title: 'ESCAPE',
+        sub: 'Побег из кольца',
+        rules: [
+            'Шарик летает внутри кольца и отскакивает от стенок',
+            'Каждый отскок даёт +0.10x к множителю',
+            'Найдите разрыв в кольце — вылетите наружу',
+            'Упали в зелёную зону — победа, в красную — проигрыш'
+        ]
+    },
+    mines: {
+        title: 'МИНЫ',
+        sub: 'Найди кристаллы',
+        rules: [
+            'Выберите ставку и число мин',
+            'Открывайте клетки — безопасные растят множитель',
+            'Попали в мину — потеряли ставку',
+            'Заберите выигрыш в любой момент'
+        ]
+    },
+    reis: {
+        title: 'РЕЙС',
+        sub: 'Взлетай и умножай',
+        rules: [
+            'Самолёт летит — множитель растёт',
+            'Заберите выигрыш до падения',
+            'Чем дольше летите — тем больше выигрыш',
+            'Посадка на воду — страховка при падении'
+        ]
+    },
+    upgrade: {
+        title: 'АПГРЕЙД',
+        sub: 'Крути колесо и забирай подарки',
+        rules: [
+            'Выберите подарок из списка',
+            'Шанс победы = ставка / цена подарка',
+            'Колесо крутится — совпал сектор = подарок ваш',
+            'Подарки продаются в инвентаре за 90% цены'
+        ]
+    },
+    plinko: {
+        title: 'ПЛИНКО',
+        sub: 'Шарики и множители',
+        rules: [
+            'Выберите ряды (8 — 16) и риск',
+            'Шарик падает по случайной траектории',
+            'Множитель зависит от позиции приземления',
+            'Высокий риск = больше множители, меньше шанс'
+        ]
+    }
+};
+
+window.openRules = function(gameId) {
+    const modal = document.getElementById('rulesModal');
+    if (!modal) return;
+    const data = RULES_DATA[gameId] || { title: 'Правила', sub: '', rules: ['Правила для этой игры пока не добавлены'] };
+    const title = document.getElementById('rulesTitle');
+    const sub = document.getElementById('rulesSub');
+    const list = document.getElementById('rulesList');
+    if (title) title.textContent = data.title;
+    if (sub) sub.textContent = data.sub;
+    if (list) {
+        list.innerHTML = data.rules.map((rule, i) =>
+            `<li><span class="dot">${i + 1}</span><span>${rule}</span></li>`
+        ).join('');
+    }
+    modal.style.display = 'flex';
+};
+
+window.closeRules = function() {
+    const modal = document.getElementById('rulesModal');
+    if (modal) modal.style.display = 'none';
+};
+
+// ===== АВАТАРКА ИЗ ТЕЛЕГРАМ =====
+(function loadTgAvatar() {
+    try {
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (!tgUser || !tgUser.photo_url) return;
+        const url = tgUser.photo_url;
+        const apply = () => {
+            const profileAv = document.getElementById('profile-avatar-large');
+            if (profileAv) {
+                profileAv.style.backgroundImage = `url(${url})`;
+                profileAv.style.backgroundSize = 'cover';
+                profileAv.style.backgroundPosition = 'center';
+                profileAv.innerText = '';
+            }
+            const smallAv = document.getElementById('avatar-initials');
+            if (smallAv) {
+                smallAv.style.backgroundImage = `url(${url})`;
+                smallAv.style.backgroundSize = 'cover';
+                smallAv.style.backgroundPosition = 'center';
+                smallAv.innerText = '';
+            }
+        };
+        const img = new Image();
+        img.onload = apply;
+        img.onerror = () => {};
+        img.src = url;
+    } catch (e) {}
+})();
 
 try { updateBalanceUI(); syncBalance(); } catch (e) { console.error("core.js init error:", e); }

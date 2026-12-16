@@ -40,9 +40,9 @@ let ringFlash = 0;
 let multScale = 1.0;
 let floatingUI = { active: false, text: "", color: "", y: 0, alpha: 0 };
 
+// ===== АВАТАРКА (без crossOrigin — иначе Telegram CDN блокирует) =====
 let avatarLoaded = false;
 const avatarImg = new Image();
-avatarImg.crossOrigin = "Anonymous";
 try {
     const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
     if (tgUser && tgUser.photo_url) {
@@ -301,11 +301,10 @@ function createExplosion(x, y, color, count) {
 function renderGraphics() {
     if (!escapeCtx) return;
 
-    // 1. Фон — однородный, почти чёрный
+    // 1. Фон
     escapeCtx.fillStyle = '#0A0B0F';
     escapeCtx.fillRect(0, 0, W, H);
 
-    // Мягкий верхний акцент
     const bgGrad = escapeCtx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, 'rgba(123, 97, 255, 0.05)');
     bgGrad.addColorStop(0.4, 'rgba(123, 97, 255, 0)');
@@ -313,7 +312,7 @@ function renderGraphics() {
     escapeCtx.fillStyle = bgGrad;
     escapeCtx.fillRect(0, 0, W, H);
 
-    // 2. Landing zones (минимализм)
+    // 2. Landing zones
     const zoneH = 60;
     escapeCtx.fillStyle = 'rgba(16, 185, 129, 0.06)';
     escapeCtx.fillRect(0, H - zoneH, CX, zoneH);
@@ -344,14 +343,12 @@ function renderGraphics() {
     const gapStart = GAP_START + ringRotation;
     const gapEnd = GAP_END + ringRotation;
 
-    // Тонкое кольцо (база)
     escapeCtx.beginPath();
     escapeCtx.arc(CX, CY, RING_RADIUS, gapEnd, gapStart, false);
     escapeCtx.strokeStyle = '#2A2E3A';
     escapeCtx.lineWidth = 3;
     escapeCtx.stroke();
 
-    // Акцентная обводка
     escapeCtx.beginPath();
     escapeCtx.arc(CX, CY, RING_RADIUS, gapEnd, gapStart, false);
     escapeCtx.strokeStyle = ringFlash > 0.3 ? '#FFFFFF' : '#7B61FF';
@@ -361,7 +358,6 @@ function renderGraphics() {
     escapeCtx.stroke();
     escapeCtx.shadowBlur = 0;
 
-    // Кончики разрыва
     escapeCtx.fillStyle = '#FFFFFF';
     escapeCtx.beginPath();
     escapeCtx.arc(CX + Math.cos(gapStart) * RING_RADIUS, CY + Math.sin(gapStart) * RING_RADIUS, 3.5, 0, Math.PI * 2);
@@ -370,7 +366,7 @@ function renderGraphics() {
     escapeCtx.arc(CX + Math.cos(gapEnd) * RING_RADIUS, CY + Math.sin(gapEnd) * RING_RADIUS, 3.5, 0, Math.PI * 2);
     escapeCtx.fill();
 
-    // 4. Множитель (крупный, чистый)
+    // 4. Множитель
     escapeCtx.save();
     escapeCtx.translate(CX, CY);
     escapeCtx.scale(multScale, multScale);
@@ -381,7 +377,7 @@ function renderGraphics() {
     escapeCtx.fillText(escapeMultiplier.toFixed(2) + 'x', 0, 0);
     escapeCtx.restore();
 
-    // 5. Trail (тонкая линия)
+    // 5. Trail
     if (trail.length > 1 && gameState !== 'IDLE') {
         escapeCtx.beginPath();
         escapeCtx.moveTo(trail[0].x, trail[0].y);
@@ -395,7 +391,7 @@ function renderGraphics() {
         escapeCtx.stroke();
     }
 
-    // 6. Партиклы (минимальные)
+    // 6. Партиклы
     particles.forEach(p => {
         escapeCtx.globalAlpha = Math.max(0, p.life);
         escapeCtx.fillStyle = p.color;
@@ -405,11 +401,10 @@ function renderGraphics() {
     });
     escapeCtx.globalAlpha = 1.0;
 
-    // 7. Шарик (белый + аватар + мягкая тень)
+    // 7. Шарик
     escapeCtx.save();
     escapeCtx.translate(ball.x, ball.y);
 
-    // Мягкая тень
     escapeCtx.beginPath();
     escapeCtx.arc(0, 0, BALL_RADIUS + 3, 0, Math.PI * 2);
     escapeCtx.fillStyle = 'rgba(123, 97, 255, 0.25)';
@@ -417,13 +412,11 @@ function renderGraphics() {
     escapeCtx.fill();
     escapeCtx.filter = 'none';
 
-    // Белый фон
     escapeCtx.beginPath();
     escapeCtx.arc(0, 0, BALL_RADIUS, 0, Math.PI * 2);
     escapeCtx.fillStyle = '#FFFFFF';
     escapeCtx.fill();
 
-    // Аватар внутри
     escapeCtx.beginPath();
     escapeCtx.arc(0, 0, BALL_RADIUS - 1, 0, Math.PI * 2);
     escapeCtx.clip();
@@ -440,7 +433,6 @@ function renderGraphics() {
     }
     escapeCtx.restore();
 
-    // Тонкая обводка шарика
     escapeCtx.beginPath();
     escapeCtx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
     escapeCtx.strokeStyle = 'rgba(255,255,255,0.4)';
