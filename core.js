@@ -5,13 +5,11 @@ if (tg) { try { tg.expand(); } catch (e) {} }
 
 export const API_BASE_URL = "https://arcade-hub-api-o1jd.onrender.com";
 
-// ===== MOCK-РЕЖИМ (двойной клик по index.html, без Telegram/сервера) =====
 export const MOCK_MODE = !(tg && tg.initData);
 const LS_KEY = 'arcade_mock_state';
 function mockLoad() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 function mockSave(st) { try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (e) {} }
 
-// ===== РАННИЕ ГЛОБАЛЫ =====
 window.openScreen = window.openScreen || function(screenName) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     let target = document.getElementById('screen-' + screenName);
@@ -19,8 +17,8 @@ window.openScreen = window.openScreen || function(screenName) {
 };
 window.openGame = window.openGame || function(gameName) {
     window.openScreen(gameName);
-    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js', arena: './arena.js', plinko: './plinko.js', cow: './cow.js' };
-    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals', arena: 'initArenaOnOpen', plinko: 'resetPlinkoVisuals', cow: 'resetCowVisuals' };
+    const mods = { iceUpgrade: './iceUpgrade.js', escape: './escape.js', mines: './mines.js', reis: './reis.js', upgrade: './upgrade.js', plinko: './plinko.js' };
+    const fns = { iceUpgrade: 'drawUpgradeFrame', escape: 'resetEscapeVisuals', mines: 'initGrid', reis: 'resetReisVisuals', upgrade: 'resetUpgradeVisuals', plinko: 'resetPlinkoVisuals' };
     if (mods[gameName]) {
         import(mods[gameName]).then(m => { if (m[fns[gameName]]) m[fns[gameName]](); }).catch(e => console.log(e));
     }
@@ -63,7 +61,6 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     }
 }
 
-// ===== MOCK API =====
 const MOCK_PLINKO_HT = {
     8: { low: [5.6, 2.1, 1.1, 1, .5], med: [13, 3, 1.3, .7, .4], high: [29, 4, 1.5, .3, .2] },
     10: { low: [8.9, 3, 1.4, 1.1, 1, .5], med: [22, 5, 2, 1.4, .6, .4], high: [76, 10, 3, .9, .3, .2] },
@@ -81,9 +78,6 @@ function _mockPlinkoTable(rows, risk) {
     const sc = MOCK_PLINKO_TARGET / raw;
     return m.map(v => _mockPlinkoRound(v * sc));
 }
-const MOCK_COW_N = 25;
-const MOCK_COW_XS = [1.0];
-{ let acc = 1; for (let k = 1; k <= MOCK_COW_N; k++) { acc *= (0.94 - 0.51 * Math.pow((k - 1) / 24, 2.2)); MOCK_COW_XS.push(0.97 / acc); } }
 const MOCK_SELL_RATE = 0.90;
 
 function mockApi(endpoint, payload, method) {
@@ -91,13 +85,12 @@ function mockApi(endpoint, payload, method) {
     if (st.balance === undefined) { st.balance = 100; st.demo_balance = 1000; st.inventory = st.inventory || []; mockSave(st); }
     if (st.demo_balance === undefined) { st.demo_balance = 1000; mockSave(st); }
     if (!st.reisActive) st.reisActive = null;
-    if (!st.cowActive) st.cowActive = null;
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
     const setBal = (v) => { if (isDemo) st.demo_balance = v; else st.balance = v; };
 
-    if (endpoint === '/api/balance') return Promise.resolve({ balance: st.balance, demo_balance: st.demo_balance });
+    if (endpoint === '/api/balance') return Promise.resolve({ balance: st.balance, demo_balance: st.demo_balance, deposit_bonus_pct: st.deposit_bonus_pct || 0 });
     if (endpoint === '/api/deposit') { st.balance += Number(payload?.amount || 0); mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance }); }
     if (endpoint === '/api/withdraw') {
         const amt = Number(payload?.amount || 0);
@@ -105,16 +98,12 @@ function mockApi(endpoint, payload, method) {
         if (amt > st.balance) return Promise.resolve(fail("Недостаточно средств"));
         st.balance -= amt; mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance });
     }
-
-    // --- МИНЫ ---
     if (endpoint === '/api/mines/start') {
         const bet = Number(payload?.bet || 0);
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
         setBal(getBal() - bet); mockSave(st);
         return Promise.resolve({ status: 'started', new_balance: getBal() });
     }
-
-    // --- РЕЙС ---
     if (endpoint === '/api/reis/bet') {
         const cost = Number(payload?.cost ?? payload?.bet ?? 0);
         const base_bet = Number(payload?.base_bet ?? cost);
@@ -137,8 +126,6 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', is_win: payout > 0, multiplier: landed ? mult : 0, win_amount: payout, new_balance: isD ? st.demo_balance : st.balance });
     }
-
-    // --- ПЛИНКО ---
     if (endpoint === '/api/plinko/play') {
         const bet = Number(payload?.bet || 0), rows = Number(payload?.rows || 16), risk = payload?.risk || 'med';
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
@@ -152,42 +139,6 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', bits, slot, mult, payout, new_balance: getBal() });
     }
-
-    // --- КОРОВКА ---
-    if (endpoint === '/api/cow/start') {
-        if (st.cowActive) return Promise.resolve(fail("У вас уже есть активная игра"));
-        const bet = Number(payload?.bet || 0);
-        if (bet < 0.1 || bet > 3) return Promise.resolve(fail("Invalid params"));
-        if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
-        setBal(getBal() - bet);
-        st.cowActive = { bet, step: 0, is_demo: isDemo };
-        mockSave(st);
-        return Promise.resolve({ status: 'success', new_balance: getBal() });
-    }
-    if (endpoint === '/api/cow/step') {
-        if (!st.cowActive) return Promise.resolve(fail("Сначала начните игру"));
-        const step = Number(payload?.step || 0);
-        if (step !== st.cowActive.step + 1 || step > MOCK_COW_N) return Promise.resolve(fail("Invalid params"));
-        const pr = 0.94 - 0.51 * Math.pow((step - 1) / 24, 2.2);
-        const passed = Math.random() < pr;
-        if (passed) st.cowActive.step = step;
-        else st.cowActive = null;
-        mockSave(st);
-        return Promise.resolve({ pass: passed, step, next_x: passed ? MOCK_COW_XS[step] : null });
-    }
-    if (endpoint === '/api/cow/cash') {
-        if (!st.cowActive) return Promise.resolve(fail("Нет активной игры"));
-        const step = Number(payload?.step || 0);
-        const game = st.cowActive;
-        if (step < 0 || step > game.step || step > MOCK_COW_N) return Promise.resolve(fail("Invalid params"));
-        const payout = Math.round(game.bet * MOCK_COW_XS[step] * 100) / 100;
-        if (game.is_demo) st.demo_balance += payout; else st.balance += payout;
-        st.cowActive = null;
-        mockSave(st);
-        return Promise.resolve({ status: 'success', payout, x: MOCK_COW_XS[step], new_balance: game.is_demo ? st.demo_balance : st.balance });
-    }
-
-    // --- АПГРЕЙД-КОЛЕСО ---
     if (endpoint === '/api/giftwheel/prices') {
         const FALLBACK = {
             bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10,
@@ -229,7 +180,42 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', amount: Math.round(amount * 100) / 100, new_balance: st.balance });
     }
-
+    if (endpoint === '/api/promo/activate') {
+        const code = String(payload?.code || '').toUpperCase();
+        if (!code) return Promise.resolve(fail('Введите промокод'));
+        st.promos = st.promos || {};
+        st.promosActivated = st.promosActivated || [];
+        const promo = st.promos[code];
+        if (!promo) return Promise.resolve(fail('Промокод не найден'));
+        if (st.promosActivated.includes(code)) return Promise.resolve(fail('Вы уже активировали этот промокод'));
+        st.promosActivated.push(code);
+        if (promo.type === 'balance') {
+            st.balance += Number(promo.amount || 0);
+            mockSave(st);
+            return Promise.resolve({ status: 'success', type: 'balance', amount: promo.amount, new_balance: st.balance, message: `Зачислено ${promo.amount} GRAM` });
+        } else {
+            st.deposit_bonus_pct = (st.deposit_bonus_pct || 0) + Number(promo.bonus_pct || 0);
+            mockSave(st);
+            return Promise.resolve({ status: 'success', type: 'deposit_bonus', bonus_pct: promo.bonus_pct, message: `Бонус +${promo.bonus_pct}% на следующий депозит активирован` });
+        }
+    }
+    if (endpoint === '/api/tasks/list') {
+        const tasks = st.tasks || [];
+        const done = st.tasksDone || [];
+        return Promise.resolve({ tasks: tasks.map(t => ({ ...t, completed: done.includes(t.id) })) });
+    }
+    if (endpoint === '/api/tasks/claim') {
+        const id = Number(payload?.task_id || 0);
+        st.tasks = st.tasks || [];
+        st.tasksDone = st.tasksDone || [];
+        const task = st.tasks.find(t => t.id === id);
+        if (!task) return Promise.resolve(fail('Задание не найдено'));
+        if (st.tasksDone.includes(id)) return Promise.resolve(fail('Вы уже получили награду за это задание'));
+        st.tasksDone.push(id);
+        st.balance += Number(task.reward || 0);
+        mockSave(st);
+        return Promise.resolve({ status: 'success', reward: task.reward, new_balance: st.balance });
+    }
     return Promise.resolve({ error: 'MOCK: unknown endpoint ' + endpoint });
 }
 
@@ -340,9 +326,9 @@ window.openScreen = function(screenName) {
     if (screenName === 'iceUpgrade') import('./iceUpgrade.js').then(m => { if (m.drawUpgradeFrame) m.drawUpgradeFrame(); }).catch(e => console.log(e));
     if (screenName === 'reis') import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
     if (screenName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
-    if (screenName === 'arena') import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
     if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
-    if (screenName === 'cow') import('./cow.js').then(m => { if (m.resetCowVisuals) m.resetCowVisuals(); }).catch(e => console.log(e));
+    if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
+    if (screenName === 'profile') import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
 };
 
 window.openGame = function(gameName) {
@@ -352,9 +338,7 @@ window.openGame = function(gameName) {
     else if (gameName === 'mines') import('./mines.js').then(m => { if (m.initGrid) m.initGrid(); }).catch(e => console.log(e));
     else if (gameName === 'reis') import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
-    else if (gameName === 'arena') import('./arena.js').then(m => { if (m.initArenaOnOpen) m.initArenaOnOpen(); }).catch(e => console.log(e));
     else if (gameName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
-    else if (gameName === 'cow') import('./cow.js').then(m => { if (m.resetCowVisuals) m.resetCowVisuals(); }).catch(e => console.log(e));
 };
 
 window.switchNav = function(screenName, btnElement) {
