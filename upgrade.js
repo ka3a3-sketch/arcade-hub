@@ -45,12 +45,16 @@ function resetView(instant) {
     $("upg-stage").classList.remove("zoomed");
 }
 const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), ease = t => 1 - Math.pow(1 - t, 4);
+
+// ===== АНИМАЦИЯ (с учётом fast-mode: скорость × 2.2) =====
 function animate(finalAngle) {
     const total = 360 * CONFIG.turns + finalAngle;
+    // Fast-spin: при включённом режиме длительность делится на 2.2 (скорость × 2.2)
+    const spinMs = CONFIG.spinMs / (window.upgFastMode ? 2.2 : 1);
     return new Promise(res => {
         const t0 = performance.now(); let prev = 0; wheel.style.transition = "none";
         (function f(now) {
-            const k = Math.min(1, (now - t0) / CONFIG.spinMs), a = ease(k) * total;
+            const k = Math.min(1, (now - t0) / spinMs), a = ease(k) * total;
             setPointer(a, a - prev); prev = a;
             if (k < 1) requestAnimationFrame(f); else { setPointer(finalAngle, 0); res(); }
         })(t0);

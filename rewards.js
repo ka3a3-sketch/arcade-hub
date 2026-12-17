@@ -91,16 +91,41 @@ export async function checkDailyBonus() {
     if (dailyShownThisSession) return;
     const data = await core.apiCall('/api/daily/info', {});
     if (!data || data.error) return;
-    if (!data.can_claim) return;
+    // Показываем модалку ВСЕМ, кто ещё не забирал сегодня (даже если не квалифицирован)
+    if (data.already_claimed) return;
     dailyShownThisSession = true;
-    showDailyModal(data.amount || 0.05);
+    showDailyModal(data.amount || 0.05, !!data.qualified, data.monthly_deposit || 0, data.min_monthly_deposit || 1.5);
 }
 
-function showDailyModal(amount) {
+function showDailyModal(amount, qualified, monthlyDeposit, minMonthlyDeposit) {
     const modal = document.getElementById('dailyModal');
     if (!modal) return;
     const amountEl = document.getElementById('dailyAmount');
     if (amountEl) amountEl.innerText = `+${amount} GRAM`;
+
+    // Подсказка, если не квалифицирован
+    let hintEl = document.getElementById('dailyHint');
+    if (!hintEl) {
+        // создадим один раз — вставим после блока с суммой
+        const amountBlock = amountEl ? amountEl.parentNode : modal;
+        hintEl = document.createElement('div');
+        hintEl.id = 'dailyHint';
+        hintEl.style.cssText = 'font-size:12px; color:#fbbf24; margin:-10px 0 16px 0; line-height:1.4; padding:8px 10px; background:rgba(251,191,36,0.08); border-radius:8px; display:none;';
+        if (amountEl && amountEl.parentNode) {
+            amountEl.parentNode.insertBefore(hintEl, amountEl.nextSibling);
+        } else if (amountBlock) {
+            amountBlock.appendChild(hintEl);
+        }
+    }
+
+    if (!qualified) {
+        const need = Math.max(0, minMonthlyDeposit - monthlyDeposit);
+        hintEl.innerHTML = `⚠️ Нужно пополнить от <b>${minMonthlyDeposit} GRAM</b> за последние 30 дней<br>Осталось: <b>${need.toFixed(2)} GRAM</b>`;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
     modal.style.display = 'flex';
 }
 
@@ -111,7 +136,12 @@ window.closeDailyModal = function() {
 
 window.claimDailyBonus = async function() {
     const data = await core.apiCall('/api/daily/claim', {});
-    if (data && data.error) { core.showToast(data.error, false); return; }
+    if (data && data.error) {
+        core.showToast(data.error, false);
+        // Закрываем модалку после ошибки, чтобы не спамить
+        window.closeDailyModal();
+        return;
+    }
     core.showToast(`+${data.amount} GRAM получено!`, true);
     window.closeDailyModal();
     await core.syncBalance();
