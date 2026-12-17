@@ -85,18 +85,68 @@ function mockApi(endpoint, payload, method) {
     if (st.balance === undefined) { st.balance = 100; st.demo_balance = 1000; st.inventory = st.inventory || []; mockSave(st); }
     if (st.demo_balance === undefined) { st.demo_balance = 1000; mockSave(st); }
     if (!st.reisActive) st.reisActive = null;
+    if (st.wager_needed === undefined) st.wager_needed = 0;
+    if (st.ref_balance === undefined) st.ref_balance = 0;
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
     const setBal = (v) => { if (isDemo) st.demo_balance = v; else st.balance = v; };
 
-    if (endpoint === '/api/balance') return Promise.resolve({ balance: st.balance, demo_balance: st.demo_balance, deposit_bonus_pct: st.deposit_bonus_pct || 0 });
+    if (endpoint === '/api/balance') return Promise.resolve({
+        balance: st.balance, demo_balance: st.demo_balance,
+        deposit_bonus_pct: st.deposit_bonus_pct || 0,
+        wager_needed: st.wager_needed || 0,
+        ref_balance: st.ref_balance || 0,
+        withdrawable: Math.max(0, st.balance - (st.wager_needed || 0))
+    });
     if (endpoint === '/api/deposit') { st.balance += Number(payload?.amount || 0); mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance }); }
     if (endpoint === '/api/withdraw') {
         const amt = Number(payload?.amount || 0);
         if (amt < 100) return Promise.resolve(fail("Минималка 100 GRAM"));
-        if (amt > st.balance) return Promise.resolve(fail("Недостаточно средств"));
+        const avail = st.balance - (st.wager_needed || 0);
+        if (amt > avail) return Promise.resolve(fail("Недостаточно средств"));
         st.balance -= amt; mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance });
+    }
+    if (endpoint === '/api/ref/info') {
+        return Promise.resolve({
+            ref_balance: st.ref_balance || 0,
+            wager_needed: st.wager_needed || 0,
+            total_earned: st.ref_total || 0,
+            ref_count: (st.referrals || []).length,
+            can_claim: (st.ref_balance || 0) >= 3,
+            min_claim: 3,
+            referrals: st.referrals || []
+        });
+    }
+    if (endpoint === '/api/ref/claim') {
+        if ((st.ref_balance || 0) < 3) return Promise.resolve(fail("Минимум 3 GRAM"));
+        const amt = st.ref_balance;
+        st.balance += amt;
+        st.wager_needed = (st.wager_needed || 0) + amt;
+        st.ref_balance = 0;
+        mockSave(st);
+        return Promise.resolve({ status: 'success', amount: amt, new_balance: st.balance, message: `Зачислено ${amt} GRAM` });
+    }
+    if (endpoint === '/api/daily/info') {
+        const today = new Date().toISOString().split('T')[0];
+        const already = st.daily_claimed === today;
+        const monthly = st.monthly_deposit || 0;
+        return Promise.resolve({
+            can_claim: !already && monthly >= 1.5,
+            already_claimed: already,
+            qualified: monthly >= 1.5,
+            monthly_deposit: monthly,
+            min_monthly_deposit: 1.5,
+            amount: 0.05
+        });
+    }
+    if (endpoint === '/api/daily/claim') {
+        const today = new Date().toISOString().split('T')[0];
+        if (st.daily_claimed === today) return Promise.resolve(fail("Бонус уже получен"));
+        st.daily_claimed = today;
+        st.balance += 0.05;
+        mockSave(st);
+        return Promise.resolve({ status: 'success', amount: 0.05, new_balance: st.balance });
     }
     if (endpoint === '/api/mines/start') {
         const bet = Number(payload?.bet || 0);
@@ -140,15 +190,7 @@ function mockApi(endpoint, payload, method) {
         return Promise.resolve({ status: 'success', bits, slot, mult, payout, new_balance: getBal() });
     }
     if (endpoint === '/api/giftwheel/prices') {
-        const FALLBACK = {
-            bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10,
-            hangingstar:11, crystalball:14, flyingbroom:14, lovepotion:16, trappedheart:18, skystilettos:20, cupidcharm:25,
-            khabibspapakha:27, blingbinky:29, rarebird:30, electricskull:35, eternalrose:35, diamondring:36, toybear:36,
-            genielamp:40, signetring:40, voodoodoll:43, nekohelmet:45, bondedring:45, swisswatch:65, gemsignet:72,
-            minioscar:78, artisanbrick:85, westsidesign:128, lootbag:141, astralshard:147, mightyarm:150, heroichelmet:199,
-            durovsglasses:229, preciouspeach:290, scaredcat:299, durovscap:470, resistancedog:800, heartlocket:1444,
-            intelligencecup:3099, algorithmcup:3450, plushpepe:7000
-        };
+        const FALLBACK = { bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10, plushpepe:7000 };
         return Promise.resolve({ prices: Object.keys(FALLBACK).map(s => ({ slug: s, name: s, price: FALLBACK[s] })) });
     }
     if (endpoint === '/api/giftwheel/play') {
@@ -204,9 +246,7 @@ function mockApi(endpoint, payload, method) {
         const done = st.tasksDone || [];
         return Promise.resolve({ tasks: tasks.map(t => ({ ...t, completed: done.includes(t.id), clicked: true, can_claim: true })) });
     }
-    if (endpoint === '/api/tasks/click') {
-        return Promise.resolve({ status: 'ok' });
-    }
+    if (endpoint === '/api/tasks/click') return Promise.resolve({ status: 'ok' });
     if (endpoint === '/api/tasks/claim') {
         const id = Number(payload?.task_id || 0);
         st.tasks = st.tasks || [];
@@ -225,7 +265,7 @@ function mockApi(endpoint, payload, method) {
 export let userName = "Игрок";
 export let userHandle = "@username";
 export let userId = "83408";
-let botUsername = "GiftChase_bot";
+let botUsername = "StarsPulserbot";  // ← исправлено
 
 if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
     userName = tg.initDataUnsafe.user.first_name || "Игрок";
@@ -331,7 +371,10 @@ window.openScreen = function(screenName) {
     if (screenName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
     if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
-    if (screenName === 'profile') import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
+    if (screenName === 'profile') {
+        import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
+        import('./rewards.js').then(m => { if (m.renderRefCard) m.renderRefCard(); }).catch(e => console.log(e));
+    }
     if (screenName === 'inventory') import('./inventory.js').then(m => { if (m.renderInventoryScreen) m.renderInventoryScreen(); }).catch(e => console.log(e));
 };
 
@@ -358,13 +401,7 @@ window.shareRefLink = function() {
     else { navigator.clipboard.writeText(refLink); showToast("Ссылка скопирована в буфер обмена!", true); }
 };
 
-window.claimRefRewards = function() {
-    if (refEarned <= 0) { showToast("У вас пока нет доступных наград от рефералов!", false); return; }
-    addScore(refEarned); refEarned = 0.0;
-    const el = document.getElementById('refEarned'); if (el) el.innerText = "0.00";
-    showToast("Награды успешно зачислены!", true);
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-};
+window.claimRefRewards = function() { window.claimRefRewardsNew ? window.claimRefRewardsNew() : null; };
 
 window.claimCashback = function() {
     if (cashbackAmount <= 0) { showToast("У вас нет доступного кешбека!", false); return; }
@@ -378,66 +415,30 @@ window.toggleSound = function(checkbox) { soundEnabled = checkbox.checked; };
 
 // ===== ПРАВИЛА =====
 const RULES_DATA = {
-    iceUpgrade: {
-        title: 'ICE UPGRADE',
-        sub: 'Крути шайбу и умножай GRAM',
-        rules: [
-            'Выберите шанс победы (30% — 75%)',
-            'Множитель = 98 / шанс',
-            'Крутите шайбу — результат случаен',
-            'При победе получаете: ставка × множитель'
-        ]
-    },
-    escape: {
-        title: 'ESCAPE',
-        sub: 'Побег из кольца',
-        rules: [
-            'Шарик летает внутри кольца и отскакивает от стенок',
-            'Каждый отскок даёт +0.10x к множителю',
-            'Найдите разрыв в кольце — вылетите наружу',
-            'Упали в зелёную зону — победа, в красную — проигрыш'
-        ]
-    },
-    mines: {
-        title: 'МИНЫ',
-        sub: 'Найди кристаллы',
-        rules: [
-            'Выберите ставку и число мин',
-            'Открывайте клетки — безопасные растят множитель',
-            'Попали в мину — потеряли ставку',
-            'Заберите выигрыш в любой момент'
-        ]
-    },
-    reis: {
-        title: 'РЕЙС',
-        sub: 'Взлетай и умножай',
-        rules: [
-            'Самолёт летит — множитель растёт',
-            'Заберите выигрыш до падения',
-            'Чем дольше летите — тем больше выигрыш',
-            'Посадка на воду — страховка при падении'
-        ]
-    },
-    upgrade: {
-        title: 'АПГРЕЙД',
-        sub: 'Крути колесо и забирай подарки',
-        rules: [
-            'Выберите подарок из списка',
-            'Шанс победы = ставка / цена подарка',
-            'Колесо крутится — совпал сектор = подарок ваш',
-            'Подарки продаются в инвентаре за 90% цены'
-        ]
-    },
-    plinko: {
-        title: 'ПЛИНКО',
-        sub: 'Шарики и множители',
-        rules: [
-            'Выберите ряды (8 — 16) и риск',
-            'Шарик падает по случайной траектории',
-            'Множитель зависит от позиции приземления',
-            'Высокий риск = больше множители, меньше шанс'
-        ]
-    }
+    iceUpgrade: { title: 'ICE UPGRADE', sub: 'Крути шайбу и умножай GRAM', rules: [
+        'Выберите шанс победы (30% — 75%)', 'Множитель = 98 / шанс',
+        'Крутите шайбу — результат случаен', 'При победе получаете: ставка × множитель'
+    ]},
+    escape: { title: 'ESCAPE', sub: 'Побег из кольца', rules: [
+        'Шарик летает внутри кольца и отскакивает от стенок', 'Каждый отскок даёт +0.10x к множителю',
+        'Найдите разрыв в кольце — вылетите наружу', 'Упали в зелёную зону — победа, в красную — проигрыш'
+    ]},
+    mines: { title: 'МИНЫ', sub: 'Найди кристаллы', rules: [
+        'Выберите ставку и число мин', 'Открывайте клетки — безопасные растят множитель',
+        'Попали в мину — потеряли ставку', 'Заберите выигрыш в любой момент'
+    ]},
+    reis: { title: 'РЕЙС', sub: 'Взлетай и умножай', rules: [
+        'Самолёт летит — множитель растёт', 'Заберите выигрыш до падения',
+        'Чем дольше летите — тем больше выигрыш', 'Посадка на воду — страховка при падении'
+    ]},
+    upgrade: { title: 'АПГРЕЙД', sub: 'Крути колесо и забирай подарки', rules: [
+        'Выберите подарок из списка', 'Шанс победы = ставка / цена подарка',
+        'Колесо крутится — совпал сектор = подарок ваш', 'Подарки продаются в инвентаре за 90% цены'
+    ]},
+    plinko: { title: 'ПЛИНКО', sub: 'Шарики и множители', rules: [
+        'Выберите ряды (8 — 16) и риск', 'Шарик падает по случайной траектории',
+        'Множитель зависит от позиции приземления', 'Высокий риск = больше множители, меньше шанс'
+    ]}
 };
 
 window.openRules = function(gameId) {
@@ -488,6 +489,62 @@ window.closeRules = function() {
         img.onload = apply;
         img.onerror = () => {};
         img.src = url;
+    } catch (e) {}
+})();
+
+// ===== МОДАЛКА ВЫВОДА =====
+window.openWithdrawModal = async function() {
+    const modal = document.getElementById('withdrawModal');
+    if (!modal) return;
+    const data = await apiCall('/api/balance', null, 'GET');
+    if (data && !data.error) {
+        const totalEl = document.getElementById('withdrawTotalBalance');
+        const wagerEl = document.getElementById('withdrawWager');
+        const wagerLine = document.getElementById('withdrawWagerLine');
+        const availEl = document.getElementById('withdrawAvailable');
+        if (totalEl) totalEl.innerText = parseFloat(data.balance || 0).toFixed(2);
+        const w = parseFloat(data.wager_needed || 0);
+        if (wagerEl && wagerLine) {
+            if (w > 0) {
+                wagerEl.innerText = w.toFixed(2);
+                wagerLine.style.display = 'block';
+            } else {
+                wagerLine.style.display = 'none';
+            }
+        }
+        if (availEl) availEl.innerText = Math.max(0, parseFloat(data.withdrawable || data.balance || 0)).toFixed(2);
+    }
+    modal.style.display = 'flex';
+};
+
+window.closeWithdrawModal = function() {
+    const modal = document.getElementById('withdrawModal');
+    if (modal) modal.style.display = 'none';
+};
+
+window.submitWithdraw = async function() {
+    const amountInput = document.getElementById('withdrawAmountInput');
+    const walletInput = document.getElementById('withdrawWalletInput');
+    const amount = parseFloat(amountInput?.value || 0);
+    const wallet = (walletInput?.value || '').trim();
+    if (isNaN(amount) || amount < 100) { showToast('Минималка 100 GRAM', false); return; }
+    if (!wallet) { showToast('Введите адрес кошелька', false); return; }
+    const data = await apiCall('/api/withdraw', { amount, wallet });
+    if (data && data.error) { showToast(data.error, false); return; }
+    showToast('Заявка на вывод создана!', true);
+    window.closeWithdrawModal();
+    await syncBalance();
+};
+
+// Синхронизация профиля при старте
+(async () => {
+    try {
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            await apiCall('/api/user/profile', {
+                first_name: tg.initDataUnsafe.user.first_name,
+                photo_url: tg.initDataUnsafe.user.photo_url || null
+            }).catch(() => {});
+        }
     } catch (e) {}
 })();
 
