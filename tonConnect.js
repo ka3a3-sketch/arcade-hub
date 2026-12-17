@@ -49,15 +49,15 @@ window.sendTonDeposit = async function() {
         window.closeDepositModal();
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
         const result = await tonConnectUI.sendTransaction(transaction);
-        // result.boc — base64 BOC. Отправляем серверу для проверки.
         const boc = result && result.boc ? result.boc : null;
         showToast('Транзакция отправлена. Проверяем...', true);
         if (!boc) { showToast('Не удалось получить BOC транзакции', false); return; }
 
+        // ВАЖНО: передаём amount_ton вместе с boc — бэк будет искать эту сумму в TonAPI
         let res = await fetch(`${API_BASE_URL}/api/deposit`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': tg.initData },
-            body: JSON.stringify({ boc })
+            body: JSON.stringify({ boc, amount_ton: gramAmount })
         });
         if (res.ok) {
             let data = await res.json();
