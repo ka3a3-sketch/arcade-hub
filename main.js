@@ -4,7 +4,7 @@ import * as iceUpgrade from './iceUpgrade.js';
 import * as escape from './escape.js';
 import * as mines from './mines.js';
 import * as tonConnect from './tonConnect.js';
-import * as rewards from './rewards.js';
+import * as rewards from './rewards.js?v=2';   // ← ?v=2 для сброса кэша
 
 console.log("Arcade Hub модули успешно загружены!");
 
@@ -28,5 +28,6 @@ window.addEventListener('load', hideLoader);
 
 // Ежедневный бонус — проверка при каждом входе
 setTimeout(() => {
-    try { rewards.checkDailyBonus(); } catch (e) { console.log(e); }
+    console.log('[MAIN] вызываем rewards.checkDailyBonus()');
+    try { rewards.checkDailyBonus(); } catch (e) { console.log('[MAIN] ошибка вызова:', e); }
 }, 1000);

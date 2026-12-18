@@ -88,33 +88,45 @@ window.claimRefRewardsNew = async function() {
 let dailyShownThisSession = false;
 
 export async function checkDailyBonus() {
-    if (dailyShownThisSession) return;
+    console.log('[DAILY] checkDailyBonus called, shownThisSession =', dailyShownThisSession);
+    if (dailyShownThisSession) {
+        console.log('[DAILY] уже показано в этой сессии — выходим');
+        return;
+    }
     const data = await core.apiCall('/api/daily/info', {});
-    if (!data || data.error) return;
-    // Показываем модалку ВСЕМ, кто ещё не забирал сегодня (даже если не квалифицирован)
-    if (data.already_claimed) return;
+    console.log('[DAILY] /api/daily/info response:', data);
+    if (!data || data.error) {
+        console.log('[DAILY] ошибка запроса:', data && data.error);
+        return;
+    }
+    if (data.already_claimed) {
+        console.log('[DAILY] уже забирал сегодня (already_claimed=true) — модалка не показывается');
+        return;
+    }
     dailyShownThisSession = true;
+    console.log('[DAILY] показываем модалку. qualified =', data.qualified, 'monthly =', data.monthly_deposit);
     showDailyModal(data.amount || 0.05, !!data.qualified, data.monthly_deposit || 0, data.min_monthly_deposit || 1.5);
 }
 
 function showDailyModal(amount, qualified, monthlyDeposit, minMonthlyDeposit) {
+    console.log('[DAILY] showDailyModal called');
     const modal = document.getElementById('dailyModal');
-    if (!modal) return;
+    if (!modal) {
+        console.log('[DAILY] #dailyModal НЕ НАЙДЕН В DOM!');
+        return;
+    }
     const amountEl = document.getElementById('dailyAmount');
     if (amountEl) amountEl.innerText = `+${amount} GRAM`;
 
-    // Подсказка, если не квалифицирован
     let hintEl = document.getElementById('dailyHint');
     if (!hintEl) {
-        // создадим один раз — вставим после блока с суммой
-        const amountBlock = amountEl ? amountEl.parentNode : modal;
         hintEl = document.createElement('div');
         hintEl.id = 'dailyHint';
         hintEl.style.cssText = 'font-size:12px; color:#fbbf24; margin:-10px 0 16px 0; line-height:1.4; padding:8px 10px; background:rgba(251,191,36,0.08); border-radius:8px; display:none;';
         if (amountEl && amountEl.parentNode) {
             amountEl.parentNode.insertBefore(hintEl, amountEl.nextSibling);
-        } else if (amountBlock) {
-            amountBlock.appendChild(hintEl);
+        } else {
+            modal.appendChild(hintEl);
         }
     }
 
@@ -127,6 +139,7 @@ function showDailyModal(amount, qualified, monthlyDeposit, minMonthlyDeposit) {
     }
 
     modal.style.display = 'flex';
+    console.log('[DAILY] modal.style.display = flex set');
 }
 
 window.closeDailyModal = function() {
@@ -138,7 +151,6 @@ window.claimDailyBonus = async function() {
     const data = await core.apiCall('/api/daily/claim', {});
     if (data && data.error) {
         core.showToast(data.error, false);
-        // Закрываем модалку после ошибки, чтобы не спамить
         window.closeDailyModal();
         return;
     }
