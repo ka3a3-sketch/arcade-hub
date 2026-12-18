@@ -87,6 +87,11 @@ function mockApi(endpoint, payload, method) {
     if (!st.reisActive) st.reisActive = null;
     if (st.wager_needed === undefined) st.wager_needed = 0;
     if (st.ref_balance === undefined) st.ref_balance = 0;
+    if (st.level === undefined) st.level = 1;
+    if (st.total_wagered === undefined) st.total_wagered = 0;
+    if (st.total_deposited === undefined) st.total_deposited = 0;
+    if (st.refs_all === undefined) st.refs_all = 0;
+    if (st.refs_with_deposit === undefined) st.refs_with_deposit = 0;
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
@@ -97,12 +102,14 @@ function mockApi(endpoint, payload, method) {
         deposit_bonus_pct: st.deposit_bonus_pct || 0,
         wager_needed: st.wager_needed || 0,
         ref_balance: st.ref_balance || 0,
+        level: st.level || 1,
         withdrawable: Math.max(0, st.balance - (st.wager_needed || 0))
     });
-    if (endpoint === '/api/deposit') { st.balance += Number(payload?.amount || 0); mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance }); }
+    if (endpoint === '/api/deposit') { st.balance += Number(payload?.amount || 0); st.total_deposited += Number(payload?.amount || 0); mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance }); }
     if (endpoint === '/api/withdraw') {
         const amt = Number(payload?.amount || 0);
-        if (amt < 100) return Promise.resolve(fail("Минималка 100 GRAM"));
+        if (amt < 1) return Promise.resolve(fail("Минималка 1 GRAM"));
+        if ((st.level || 1) < 2) return Promise.resolve(fail("Вывод средств доступен со 2 уровня"));
         const avail = st.balance - (st.wager_needed || 0);
         if (amt > avail) return Promise.resolve(fail("Недостаточно средств"));
         st.balance -= amt; mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance });
@@ -148,10 +155,49 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', amount: 0.05, new_balance: st.balance });
     }
+    if (endpoint === '/api/level/info') {
+        const lvl = st.level || 1;
+        const result = {
+            level: lvl,
+            total_wagered: st.total_wagered || 0,
+            total_deposited: st.total_deposited || 0,
+            balance: st.balance,
+            refs_with_deposit: st.refs_with_deposit || 0,
+            refs_all: st.refs_all || 0,
+            cost: 0.15,
+            weekly_limit_used: 0,
+            weekly_limit_max: lvl === 2 ? 5 : (lvl === 3 ? 15 : 0),
+            can_pay: st.balance >= 0.15,
+        };
+        if (lvl === 1) {
+            result.next_level = 2;
+            result.req_deposit = 2; result.req_wagered = 5; result.req_refs = 1; result.req_refs_deposit = 0.1;
+            result.can_upgrade = (st.total_deposited || 0) >= 2 && (st.total_wagered || 0) >= 5 && (st.refs_with_deposit || 0) >= 1;
+        } else if (lvl === 2) {
+            result.next_level = 3;
+            result.req_deposit = 10; result.req_wagered = 25; result.req_refs = 5;
+            result.can_upgrade = (st.total_deposited || 0) >= 10 && (st.total_wagered || 0) >= 25 && (st.refs_all || 0) >= 5;
+        } else {
+            result.next_level = null;
+            result.can_upgrade = false;
+        }
+        return Promise.resolve(result);
+    }
+    if (endpoint === '/api/level/upgrade') {
+        const lvl = st.level || 1;
+        if (lvl >= 3) return Promise.resolve(fail("Максимальный уровень"));
+        if (st.balance < 0.15) return Promise.resolve(fail("Недостаточно средств"));
+        st.balance -= 0.15;
+        st.level = lvl + 1;
+        mockSave(st);
+        return Promise.resolve({ status: 'success', new_level: st.level });
+    }
     if (endpoint === '/api/mines/start') {
         const bet = Number(payload?.bet || 0);
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
-        setBal(getBal() - bet); mockSave(st);
+        setBal(getBal() - bet);
+        if (!isDemo) st.total_wagered = (st.total_wagered || 0) + bet;
+        mockSave(st);
         return Promise.resolve({ status: 'started', new_balance: getBal() });
     }
     if (endpoint === '/api/reis/bet') {
@@ -160,6 +206,7 @@ function mockApi(endpoint, payload, method) {
         if (getBal() < cost) return Promise.resolve(fail("Insufficient funds"));
         if (st.reisActive) return Promise.resolve(fail("У вас уже есть активный полёт"));
         setBal(getBal() - cost);
+        if (!isDemo) st.total_wagered = (st.total_wagered || 0) + cost;
         st.reisActive = { cost, base_bet, is_demo: isDemo };
         mockSave(st);
         return Promise.resolve({ status: 'success', new_balance: getBal() });
@@ -180,6 +227,7 @@ function mockApi(endpoint, payload, method) {
         const bet = Number(payload?.bet || 0), rows = Number(payload?.rows || 16), risk = payload?.risk || 'med';
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
         setBal(getBal() - bet);
+        if (!isDemo) st.total_wagered = (st.total_wagered || 0) + bet;
         const bits = Array.from({ length: rows }, () => Math.random() < 0.5 ? 1 : 0);
         const slot = bits.reduce((a, b) => a + b, 0);
         const table = _mockPlinkoTable(rows, risk);
@@ -198,6 +246,7 @@ function mockApi(endpoint, payload, method) {
         const chance = Math.max(0.005, Math.min(0.95, stake / price));
         if (getBal() < stake) return Promise.resolve(fail("Insufficient funds"));
         setBal(getBal() - stake);
+        if (!isDemo) st.total_wagered = (st.total_wagered || 0) + stake;
         const u = new Uint32Array(1); crypto.getRandomValues(u);
         const angle = (u[0] / 4294967296) * 360;
         const w = chance * 360;
@@ -216,11 +265,13 @@ function mockApi(endpoint, payload, method) {
         const uids = payload?.uids || [];
         const inv = st.inventory || [];
         const sold = inv.filter(i => uids.includes(i.uid));
-        const amount = sold.reduce((s, i) => s + i.price * MOCK_SELL_RATE, 0);
+        const realTotal = sold.filter(i => !i.is_demo).reduce((s, i) => s + i.price * MOCK_SELL_RATE, 0);
+        const demoTotal = sold.filter(i => i.is_demo).reduce((s, i) => s + i.price * MOCK_SELL_RATE, 0);
         st.inventory = inv.filter(i => !uids.includes(i.uid));
-        st.balance += Math.round(amount * 100) / 100;
+        st.balance += Math.round(realTotal * 100) / 100;
+        st.demo_balance += Math.round(demoTotal * 100) / 100;
         mockSave(st);
-        return Promise.resolve({ status: 'success', amount: Math.round(amount * 100) / 100, new_balance: st.balance });
+        return Promise.resolve({ status: 'success', amount: Math.round((realTotal + demoTotal) * 100) / 100, amount_real: Math.round(realTotal * 100) / 100, amount_demo: Math.round(demoTotal * 100) / 100, new_balance: st.balance });
     }
     if (endpoint === '/api/promo/activate') {
         const code = String(payload?.code || '').toUpperCase();
@@ -265,7 +316,7 @@ function mockApi(endpoint, payload, method) {
 export let userName = "Игрок";
 export let userHandle = "@username";
 export let userId = "83408";
-let botUsername = "StarsPulserbot";  // ← исправлено
+let botUsername = "StarsPulserbot";
 
 if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
     userName = tg.initDataUnsafe.user.first_name || "Игрок";
@@ -303,9 +354,22 @@ export async function syncBalance() {
         demoScore = parseFloat(data.demo_balance);
         score = isDemoMode ? demoScore : realScore;
         updateBalanceUI();
+        // бейдж уровня
+        updateLevelBadge(data.level || 1);
     } else {
         console.error("Ошибка загрузки баланса:", data?.error);
     }
+}
+
+function updateLevelBadge(level) {
+    const badge = document.getElementById('level-badge');
+    if (!badge) return;
+    badge.innerText = `L${level}`;
+    badge.style.background = level >= 3
+        ? 'linear-gradient(135deg,#fbbf24,#f59e0b)'
+        : level === 2
+            ? 'linear-gradient(135deg,#7B61FF,#5B47D6)'
+            : 'linear-gradient(135deg,#3b82f6,#2563eb)';
 }
 
 export function showToast(text, isSuccess = false) {
@@ -373,7 +437,11 @@ window.openScreen = function(screenName) {
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
     if (screenName === 'profile') {
         import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
-        import('./rewards.js').then(m => { if (m.renderRefCard) m.renderRefCard(); }).catch(e => console.log(e));
+        import('./rewards.js').then(m => {
+            if (m.renderRefCard) m.renderRefCard();
+            if (m.renderDailyCard) m.renderDailyCard();
+        }).catch(e => console.log(e));
+        import('./level.js').then(m => { if (m.renderLevelCard) m.renderLevelCard(); }).catch(e => console.log(e));
     }
     if (screenName === 'inventory') import('./inventory.js').then(m => { if (m.renderInventoryScreen) m.renderInventoryScreen(); }).catch(e => console.log(e));
 };
@@ -513,6 +581,16 @@ window.openWithdrawModal = async function() {
             }
         }
         if (availEl) availEl.innerText = Math.max(0, parseFloat(data.withdrawable || data.balance || 0)).toFixed(2);
+
+        // блокировка по уровню
+        const levelLock = document.getElementById('withdrawLevelLock');
+        if (levelLock) {
+            if ((data.level || 1) < 2) {
+                levelLock.style.display = 'block';
+            } else {
+                levelLock.style.display = 'none';
+            }
+        }
     }
     modal.style.display = 'flex';
 };
@@ -527,7 +605,7 @@ window.submitWithdraw = async function() {
     const walletInput = document.getElementById('withdrawWalletInput');
     const amount = parseFloat(amountInput?.value || 0);
     const wallet = (walletInput?.value || '').trim();
-    if (isNaN(amount) || amount < 100) { showToast('Минималка 100 GRAM', false); return; }
+    if (isNaN(amount) || amount < 1) { showToast('Минималка 1 GRAM', false); return; }
     if (!wallet) { showToast('Введите адрес кошелька', false); return; }
     const data = await apiCall('/api/withdraw', { amount, wallet });
     if (data && data.error) { showToast(data.error, false); return; }

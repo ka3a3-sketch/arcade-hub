@@ -1,4 +1,4 @@
-// rewards.js — реферальная система + ежедневный бонус
+// rewards.js — реферальная система + ежедневный бонус (карточка в профиле)
 import * as core from './core.js';
 
 function escapeHtml(str) {
@@ -84,81 +84,62 @@ window.claimRefRewardsNew = async function() {
     renderRefCard();
 };
 
-// ===== ЕЖЕДНЕВНЫЙ БОНУС =====
-let dailyShownThisSession = false;
-
-export async function checkDailyBonus() {
-    console.log('[DAILY] checkDailyBonus called, shownThisSession =', dailyShownThisSession);
-    if (dailyShownThisSession) {
-        console.log('[DAILY] уже показано в этой сессии — выходим');
-        return;
-    }
+// ===== ЕЖЕДНЕВНЫЙ БОНУС (карточка в профиле) =====
+export async function renderDailyCard() {
     const data = await core.apiCall('/api/daily/info', {});
-    console.log('[DAILY] /api/daily/info response:', data);
-    if (!data || data.error) {
-        console.log('[DAILY] ошибка запроса:', data && data.error);
-        return;
-    }
-    if (data.already_claimed) {
-        console.log('[DAILY] уже забирал сегодня (already_claimed=true) — модалка не показывается');
-        return;
-    }
-    dailyShownThisSession = true;
-    console.log('[DAILY] показываем модалку. qualified =', data.qualified, 'monthly =', data.monthly_deposit);
-    showDailyModal(data.amount || 0.05, !!data.qualified, data.monthly_deposit || 0, data.min_monthly_deposit || 1.5);
-}
+    if (!data || data.error) return;
 
-function showDailyModal(amount, qualified, monthlyDeposit, minMonthlyDeposit) {
-    console.log('[DAILY] showDailyModal called');
-    const modal = document.getElementById('dailyModal');
-    if (!modal) {
-        console.log('[DAILY] #dailyModal НЕ НАЙДЕН В DOM!');
-        return;
-    }
-    const amountEl = document.getElementById('dailyAmount');
-    if (amountEl) amountEl.innerText = `+${amount} GRAM`;
+    const container = document.getElementById('dailyCard');
+    if (!container) return;
 
-    let hintEl = document.getElementById('dailyHint');
-    if (!hintEl) {
-        hintEl = document.createElement('div');
-        hintEl.id = 'dailyHint';
-        hintEl.style.cssText = 'font-size:12px; color:#fbbf24; margin:-10px 0 16px 0; line-height:1.4; padding:8px 10px; background:rgba(251,191,36,0.08); border-radius:8px; display:none;';
-        if (amountEl && amountEl.parentNode) {
-            amountEl.parentNode.insertBefore(hintEl, amountEl.nextSibling);
-        } else {
-            modal.appendChild(hintEl);
-        }
-    }
+    const amount = data.amount || 0.05;
+    const qualified = !!data.qualified;
+    const already = !!data.already_claimed;
+    const monthly = data.monthly_deposit || 0;
+    const minMonthly = data.min_monthly_deposit || 1.5;
 
-    if (!qualified) {
-        const need = Math.max(0, minMonthlyDeposit - monthlyDeposit);
-        hintEl.innerHTML = `⚠️ Нужно пополнить от <b>${minMonthlyDeposit} GRAM</b> за последние 30 дней<br>Осталось: <b>${need.toFixed(2)} GRAM</b>`;
-        hintEl.style.display = 'block';
+    let btnHtml;
+    if (already) {
+        btnHtml = `<button disabled style="width:100%; padding:12px; border:none; border-radius:12px; background:rgba(255,255,255,.04); color:#5A6070; font-weight:700; font-size:13px; font-family:inherit;">✅ Сегодня уже получено</button>`;
     } else {
-        hintEl.style.display = 'none';
+        btnHtml = `<button id="dailyClaimBtn" onclick="claimDailyBonusCard()" style="width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,#10B981,#059669); color:#fff; font-weight:800; font-size:13px; font-family:inherit; cursor:pointer; box-shadow:0 6px 18px rgba(16,185,129,.3);">Забрать +${amount} GRAM</button>`;
     }
 
-    modal.style.display = 'flex';
-    console.log('[DAILY] modal.style.display = flex set');
+    let hintHtml = '';
+    if (!qualified && !already) {
+        const need = Math.max(0, minMonthly - monthly);
+        hintHtml = `<div style="font-size:11px; color:#fbbf24; margin-bottom:10px; padding:8px 10px; background:rgba(251,191,36,.08); border-radius:8px; text-align:center;">
+            ⚠️ Нужно пополнить от ${minMonthly} GRAM за 30 дней<br>Осталось: <b>${need.toFixed(2)} GRAM</b>
+        </div>`;
+    }
+
+    container.innerHTML = `
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <div style="font-size:36px;">🎁</div>
+            <div style="flex:1;">
+                <div style="font-size:15px; font-weight:700; color:#fff;">Ежедневный бонус</div>
+                <div style="font-size:12px; color:#8E9299;">${already ? 'Возвращайтесь завтра' : 'Раз в день · 00:00 МСК'}</div>
+            </div>
+            <div style="font-size:22px; font-weight:800; color:#10B981;">+${amount}</div>
+        </div>
+        ${hintHtml}
+        ${btnHtml}
+    `;
 }
 
-window.closeDailyModal = function() {
-    const modal = document.getElementById('dailyModal');
-    if (modal) modal.style.display = 'none';
-};
-
-window.claimDailyBonus = async function() {
+window.claimDailyBonusCard = async function() {
     const data = await core.apiCall('/api/daily/claim', {});
     if (data && data.error) {
         core.showToast(data.error, false);
-        window.closeDailyModal();
+        renderDailyCard();
         return;
     }
     core.showToast(`+${data.amount} GRAM получено!`, true);
-    window.closeDailyModal();
     await core.syncBalance();
+    renderDailyCard();
 };
 
-export function resetDailyForSession() {
-    dailyShownThisSession = false;
+// Старое — оставляем для совместимости (если где-то вызывается)
+export async function checkDailyBonus() {
+    // больше не показываем модалку при входе — показываем в профиле
 }
