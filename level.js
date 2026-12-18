@@ -24,7 +24,6 @@ export async function renderLevelCard() {
 
     let body = '';
 
-    // Текущий уровень
     body += `<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
         <div>
             <div style="font-size:11px; color:#8E9299; letter-spacing:1px; text-transform:uppercase; margin-bottom:2px;">Текущий уровень</div>
@@ -35,20 +34,22 @@ export async function renderLevelCard() {
     <div style="font-size:12px; color:#8E9299; margin-bottom:14px;">${LEVEL_FEATURES[lvl]}</div>`;
 
     if (next) {
-        // Условия для следующего уровня
         const reqDep = data.req_deposit || 0;
         const reqWag = data.req_wagered || 0;
         const reqRefs = data.req_refs || 0;
         const curRefs = lvl === 1 ? (data.refs_with_deposit || 0) : (data.refs_all || 0);
 
+        const refsBar = reqRefs > 0
+            ? progressBar(lvl === 1 ? 'Рефералов с депозитом ≥0.1' : 'Рефералов', curRefs, reqRefs, '', true)
+            : '';
+
         body += `<div style="border-top:1px solid rgba(255,255,255,.06); padding-top:14px; margin-bottom:14px;">
             <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:10px;">Для перехода на L${next}:</div>
             ${progressBar('Пополнено', data.total_deposited || 0, reqDep, 'GRAM')}
             ${progressBar('Оборот', data.total_wagered || 0, reqWag, 'GRAM')}
-            ${progressBar(lvl===1 ? 'Рефералов с депозитом ≥0.1' : 'Рефералов', curRefs, reqRefs, '', true)}
+            ${refsBar}
         </div>`;
 
-        // Кнопка
         if (data.can_upgrade) {
             if (data.can_pay) {
                 body += `<button id="levelUpgradeBtn" onclick="tryLevelUpgrade()" style="width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,#7B61FF,#5B47D6); color:#fff; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; box-shadow:0 6px 18px rgba(123,97,255,.35);">Перейти на L${next} · ${data.cost} GRAM</button>`;
@@ -59,7 +60,7 @@ export async function renderLevelCard() {
             const left = [];
             if ((data.total_deposited || 0) < reqDep) left.push(`+${(reqDep - (data.total_deposited||0)).toFixed(2)} GRAM пополнить`);
             if ((data.total_wagered || 0) < reqWag) left.push(`+${(reqWag - (data.total_wagered||0)).toFixed(2)} GRAM отыграть`);
-            if (curRefs < reqRefs) left.push(`+${reqRefs - curRefs} реф.`);
+            if (reqRefs > 0 && curRefs < reqRefs) left.push(`+${reqRefs - curRefs} реф.`);
             body += `<div style="text-align:center; font-size:12px; color:#8E9299; padding:10px; background:rgba(255,255,255,.02); border-radius:10px;">Осталось: ${left.join(' · ') || 'ничего'}</div>`;
         }
     } else {
@@ -108,7 +109,6 @@ window.tryLevelUpgrade = async function() {
         return;
     }
 
-    // Анимация
     const oldLevel = info.level;
     const newLevel = res.new_level;
     await core.syncBalance();
@@ -116,7 +116,6 @@ window.tryLevelUpgrade = async function() {
     renderLevelCard();
 };
 
-// ===== АНИМАЦИЯ LEVEL UP =====
 function showLevelUpAnimation(oldLevel, newLevel) {
     const overlay = document.getElementById('levelUpOverlay');
     if (!overlay) {
@@ -124,24 +123,19 @@ function showLevelUpAnimation(oldLevel, newLevel) {
         return;
     }
 
-    // Заголовок
     const titleEl = overlay.querySelector('#levelUpTitle');
     const subEl = overlay.querySelector('#levelUpSub');
     if (titleEl) titleEl.innerText = `LEVEL ${newLevel}`;
     if (subEl) subEl.innerText = LEVEL_FEATURES[newLevel] || '';
 
-    // Показать
     overlay.style.display = 'flex';
     overlay.style.opacity = '0';
     requestAnimationFrame(() => overlay.style.opacity = '1');
 
-    // Вибрация
     try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success'); } catch(e){}
 
-    // Конфетти
     startConfetti(overlay);
 
-    // Молнии — пульсируют
     const bolts = overlay.querySelectorAll('.level-bolt');
     bolts.forEach((b, i) => {
         b.style.opacity = '0';
@@ -154,7 +148,6 @@ function showLevelUpAnimation(oldLevel, newLevel) {
         }, i * 120);
     });
 
-    // Кнопка "Продолжить"
     const btn = overlay.querySelector('#levelUpContinueBtn');
     if (btn) {
         btn.onclick = () => {
@@ -225,7 +218,6 @@ function startConfetti(overlay) {
             ctx.restore();
         });
 
-        // Убираем упавшие вниз (если долго)
         if (t < 6) {
             confettiRAF = requestAnimationFrame(loop);
         } else {

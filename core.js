@@ -3,7 +3,7 @@
 export let tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) { try { tg.expand(); } catch (e) {} }
 
-export const API_BASE_URL = "https://arcade-hub-api-o1jd.onrender.com";
+export const API_BASE_URL = "https://game-backend-ht4v.onrender.com";
 
 export const MOCK_MODE = !(tg && tg.initData);
 const LS_KEY = 'arcade_mock_state';
@@ -171,8 +171,8 @@ function mockApi(endpoint, payload, method) {
         };
         if (lvl === 1) {
             result.next_level = 2;
-            result.req_deposit = 2; result.req_wagered = 5; result.req_refs = 1; result.req_refs_deposit = 0.1;
-            result.can_upgrade = (st.total_deposited || 0) >= 2 && (st.total_wagered || 0) >= 5 && (st.refs_with_deposit || 0) >= 1;
+            result.req_deposit = 2; result.req_wagered = 5;
+            result.can_upgrade = (st.total_deposited || 0) >= 2 && (st.total_wagered || 0) >= 5;
         } else if (lvl === 2) {
             result.next_level = 3;
             result.req_deposit = 10; result.req_wagered = 25; result.req_refs = 5;
@@ -354,7 +354,6 @@ export async function syncBalance() {
         demoScore = parseFloat(data.demo_balance);
         score = isDemoMode ? demoScore : realScore;
         updateBalanceUI();
-        // бейдж уровня
         updateLevelBadge(data.level || 1);
     } else {
         console.error("Ошибка загрузки баланса:", data?.error);
@@ -481,7 +480,6 @@ window.claimCashback = function() {
 let soundEnabled = true;
 window.toggleSound = function(checkbox) { soundEnabled = checkbox.checked; };
 
-// ===== ПРАВИЛА =====
 const RULES_DATA = {
     iceUpgrade: { title: 'ICE UPGRADE', sub: 'Крути шайбу и умножай GRAM', rules: [
         'Выберите шанс победы (30% — 75%)', 'Множитель = 98 / шанс',
@@ -531,7 +529,6 @@ window.closeRules = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// ===== АВАТАРКА ИЗ ТЕЛЕГРАМ =====
 (function loadTgAvatar() {
     try {
         const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -560,7 +557,6 @@ window.closeRules = function() {
     } catch (e) {}
 })();
 
-// ===== МОДАЛКА ВЫВОДА =====
 window.openWithdrawModal = async function() {
     const modal = document.getElementById('withdrawModal');
     if (!modal) return;
@@ -582,7 +578,6 @@ window.openWithdrawModal = async function() {
         }
         if (availEl) availEl.innerText = Math.max(0, parseFloat(data.withdrawable || data.balance || 0)).toFixed(2);
 
-        // блокировка по уровню
         const levelLock = document.getElementById('withdrawLevelLock');
         if (levelLock) {
             if ((data.level || 1) < 2) {
@@ -614,7 +609,6 @@ window.submitWithdraw = async function() {
     await syncBalance();
 };
 
-// Синхронизация профиля при старте
 (async () => {
     try {
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
