@@ -3,7 +3,7 @@
 export let tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) { try { tg.expand(); } catch (e) {} }
 
-export const API_BASE_URL = "https://game-backend-ht4v.onrender.com";
+export const API_BASE_URL = "https://arcade-hub-api-o1jd.onrender.com";
 
 export const MOCK_MODE = !(tg && tg.initData);
 const LS_KEY = 'arcade_mock_state';
