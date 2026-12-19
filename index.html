@@ -84,6 +84,7 @@
         input[type=range].neon-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--neon-cyan); box-shadow: 0 0 12px var(--neon-cyan); margin-top: -8px; cursor: pointer; border: 2px solid #fff; }
         .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; }
         .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
+        .card-box.crash { background: linear-gradient(135deg, rgba(255,106,43,.25) 0%, rgba(13,16,36,.85) 100%); border: 1.5px solid rgba(255,106,43,.5); }
 
         .escape-container { display: flex; flex-direction: column; align-items: center; width: 100%; position: relative; }
         .control-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
@@ -103,7 +104,6 @@
         .mines-info-bar { display: flex; justify-content: space-between; width: 100%; max-width: 380px; margin: 0 auto 8px auto; background: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; }
         .mines-info-bar span { color: var(--accent-blue); }
 
-        /* ===== PROFILE TABS ===== */
         .profile-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
         .profile-tab-btn { flex: 1; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-3); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: color .15s, background .15s; }
         .profile-tab-btn.active { background: rgba(123,97,255,.15); color: var(--accent); }
@@ -220,6 +220,52 @@
         .level-bolt.b4 { bottom: -20px; right: 15%; transform: rotate(20deg) scaleX(-1); }
         .level-bolt.b5 { top: 40%; left: -20px; transform: rotate(90deg); }
         .level-bolt.b6 { top: 40%; right: -20px; transform: rotate(-90deg); }
+
+        /* ===== CRASH V.ESCAPE ===== */
+        #screen-crash {
+            --ve-bg: #0d1024; --ve-panel: #151933; --ve-line: #292e57;
+            --ve-tx: #e9ecff; --ve-mut: #8b91bb; --ve-acc: #ff6a2b;
+            --ve-ok: #2ee59d; --ve-bad: #ff4d5e;
+            position: relative; padding: 0; overflow: hidden;
+            color: var(--ve-tx); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-feature-settings: "tnum";
+        }
+        #screen-crash canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        #screen-crash .ve-hist { position: absolute; left: 0; right: 0; top: 50px; display: flex; justify-content: center; gap: 5px; height: 22px; pointer-events: none; z-index: 10; }
+        #screen-crash .ve-chip { min-width: 44px; padding: 0 7px; line-height: 20px; border-radius: 6px; font-size: 11px; font-weight: 800; text-align: center; color: var(--cc); background: rgba(13,16,36,.78); border: 1px solid var(--cc); }
+        #screen-crash .ve-chip.ve-me { background: var(--cc); color: #0d1024; }
+        #screen-crash .ve-hud { position: absolute; left: 0; right: 0; top: 80px; text-align: center; pointer-events: none; z-index: 10; }
+        #screen-crash .ve-lab { font-size: 10px; font-weight: 800; letter-spacing: .32em; color: rgba(255,255,255,.6); }
+        #screen-crash #ve-xv { font-size: 56px; line-height: 1; font-weight: 800; color: var(--xc, #fff); text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 30px rgba(0,0,0,.35); letter-spacing: -.01em; margin-top: 2px; }
+        #screen-crash #ve-wv { margin-top: 4px; font-size: 13px; font-weight: 800; letter-spacing: .14em; color: rgba(255,255,255,.85); text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+        #screen-crash #ve-ban { position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none; opacity: 0; z-index: 15; }
+        #screen-crash #ve-ban.on { animation: ve-bn 2.4s cubic-bezier(.2,.9,.3,1) forwards; }
+        @keyframes ve-bn { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 10% { opacity: 1; transform: none; } 86% { opacity: 1; } 100% { opacity: 0; } }
+        #screen-crash #ve-bt { margin: 0; font-size: 34px; font-weight: 900; letter-spacing: .06em; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 26px rgba(0,0,0,.5); }
+        #screen-crash #ve-bp { margin: 6px auto 0; display: inline-block; padding: 5px 12px; border-radius: 8px; font-size: 14px; font-weight: 800; color: #0d1024; background: var(--bc); }
+        #screen-crash .ve-sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; display: grid; gap: 10px; background: linear-gradient(180deg, rgba(15,18,39,.9), rgba(11,13,32,.98)); backdrop-filter: blur(14px); border-top: 1px solid var(--ve-line); z-index: 20; }
+        #screen-crash .ve-ctl { display: flex; align-items: center; background: var(--ve-panel); border: 1px solid var(--ve-line); border-radius: 12px; overflow: hidden; }
+        #screen-crash .ve-ctl button { border: 0; background: none; color: #aab0dc; height: 44px; min-width: 46px; padding: 0; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+        #screen-crash .ve-ctl button:active { background: rgba(255,255,255,.08); }
+        #screen-crash .ve-ctl > * + * { border-left: 1px solid var(--ve-line); }
+        #screen-crash .ve-ctl .ve-v { flex: 1; text-align: center; font-weight: 800; font-size: 22px; height: 44px; line-height: 44px; }
+        #screen-crash #ve-bet { color: #ffd566; }
+        #screen-crash .ve-auto { display: flex; align-items: center; gap: 10px; }
+        #screen-crash .ve-sw { width: 46px; height: 26px; border-radius: 13px; border: 1px solid var(--ve-line); background: var(--ve-panel); position: relative; padding: 0; cursor: pointer; flex: none; }
+        #screen-crash .ve-sw .ve-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #7c83b0; transition: transform .2s, background .2s; }
+        #screen-crash .ve-sw.on { background: #1b4d44; border-color: var(--ve-ok); }
+        #screen-crash .ve-sw.on .ve-knob { transform: translateX(20px); background: var(--ve-ok); }
+        #screen-crash .ve-al { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--ve-mut); flex: 1; }
+        #screen-crash .ve-auto .ve-ctl { width: 150px; }
+        #screen-crash .ve-auto .ve-ctl button { height: 36px; min-width: 38px; }
+        #screen-crash .ve-auto .ve-ctl .ve-v { font-size: 16px; height: 36px; line-height: 36px; color: #9ee9ff; }
+        #screen-crash #ve-go { height: 54px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: linear-gradient(180deg, #ff7d3d, #f0551a); box-shadow: 0 4px 0 #a73a0d, inset 0 1px 0 rgba(255,255,255,.35); cursor: pointer; }
+        #screen-crash #ve-go:active:not(:disabled) { transform: translateY(3px); }
+        #screen-crash #ve-go.cash { background: linear-gradient(180deg, #43f0ac, #1fc984); color: #052a1c; box-shadow: 0 4px 0 #0e8458; }
+        #screen-crash #ve-go:disabled { background: #242848; color: #6c7299; }
+        #screen-crash .ve-lock { opacity: 0.4; pointer-events: none; }
+        #screen-crash #ve-snd { position: absolute; top: 8px; right: 8px; z-index: 100; background: rgba(13,16,36,.72); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px 10px; color: #fff; font-size: 16px; cursor: pointer; }
+        #screen-crash .ve-back { position: absolute; top: 8px; left: 8px; z-index: 100; background: rgba(13,16,36,.72); color: #fff; border: 1px solid rgba(255,255,255,.12); padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
     </style>
 </head>
 <body>
@@ -251,6 +297,12 @@
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('upgrade')">?</button>
             </div>
         </div>
+        <div class="games-row-bottom">
+            <div class="card-box crash" onclick="openGame('crash')">
+                <div class="card-content"><h3>CRASH</h3><p>v.escape — убеги от дрона</p><span class="card-link" style="color:#ff8a55;">Играть</span></div>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('crash')">?</button>
+            </div>
+        </div>
     </div>
 
     <div id="screen-iceUpgrade" class="screen">
@@ -278,6 +330,39 @@
         </div>
     </div>
 
+    <!-- ЭКРАН: CRASH V.ESCAPE -->
+    <div id="screen-crash" class="screen">
+        <button class="ve-back" onclick="openScreen('games')">&larr;</button>
+        <button id="ve-snd">🔊</button>
+        <canvas id="ve-canvas"></canvas>
+        <div class="ve-hist" id="ve-hist"></div>
+        <div class="ve-hud">
+            <div class="ve-lab">МНОЖИТЕЛЬ</div>
+            <div id="ve-xv">1.00x</div>
+            <div id="ve-wv">ГОТОВ К ПОБЕГУ</div>
+        </div>
+        <div id="ve-ban"><h2 id="ve-bt"></h2><p id="ve-bp"></p></div>
+        <div class="ve-sheet">
+            <div class="ve-ctl" id="ve-betrow">
+                <button id="ve-half">½</button>
+                <button id="ve-m">−</button>
+                <div class="ve-v" id="ve-bet">0.1</div>
+                <button id="ve-p">+</button>
+                <button id="ve-dbl">×2</button>
+            </div>
+            <div class="ve-auto" id="ve-autorow">
+                <button class="ve-sw" id="ve-ao"><span class="ve-knob"></span></button>
+                <span class="ve-al">АВТО-ВЫВОД</span>
+                <div class="ve-ctl">
+                    <button id="ve-am">−</button>
+                    <div class="ve-v" id="ve-ax">2.00x</div>
+                    <button id="ve-ap">+</button>
+                </div>
+            </div>
+            <button id="ve-go">СБЕЖАТЬ</button>
+        </div>
+    </div>
+
     <div id="screen-tasks" class="screen">
         <div class="menu-title">Задания</div>
         <div id="tasksList" style="display:grid; gap:10px;"></div>
@@ -290,7 +375,6 @@
 
     <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-2); font-size:14px;">Топ игроков по балансу GRAM.</p></div>
 
-    <!-- ЭКРАН ПРОФИЛЬ С ВКЛАДКАМИ -->
     <div id="screen-profile" class="screen">
         <div class="menu-title">Профиль</div>
 
@@ -300,7 +384,6 @@
             <button class="profile-tab-btn" data-tab="refs" onclick="switchProfileTab('refs', this)">Рефералы</button>
         </div>
 
-        <!-- Вкладка: ГЛАВНАЯ -->
         <div id="profile-tab-main" class="profile-tab-content active">
             <div class="profile-header-card">
                 <div class="profile-avatar-large" id="profile-avatar-large">US</div>
@@ -337,7 +420,6 @@
             </div>
         </div>
 
-        <!-- Вкладка: ЧЕКИ -->
         <div id="profile-tab-checks" class="profile-tab-content">
             <div class="ref-card">
                 <div class="ref-title">Создать чек</div>
@@ -357,7 +439,6 @@
             </div>
         </div>
 
-        <!-- Вкладка: РЕФЕРАЛЫ -->
         <div id="profile-tab-refs" class="profile-tab-content">
             <div class="ref-card">
                 <div class="ref-title">Реферальная система</div>
@@ -428,7 +509,6 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА АКТИВАЦИИ ЧЕКА -->
     <div id="checkActivationModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.9); backdrop-filter:blur(12px); z-index:10001; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:340px; text-align:center; padding:24px; border-radius:20px;">
             <div style="font-size:60px; margin-bottom:16px;">🎁</div>
@@ -442,7 +522,6 @@
         </div>
     </div>
 
-    <!-- LEVEL UP OVERLAY -->
     <div id="levelUpOverlay">
         <canvas id="levelUpConfetti"></canvas>
         <svg class="level-bolt b1" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg"><polygon points="55,0 20,150 50,150 30,300 85,120 55,120 75,0" fill="#fbbf24" stroke="#fff" stroke-width="2"/></svg>
@@ -498,6 +577,6 @@
     } catch(e){}
     </script>
 
-    <script type="module" src="main.js?v=9"></script>
+    <script type="module" src="main.js?v=10"></script>
 </body>
 </html>
