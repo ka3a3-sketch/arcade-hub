@@ -87,11 +87,11 @@ function mockApi(endpoint, payload, method) {
     if (!st.reisActive) st.reisActive = null;
     if (st.wager_needed === undefined) st.wager_needed = 0;
     if (st.ref_balance === undefined) st.ref_balance = 0;
-    if (st.level === undefined) st.level = 1;
+    if (st.level === undefined) st.level = 2; // мок для тестов
     if (st.total_wagered === undefined) st.total_wagered = 0;
     if (st.total_deposited === undefined) st.total_deposited = 0;
     if (st.refs_all === undefined) st.refs_all = 0;
-    if (st.refs_with_deposit === undefined) st.refs_with_deposit = 0;
+    if (st.checks === undefined) st.checks = [];
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
@@ -110,27 +110,20 @@ function mockApi(endpoint, payload, method) {
         const amt = Number(payload?.amount || 0);
         if (amt < 1) return Promise.resolve(fail("Минималка 1 GRAM"));
         if ((st.level || 1) < 2) return Promise.resolve(fail("Вывод средств доступен со 2 уровня"));
-        const avail = st.balance - (st.wager_needed || 0);
-        if (amt > avail) return Promise.resolve(fail("Недостаточно средств"));
+        if (st.balance < amt) return Promise.resolve(fail("Недостаточно средств"));
         st.balance -= amt; mockSave(st); return Promise.resolve({ status: 'success', new_balance: st.balance });
     }
     if (endpoint === '/api/ref/info') {
         return Promise.resolve({
-            ref_balance: st.ref_balance || 0,
-            wager_needed: st.wager_needed || 0,
-            total_earned: st.ref_total || 0,
-            ref_count: (st.referrals || []).length,
-            can_claim: (st.ref_balance || 0) >= 3,
-            min_claim: 3,
-            referrals: st.referrals || []
+            ref_balance: st.ref_balance || 0, wager_needed: st.wager_needed || 0,
+            total_earned: st.ref_total || 0, ref_count: (st.referrals || []).length,
+            can_claim: (st.ref_balance || 0) >= 3, min_claim: 3, referrals: st.referrals || []
         });
     }
     if (endpoint === '/api/ref/claim') {
         if ((st.ref_balance || 0) < 3) return Promise.resolve(fail("Минимум 3 GRAM"));
         const amt = st.ref_balance;
-        st.balance += amt;
-        st.wager_needed = (st.wager_needed || 0) + amt;
-        st.ref_balance = 0;
+        st.balance += amt; st.wager_needed = (st.wager_needed || 0) + amt; st.ref_balance = 0;
         mockSave(st);
         return Promise.resolve({ status: 'success', amount: amt, new_balance: st.balance, message: `Зачислено ${amt} GRAM` });
     }
@@ -139,19 +132,14 @@ function mockApi(endpoint, payload, method) {
         const already = st.daily_claimed === today;
         const monthly = st.monthly_deposit || 0;
         return Promise.resolve({
-            can_claim: !already && monthly >= 1.5,
-            already_claimed: already,
-            qualified: monthly >= 1.5,
-            monthly_deposit: monthly,
-            min_monthly_deposit: 1.5,
-            amount: 0.05
+            can_claim: !already && monthly >= 1.5, already_claimed: already, qualified: monthly >= 1.5,
+            monthly_deposit: monthly, min_monthly_deposit: 1.5, amount: 0.05
         });
     }
     if (endpoint === '/api/daily/claim') {
         const today = new Date().toISOString().split('T')[0];
         if (st.daily_claimed === today) return Promise.resolve(fail("Бонус уже получен"));
-        st.daily_claimed = today;
-        st.balance += 0.05;
+        st.daily_claimed = today; st.balance += 0.05;
         mockSave(st);
         return Promise.resolve({ status: 'success', amount: 0.05, new_balance: st.balance });
     }
@@ -159,38 +147,78 @@ function mockApi(endpoint, payload, method) {
         const lvl = st.level || 1;
         const result = {
             level: lvl,
-            total_wagered: st.total_wagered || 0,
-            total_deposited: st.total_deposited || 0,
-            balance: st.balance,
-            refs_with_deposit: st.refs_with_deposit || 0,
-            refs_all: st.refs_all || 0,
-            cost: 0.15,
-            weekly_limit_used: 0,
+            total_wagered: st.total_wagered || 0, total_deposited: st.total_deposited || 0,
+            balance: st.balance, refs_all: st.refs_all || 0,
+            cost: 0.15, weekly_limit_used: 0,
             weekly_limit_max: lvl === 2 ? 5 : (lvl === 3 ? 15 : 0),
             can_pay: st.balance >= 0.15,
         };
         if (lvl === 1) {
-            result.next_level = 2;
-            result.req_deposit = 2; result.req_wagered = 5;
+            result.next_level = 2; result.req_deposit = 2; result.req_wagered = 5;
             result.can_upgrade = (st.total_deposited || 0) >= 2 && (st.total_wagered || 0) >= 5;
         } else if (lvl === 2) {
-            result.next_level = 3;
-            result.req_deposit = 10; result.req_wagered = 25; result.req_refs = 5;
+            result.next_level = 3; result.req_deposit = 10; result.req_wagered = 25; result.req_refs = 5;
             result.can_upgrade = (st.total_deposited || 0) >= 10 && (st.total_wagered || 0) >= 25 && (st.refs_all || 0) >= 5;
-        } else {
-            result.next_level = null;
-            result.can_upgrade = false;
-        }
+        } else { result.next_level = null; result.can_upgrade = false; }
         return Promise.resolve(result);
     }
     if (endpoint === '/api/level/upgrade') {
         const lvl = st.level || 1;
         if (lvl >= 3) return Promise.resolve(fail("Максимальный уровень"));
         if (st.balance < 0.15) return Promise.resolve(fail("Недостаточно средств"));
-        st.balance -= 0.15;
-        st.level = lvl + 1;
+        st.balance -= 0.15; st.level = lvl + 1;
         mockSave(st);
         return Promise.resolve({ status: 'success', new_level: st.level });
+    }
+    // ===== MOCK: ЧЕКИ =====
+    if (endpoint === '/api/checks/create') {
+        const amt = parseFloat(payload?.amount || 0);
+        const act = parseInt(payload?.activations || 1);
+        if (amt < 0.2) return Promise.resolve(fail("Минимум 0.2 GRAM"));
+        if (amt > 10) return Promise.resolve(fail("Максимум 10 GRAM"));
+        const total = amt * act;
+        if (st.balance < total) return Promise.resolve(fail("Недостаточно средств"));
+        st.balance -= total;
+        const token = Math.random().toString(36).slice(2, 11);
+        const id = Date.now();
+        const expires = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+        st.checks = st.checks || [];
+        st.checks.unshift({
+            id, token, creator_id: 'me',
+            amount_per_activation: amt, total_activations: act,
+            remaining_activations: act, total_amount: total,
+            status: 'active', created_at: new Date().toISOString(),
+            expires_at: expires, is_expired: false,
+            link: `https://t.me/StarsPulserbot?start=check_${token}`
+        });
+        mockSave(st);
+        return Promise.resolve({
+            status: 'success', id, token, amount: amt, activations: act,
+            total, link: `https://t.me/StarsPulserbot?start=check_${token}`
+        });
+    }
+    if (endpoint === '/api/checks/list') {
+        return Promise.resolve({ checks: st.checks || [] });
+    }
+    if (endpoint === '/api/checks/cancel') {
+        const id = payload?.id;
+        st.checks = st.checks || [];
+        const ch = st.checks.find(c => c.id === id);
+        if (!ch) return Promise.resolve(fail("Чек не найден"));
+        if (ch.status !== 'active') return Promise.resolve(fail("Чек уже неактивен"));
+        const refund = ch.remaining_activations * ch.amount_per_activation;
+        ch.status = 'cancelled';
+        st.balance += refund;
+        mockSave(st);
+        return Promise.resolve({ status: 'success', refunded: refund });
+    }
+    if (endpoint === '/api/checks/info') {
+        const token = payload?.token;
+        // В MOCK_MODE не можем проверить чужие чеки — заглушка
+        return Promise.resolve(fail("В MOCK_MODE недоступно"));
+    }
+    if (endpoint === '/api/checks/activate') {
+        return Promise.resolve(fail("В MOCK_MODE недоступно"));
     }
     if (endpoint === '/api/mines/start') {
         const bet = Number(payload?.bet || 0);
@@ -199,6 +227,18 @@ function mockApi(endpoint, payload, method) {
         if (!isDemo) st.total_wagered = (st.total_wagered || 0) + bet;
         mockSave(st);
         return Promise.resolve({ status: 'started', new_balance: getBal() });
+    }
+    if (endpoint === '/api/upgrade/play') {
+        const bet = Number(payload?.bet || 0), chance = Number(payload?.chance || 50);
+        if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
+        setBal(getBal() - bet);
+        if (!isDemo) st.total_wagered = (st.total_wagered || 0) + bet;
+        const win = Math.random() * 100 < chance;
+        const mult = Math.round((98 / chance) * 100) / 100;
+        const winAmt = win ? Math.round(bet * mult * 100) / 100 : 0;
+        setBal(getBal() + winAmt);
+        mockSave(st);
+        return Promise.resolve({ status: 'success', is_win: win, win_amount: winAmt, new_balance: getBal() });
     }
     if (endpoint === '/api/reis/bet') {
         const cost = Number(payload?.cost ?? payload?.bet ?? 0);
@@ -300,8 +340,7 @@ function mockApi(endpoint, payload, method) {
     if (endpoint === '/api/tasks/click') return Promise.resolve({ status: 'ok' });
     if (endpoint === '/api/tasks/claim') {
         const id = Number(payload?.task_id || 0);
-        st.tasks = st.tasks || [];
-        st.tasksDone = st.tasksDone || [];
+        st.tasks = st.tasks || []; st.tasksDone = st.tasksDone || [];
         const task = st.tasks.find(t => t.id === id);
         if (!task) return Promise.resolve(fail('Задание не найдено'));
         if (st.tasksDone.includes(id)) return Promise.resolve(fail('Вы уже получили награду за это задание'));
@@ -435,12 +474,7 @@ window.openScreen = function(screenName) {
     if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
     if (screenName === 'profile') {
-        import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
-        import('./rewards.js').then(m => {
-            if (m.renderRefCard) m.renderRefCard();
-            if (m.renderDailyCard) m.renderDailyCard();
-        }).catch(e => console.log(e));
-        import('./level.js').then(m => { if (m.renderLevelCard) m.renderLevelCard(); }).catch(e => console.log(e));
+        switchProfileTab('main', document.querySelector('.profile-tab-btn[data-tab="main"]'));
     }
     if (screenName === 'inventory') import('./inventory.js').then(m => { if (m.renderInventoryScreen) m.renderInventoryScreen(); }).catch(e => console.log(e));
 };
@@ -459,6 +493,26 @@ window.switchNav = function(screenName, btnElement) {
     window.openScreen(screenName);
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     if (btnElement) btnElement.classList.add('active');
+};
+
+// ===== ВКЛАДКИ ПРОФИЛЯ =====
+window.switchProfileTab = function(tabName, btn) {
+    document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.profile-tab-content').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById('profile-tab-' + tabName);
+    if (target) target.classList.add('active');
+
+    // Ленивая загрузка
+    if (tabName === 'main') {
+        import('./level.js').then(m => { if (m.renderLevelCard) m.renderLevelCard(); }).catch(e => console.log(e));
+        import('./promoTasks.js').then(m => { if (m.updatePromoInfo) m.updatePromoInfo(); }).catch(e => console.log(e));
+        import('./rewards.js').then(m => { if (m.renderDailyCard) m.renderDailyCard(); }).catch(e => console.log(e));
+    } else if (tabName === 'checks') {
+        import('./checks.js?v=2').then(m => { if (m.renderChecksTab) m.renderChecksTab(); }).catch(e => console.log(e));
+    } else if (tabName === 'refs') {
+        import('./rewards.js').then(m => { if (m.renderRefCard) m.renderRefCard(); }).catch(e => console.log(e));
+    }
 };
 
 window.shareRefLink = function() {
@@ -569,22 +623,14 @@ window.openWithdrawModal = async function() {
         if (totalEl) totalEl.innerText = parseFloat(data.balance || 0).toFixed(2);
         const w = parseFloat(data.wager_needed || 0);
         if (wagerEl && wagerLine) {
-            if (w > 0) {
-                wagerEl.innerText = w.toFixed(2);
-                wagerLine.style.display = 'block';
-            } else {
-                wagerLine.style.display = 'none';
-            }
+            if (w > 0) { wagerEl.innerText = w.toFixed(2); wagerLine.style.display = 'block'; }
+            else { wagerLine.style.display = 'none'; }
         }
         if (availEl) availEl.innerText = Math.max(0, parseFloat(data.withdrawable || data.balance || 0)).toFixed(2);
 
         const levelLock = document.getElementById('withdrawLevelLock');
         if (levelLock) {
-            if ((data.level || 1) < 2) {
-                levelLock.style.display = 'block';
-            } else {
-                levelLock.style.display = 'none';
-            }
+            levelLock.style.display = (data.level || 1) < 2 ? 'block' : 'none';
         }
     }
     modal.style.display = 'flex';
@@ -609,15 +655,20 @@ window.submitWithdraw = async function() {
     await syncBalance();
 };
 
-(async () => {
+// ==== ПРОВЕРКА ?check=<token> ПРИ ЗАГРУЗКЕ ====
+(function checkUrlParam() {
     try {
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            await apiCall('/api/user/profile', {
-                first_name: tg.initDataUnsafe.user.first_name,
-                photo_url: tg.initDataUnsafe.user.photo_url || null
-            }).catch(() => {});
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('check');
+        if (token) {
+            // загружаем checks.js и показываем модалку
+            setTimeout(() => {
+                import('./checks.js?v=2').then(m => {
+                    if (m.showActivationModal) m.showActivationModal(token);
+                }).catch(e => console.log('checks.js load error:', e));
+            }, 500);
         }
-    } catch (e) {}
+    } catch (e) { console.log('URL param check error:', e); }
 })();
 
 try { updateBalanceUI(); syncBalance(); } catch (e) { console.error("core.js init error:", e); }

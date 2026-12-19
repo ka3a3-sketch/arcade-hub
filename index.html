@@ -103,6 +103,13 @@
         .mines-info-bar { display: flex; justify-content: space-between; width: 100%; max-width: 380px; margin: 0 auto 8px auto; background: var(--card-bg); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; }
         .mines-info-bar span { color: var(--accent-blue); }
 
+        /* ===== PROFILE TABS ===== */
+        .profile-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+        .profile-tab-btn { flex: 1; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-3); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: color .15s, background .15s; }
+        .profile-tab-btn.active { background: rgba(123,97,255,.15); color: var(--accent); }
+        .profile-tab-content { display: none; }
+        .profile-tab-content.active { display: block; }
+
         .profile-header-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
         .profile-avatar-large { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; overflow: hidden; }
         .profile-user-info h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: 700; color: var(--text); }
@@ -195,89 +202,18 @@
         .rules-btn-header:active { transform: scale(.95); }
         .rules-btn-header.on { background: rgba(123,97,255,.15); border-color: var(--accent); color: var(--accent); }
 
-        #screen-tasks { gap: 0; }
-        #screen-tasks .menu-title { margin-bottom: 12px; }
-        #screen-inventory { gap: 0; }
-        #screen-inventory .menu-title { margin-bottom: 12px; }
+        #screen-tasks { gap: 0; } #screen-tasks .menu-title { margin-bottom: 12px; }
+        #screen-inventory { gap: 0; } #screen-inventory .menu-title { margin-bottom: 12px; }
 
-        /* ===== АНИМАЦИЯ LEVEL UP ===== */
-        #levelUpOverlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 20000;
-            background: radial-gradient(circle at 50% 50%, rgba(123,97,255,0.35) 0%, rgba(5,9,20,0.95) 70%);
-            backdrop-filter: blur(10px);
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity .4s ease;
-            padding: 20px;
-            overflow: hidden;
-        }
-        #levelUpOverlay .level-up-content {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            max-width: 380px;
-        }
-        #levelUpTitle {
-            font-size: 64px;
-            font-weight: 900;
-            letter-spacing: -2px;
-            background: linear-gradient(135deg, #ffffff, #7B61FF 40%, #fbbf24 70%, #ffffff);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 40px rgba(123,97,255,.6);
-            animation: levelUpGlow 2s ease-in-out infinite;
-            margin-bottom: 12px;
-        }
-        @keyframes levelUpGlow {
-            0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(123,97,255,.6)); }
-            50% { background-position: 100% 50%; filter: drop-shadow(0 0 40px rgba(251,191,36,.8)); }
-        }
-        #levelUpSub {
-            font-size: 15px;
-            color: #cbd5e1;
-            margin-bottom: 40px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            padding: 0 20px;
-        }
-        #levelUpContinueBtn {
-            padding: 14px 40px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #7B61FF, #5B47D6);
-            color: #fff;
-            font-weight: 800;
-            font-size: 15px;
-            cursor: pointer;
-            font-family: inherit;
-            box-shadow: 0 8px 25px rgba(123,97,255,.5);
-            position: relative;
-            z-index: 20;
-        }
-        #levelUpContinueBtn:active { transform: scale(.97); }
-        #levelUpConfetti {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .level-bolt {
-            position: absolute;
-            width: 80px;
-            height: 300px;
-            pointer-events: none;
-            z-index: 4;
-            filter: drop-shadow(0 0 20px #fbbf24) drop-shadow(0 0 8px #ffffff);
-        }
+        /* LEVEL UP ANIMATION */
+        #levelUpOverlay { display: none; position: fixed; inset: 0; z-index: 20000; background: radial-gradient(circle at 50% 50%, rgba(123,97,255,0.35) 0%, rgba(5,9,20,0.95) 70%); backdrop-filter: blur(10px); flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity .4s ease; padding: 20px; overflow: hidden; }
+        #levelUpOverlay .level-up-content { position: relative; z-index: 10; text-align: center; max-width: 380px; }
+        #levelUpTitle { font-size: 64px; font-weight: 900; letter-spacing: -2px; background: linear-gradient(135deg, #ffffff, #7B61FF 40%, #fbbf24 70%, #ffffff); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 40px rgba(123,97,255,.6); animation: levelUpGlow 2s ease-in-out infinite; margin-bottom: 12px; }
+        @keyframes levelUpGlow { 0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(123,97,255,.6)); } 50% { background-position: 100% 50%; filter: drop-shadow(0 0 40px rgba(251,191,36,.8)); } }
+        #levelUpSub { font-size: 15px; color: #cbd5e1; margin-bottom: 40px; font-weight: 600; letter-spacing: 0.5px; padding: 0 20px; }
+        #levelUpContinueBtn { padding: 14px 40px; border: none; border-radius: 14px; background: linear-gradient(135deg, #7B61FF, #5B47D6); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; box-shadow: 0 8px 25px rgba(123,97,255,.5); position: relative; z-index: 20; }
+        #levelUpConfetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+        .level-bolt { position: absolute; width: 80px; height: 300px; pointer-events: none; z-index: 4; filter: drop-shadow(0 0 20px #fbbf24) drop-shadow(0 0 8px #ffffff); }
         .level-bolt.b1 { top: -20px; left: 8%; transform: rotate(15deg); }
         .level-bolt.b2 { top: -20px; right: 8%; transform: rotate(-15deg); }
         .level-bolt.b3 { bottom: -20px; left: 15%; transform: rotate(-20deg) scaleX(-1); }
@@ -299,32 +235,24 @@
         <div class="stars-badge"><span id="balance">0.00</span> GRAM<div class="plus-btn" onclick="openDepositModal()">+</div></div>
     </div>
 
-    <!-- ЭКРАН 1: ИГРЫ -->
     <div id="screen-games" class="screen active">
         <div class="menu-title">Игры</div>
-
         <div class="card-banner" onclick="openGame('iceUpgrade')">
-            <div class="card-content">
-                <h3>ICE UPGRADE</h3>
-                <p>Выбирай шанс и умножай GRAM</p>
-                <span class="card-link">Играть</span>
-            </div>
-            <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('iceUpgrade')" title="Правила">?</button>
+            <div class="card-content"><h3>ICE UPGRADE</h3><p>Выбирай шанс и умножай GRAM</p><span class="card-link">Играть</span></div>
+            <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('iceUpgrade')">?</button>
         </div>
-
         <div class="games-row-2">
             <div class="card-box mines" onclick="openGame('mines')">
                 <div class="card-content"><h3>МИНЫ</h3><p>Найди кристаллы</p><span class="card-link">Играть</span></div>
-                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('mines')" title="Правила">?</button>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('mines')">?</button>
             </div>
             <div class="card-box upgrade" onclick="openGame('upgrade')">
                 <div class="card-content"><h3>АПГРЕЙД</h3><p>Колесо подарков</p><span class="card-link">Играть</span></div>
-                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('upgrade')" title="Правила">?</button>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('upgrade')">?</button>
             </div>
         </div>
     </div>
 
-    <!-- ЭКРАН 2: ICE UPGRADE -->
     <div id="screen-iceUpgrade" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('iceUpgrade')">Правила</button></div>
         <div class="menu-title" style="font-size: 18px; margin-bottom: 6px; text-align: center;">ICE UPGRADE</div>
@@ -339,7 +267,6 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 3: МИНЫ -->
     <div id="screen-mines" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('mines')">Правила</button></div>
         <div class="mines-info-bar"><div>Множитель: <span id="minesMultiplier">1.00x</span></div><div>Выигрыш: <span id="minesWinAmount">0.00</span></div></div>
@@ -351,13 +278,11 @@
         </div>
     </div>
 
-    <!-- ЭКРАН 4: ЗАДАНИЯ -->
     <div id="screen-tasks" class="screen">
         <div class="menu-title">Задания</div>
         <div id="tasksList" style="display:grid; gap:10px;"></div>
     </div>
 
-    <!-- ЭКРАН 5: ИНВЕНТАРЬ -->
     <div id="screen-inventory" class="screen">
         <div class="menu-title">Инвентарь</div>
         <div id="inventoryList" style="display:grid; gap:10px;"></div>
@@ -365,77 +290,93 @@
 
     <div id="screen-leaders" class="screen"><div class="menu-title">Лидеры</div><p style="color:var(--text-2); font-size:14px;">Топ игроков по балансу GRAM.</p></div>
 
-    <!-- ЭКРАН 6: ПРОФИЛЬ -->
+    <!-- ЭКРАН ПРОФИЛЬ С ВКЛАДКАМИ -->
     <div id="screen-profile" class="screen">
         <div class="menu-title">Профиль</div>
-        <div class="profile-header-card">
-            <div class="profile-avatar-large" id="profile-avatar-large">US</div>
-            <div class="profile-user-info">
-                <h3 id="profile-name">Игрок</h3>
-                <p id="profile-username">@username</p>
+
+        <div class="profile-tabs">
+            <button class="profile-tab-btn active" data-tab="main" onclick="switchProfileTab('main', this)">Главная</button>
+            <button class="profile-tab-btn" data-tab="checks" onclick="switchProfileTab('checks', this)">Чеки</button>
+            <button class="profile-tab-btn" data-tab="refs" onclick="switchProfileTab('refs', this)">Рефералы</button>
+        </div>
+
+        <!-- Вкладка: ГЛАВНАЯ -->
+        <div id="profile-tab-main" class="profile-tab-content active">
+            <div class="profile-header-card">
+                <div class="profile-avatar-large" id="profile-avatar-large">US</div>
+                <div class="profile-user-info">
+                    <h3 id="profile-name">Игрок</h3>
+                    <p id="profile-username">@username</p>
+                </div>
+            </div>
+
+            <div class="ref-card">
+                <div class="ref-title">Уровень</div>
+                <div id="levelCard"><div style="font-size:12px; color:#8E9299; padding:8px 0;">Загрузка...</div></div>
+            </div>
+
+            <div class="ref-card">
+                <div class="ref-title">Промокод</div>
+                <div class="ref-subtitle">Активируйте код и получите GRAM или % к депозиту</div>
+                <div class="ref-link-box" style="gap:8px;">
+                    <input type="text" id="promoCodeInput" placeholder="Введите код" maxlength="32" style="color:#fff; text-transform:uppercase; font-weight:600; letter-spacing:1px;">
+                    <button class="ref-share-btn" onclick="activatePromo()">&#10003;</button>
+                </div>
+                <div id="promoBonusInfo" style="font-size:12px; color:#FBBF24; text-align:center; margin-top:6px; min-height:16px;"></div>
+            </div>
+
+            <div class="ref-card">
+                <div id="dailyCard"><div style="font-size:12px; color:#8E9299; padding:8px 0;">Загрузка бонуса...</div></div>
+            </div>
+
+            <div class="settings-card">
+                <button id="demoModeToggleBtn" class="main-action-btn" style="background: rgba(255,255,255,.06); color: var(--text);" onclick="toggleDemoMode()">Включить Демо-режим</button>
+                <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 12px;"><span>Пополнить баланс</span><span style="color: var(--text-3);">&rsaquo;</span></div>
+                <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 8px;"><span>Вывести средства</span><span style="color: var(--text-3);">&rsaquo;</span></div>
+                <div class="settings-item-row" style="cursor: default; margin-top: 8px;"><span>Звуки и вибро</span><label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label></div>
             </div>
         </div>
 
-        <div class="ref-card">
-            <div class="ref-title">Уровень</div>
-            <div id="levelCard">
-                <div style="font-size:12px; color:#8E9299; padding:8px 0;">Загрузка...</div>
+        <!-- Вкладка: ЧЕКИ -->
+        <div id="profile-tab-checks" class="profile-tab-content">
+            <div class="ref-card">
+                <div class="ref-title">Создать чек</div>
+                <div class="ref-subtitle">Перевод через чек-ссылку · от 0.2 до 10 GRAM · 24 часа</div>
+                <div class="pill-box" style="width:100%; margin-bottom:8px;"><span>СУММА</span><input type="number" id="checkAmountInput" value="1" min="0.2" max="10" step="0.1" oninput="updateCreateHint()"><span>GRAM</span></div>
+                <div class="pill-box" style="width:100%; margin-bottom:8px;"><span>АКТИВАЦИЙ</span><input type="number" id="checkActivationsInput" value="1" min="1" max="100" step="1" oninput="updateCreateHint()"></div>
+                <div id="checkTotalHint" style="font-size:11px; color:#fbbf24; text-align:center; margin:8px 0;">Будет списано: 1.00 GRAM · действует 24ч</div>
+                <button class="main-action-btn" onclick="createCheck()">Создать чек</button>
+            </div>
+            <div class="ref-card">
+                <div class="ref-title">Активировать чек</div>
+                <div class="ref-link-box"><input type="text" id="checkTokenInput" placeholder="Код чека"><button class="ref-share-btn" onclick="activateCheckByToken()">✓</button></div>
+            </div>
+            <div class="ref-card">
+                <div class="ref-title">Мои чеки</div>
+                <div id="checksList" style="margin-top:8px;"><div style="text-align:center; color:#8E9299; padding:12px; font-size:12px;">Загрузка...</div></div>
             </div>
         </div>
 
-        <div class="ref-card">
-            <div class="ref-title">Промокод</div>
-            <div class="ref-subtitle">Активируйте код и получите GRAM или % к депозиту</div>
-            <div class="ref-link-box" style="gap:8px;">
-                <input type="text" id="promoCodeInput" placeholder="Введите код" maxlength="32" style="color:#fff; text-transform:uppercase; font-weight:600; letter-spacing:1px;">
-                <button class="ref-share-btn" onclick="activatePromo()">&#10003;</button>
-            </div>
-            <div id="promoBonusInfo" style="font-size:12px; color:#FBBF24; text-align:center; margin-top:6px; min-height:16px;"></div>
-        </div>
-
-        <div class="ref-card">
-            <div id="dailyCard">
-                <div style="font-size:12px; color:#8E9299; padding:8px 0;">Загрузка бонуса...</div>
-            </div>
-        </div>
-
-        <div class="ref-card">
-            <div class="ref-title">Реферальная система</div>
-            <div class="ref-subtitle">10% от каждого пополнения ваших друзей</div>
-            <div class="ref-link-box">
-                <input type="text" id="refLinkInput" readonly value="">
-                <button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button>
-            </div>
-            <div class="ref-stats-row">
-                <div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div>
-                <div class="ref-stat-box"><h4 id="refBalance">0.00</h4><p>Доступно GRAM</p></div>
-            </div>
-            <div class="ref-stats-row" style="margin-bottom:12px; grid-template-columns: 1fr;">
-                <div class="ref-stat-box"><h4 id="refTotalEarned" style="font-size:16px;">0.00</h4><p>Всего заработано GRAM</p></div>
-            </div>
-            <div id="refWagerInfo" style="display:none; font-size:11px; color:#fbbf24; margin-bottom:10px; text-align:center; padding:6px; background:rgba(251,191,36,0.08); border-radius:8px;"></div>
-            <button class="ref-claim-btn" id="refClaimBtn" onclick="claimRefRewardsNew()" disabled style="opacity:0.5;">Ещё 3.00 GRAM до вывода</button>
-            <div id="refListBox" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="settings-card">
-            <button id="demoModeToggleBtn" class="main-action-btn" style="background: rgba(255,255,255,.06); color: var(--text);" onclick="toggleDemoMode()">Включить Демо-режим</button>
-            <div class="settings-item-row" onclick="openDepositModal()" style="margin-top: 12px;">
-                <span>Пополнить баланс</span>
-                <span style="color: var(--text-3);">&rsaquo;</span>
-            </div>
-            <div class="settings-item-row" onclick="openWithdrawModal()" style="margin-top: 8px;">
-                <span>Вывести средства</span>
-                <span style="color: var(--text-3);">&rsaquo;</span>
-            </div>
-            <div class="settings-item-row" style="cursor: default; margin-top: 8px;">
-                <span>Звуки и вибро</span>
-                <label class="switch"><input type="checkbox" id="soundToggle" checked onchange="toggleSound(this)"><span class="slider"></span></label>
+        <!-- Вкладка: РЕФЕРАЛЫ -->
+        <div id="profile-tab-refs" class="profile-tab-content">
+            <div class="ref-card">
+                <div class="ref-title">Реферальная система</div>
+                <div class="ref-subtitle">10% от каждого пополнения ваших друзей</div>
+                <div class="ref-link-box"><input type="text" id="refLinkInput" readonly value=""><button class="ref-share-btn" onclick="shareRefLink()">&#10148;</button></div>
+                <div class="ref-stats-row">
+                    <div class="ref-stat-box"><h4 id="refCount">0</h4><p>Друзей</p></div>
+                    <div class="ref-stat-box"><h4 id="refBalance">0.00</h4><p>Доступно GRAM</p></div>
+                </div>
+                <div class="ref-stats-row" style="margin-bottom:12px; grid-template-columns: 1fr;">
+                    <div class="ref-stat-box"><h4 id="refTotalEarned" style="font-size:16px;">0.00</h4><p>Всего заработано GRAM</p></div>
+                </div>
+                <div id="refWagerInfo" style="display:none; font-size:11px; color:#fbbf24; margin-bottom:10px; text-align:center; padding:6px; background:rgba(251,191,36,0.08); border-radius:8px;"></div>
+                <button class="ref-claim-btn" id="refClaimBtn" onclick="claimRefRewardsNew()" disabled style="opacity:0.5;">Ещё 3.00 GRAM до вывода</button>
+                <div id="refListBox" style="margin-top:14px;"></div>
             </div>
         </div>
     </div>
 
-    <!-- ЭКРАН 7: АПГРЕЙД -->
     <div id="screen-upgrade" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;">
             <button class="back-btn" onclick="openScreen('games')" style="margin:0;">&larr; В меню</button>
@@ -452,7 +393,6 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ОПЛАТЫ -->
     <div id="depositModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
             <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Пополнение GRAM</h3><span onclick="closeDepositModal()" style="font-size:22px; cursor:pointer; color:var(--text-2);">&times;</span></div>
@@ -464,15 +404,10 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ВЫВОДА -->
     <div id="withdrawModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.85); backdrop-filter:blur(10px); z-index:1000; justify-content:center; align-items:center; padding:20px;">
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
             <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-2);">&times;</span></div>
-
-            <div id="withdrawLevelLock" style="display:none; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); border-radius:12px; font-size:12px; color:#fca5a5; line-height:1.5;">
-                🔒 Вывод средств доступен со 2 уровня.<br>Повысьте уровень в профиле.
-            </div>
-
+            <div id="withdrawLevelLock" style="display:none; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); border-radius:12px; font-size:12px; color:#fca5a5; line-height:1.5;">🔒 Вывод доступен со 2 уровня. Повысьте уровень в профиле.</div>
             <p style="margin:0; font-size:12px; color:var(--text-2);">Минимальная сумма: 1 GRAM.</p>
             <div style="font-size:12px; color:var(--text-2); text-align:center; margin-bottom:4px; line-height:1.6;">
                 <div>Баланс: <span id="withdrawTotalBalance" style="color:#fff;">0.00</span> GRAM</div>
@@ -485,7 +420,6 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ПРАВИЛ -->
     <div id="rulesModal" onclick="if(event.target===this) closeRules()">
         <div class="rules-card">
             <div class="rules-head"><svg class="rules-ico" id="rulesIco" viewBox="0 0 120 120" aria-hidden="true"></svg><div><h2 class="rules-title" id="rulesTitle">Правила</h2><p class="rules-sub" id="rulesSub"></p></div></div>
@@ -494,7 +428,21 @@
         </div>
     </div>
 
-    <!-- ОВЕРЛЕЙ LEVEL UP -->
+    <!-- МОДАЛКА АКТИВАЦИИ ЧЕКА -->
+    <div id="checkActivationModal" style="display:none; position:fixed; inset:0; background:rgba(5,9,20,.9); backdrop-filter:blur(12px); z-index:10001; justify-content:center; align-items:center; padding:20px;">
+        <div class="glass-panel" style="width:100%; max-width:340px; text-align:center; padding:24px; border-radius:20px;">
+            <div style="font-size:60px; margin-bottom:16px;">🎁</div>
+            <h3 style="margin:0 0 6px 0; font-size:20px; color:#fff;">Чек</h3>
+            <p style="margin:0 0 18px 0; font-size:13px; color:var(--text-2);">Вам отправили чек</p>
+            <div id="checkModalAmount" style="font-size:42px; font-weight:800; color:var(--accent); margin-bottom:8px;">... GRAM</div>
+            <div id="checkModalInfo" style="font-size:12px; color:var(--text-2); margin-bottom:20px;"></div>
+            <div id="checkModalError" style="display:none; font-size:13px; color:#ef4444; padding:10px; background:rgba(239,68,68,.1); border-radius:10px; margin-bottom:16px;"></div>
+            <button id="checkModalActivateBtn" onclick="activateCheckFromModal()" class="main-action-btn" style="margin-bottom:10px;">Активировать</button>
+            <button onclick="closeCheckModal()" style="background:none; border:none; color:var(--text-3); font-size:12px; cursor:pointer; padding:8px; font-family:inherit;">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- LEVEL UP OVERLAY -->
     <div id="levelUpOverlay">
         <canvas id="levelUpConfetti"></canvas>
         <svg class="level-bolt b1" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg"><polygon points="55,0 20,150 50,150 30,300 85,120 55,120 75,0" fill="#fbbf24" stroke="#fff" stroke-width="2"/></svg>
@@ -503,7 +451,6 @@
         <svg class="level-bolt b4" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg"><polygon points="55,0 20,150 50,150 30,300 85,120 55,120 75,0" fill="#7B61FF" stroke="#fff" stroke-width="2"/></svg>
         <svg class="level-bolt b5" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg"><polygon points="55,0 20,150 50,150 30,300 85,120 55,120 75,0" fill="#38bdf8" stroke="#fff" stroke-width="2"/></svg>
         <svg class="level-bolt b6" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg"><polygon points="55,0 20,150 50,150 30,300 85,120 55,120 75,0" fill="#38bdf8" stroke="#fff" stroke-width="2"/></svg>
-
         <div class="level-up-content">
             <div id="levelUpTitle">LEVEL 2</div>
             <div id="levelUpSub"></div>
@@ -511,9 +458,6 @@
         </div>
     </div>
 
-    <svg width="0" height="0" style="position:absolute"><defs><symbol id="c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2b7fff"/><path d="M6.6 7.2h10.8c.5 0 .8.5.6.9l-5.1 9.4c-.2.4-.8.4-1 0L6 8.1c-.2-.4.1-.9.6-.9zm5.4 1.5v7.2m0-7.2H7.9m4.1 0h4.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
-
-    <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
     <div class="nav-bar">
         <button class="nav-item active" onclick="switchNav('games', this)">
             <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5S19.33 11 18.5 11z"/></svg>
@@ -534,7 +478,6 @@
     </div>
 
     <script>
-    // Fast-spin flag для апгрейда
     window.upgFastMode = false;
     window.toggleUpgFast = function() {
         window.upgFastMode = !window.upgFastMode;
@@ -555,6 +498,6 @@
     } catch(e){}
     </script>
 
-    <script type="module" src="main.js?v=8"></script>
+    <script type="module" src="main.js?v=9"></script>
 </body>
 </html>

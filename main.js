@@ -16,7 +16,6 @@ window.closeDepositModal = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// Скрытие лоадера
 function hideLoader() {
     const loader = document.getElementById('app-loader');
     if (loader) loader.classList.add('hide');
