@@ -486,7 +486,8 @@ window.openGame = function(gameName) {
     else if (gameName === 'mines') import('./mines.js').then(m => { if (m.initGrid) m.initGrid(); }).catch(e => console.log(e));
     else if (gameName === 'reis') import('./reis.js').then(m => { if (m.resetReisVisuals) m.resetReisVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'upgrade') import('./upgrade.js').then(m => { if (m.resetUpgradeVisuals) m.resetUpgradeVisuals(); }).catch(e => console.log(e));
-    else if (gameName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'crash') import('./vescape.js').then(m => { if (m.resetVescapeVisuals) m.resetVescapeVisuals(); }).catch(e => console.log(e));
+	else if (gameName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
 };
 
 window.switchNav = function(screenName, btnElement) {
@@ -558,6 +559,13 @@ const RULES_DATA = {
     plinko: { title: 'ПЛИНКО', sub: 'Шарики и множители', rules: [
         'Выберите ряды (8 — 16) и риск', 'Шарик падает по случайной траектории',
         'Множитель зависит от позиции приземления', 'Высокий риск = больше множители, меньше шанс'
+    ]},
+	 crash: { title: 'CRASH · V.ESCAPE', sub: 'Убеги от дрона', rules: [
+        'Делайте ставку и нажимайте «Сбежать»',
+        'Множитель растёт со временем',
+        'Нажмите «Забрать» до того, как дрон вас догонит (или вы врежетесь в препятствие)',
+        'Авто-вывод: сработает при достижении указанного множителя',
+        'Максимум — x1000'
     ]}
 };
 
