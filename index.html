@@ -85,6 +85,7 @@
         .card-box.mines { background: linear-gradient(135deg, #581c87 0%, #0f172a 90%); border: 1.5px solid #a855f7; }
         .card-box.upgrade { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(16, 185, 129, 0.35); }
         .card-box.crash { background: linear-gradient(135deg, rgba(255,106,43,.25) 0%, rgba(13,16,36,.85) 100%); border: 1.5px solid rgba(255,106,43,.5); }
+        .card-box.dice { background: linear-gradient(135deg, rgba(242,200,121,.2) 0%, rgba(13,13,20,.85) 100%); border: 1.5px solid rgba(242,200,121,.5); }
 
         .escape-container { display: flex; flex-direction: column; align-items: center; width: 100%; position: relative; }
         .control-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
@@ -266,6 +267,166 @@
         #screen-crash .ve-lock { opacity: 0.4; pointer-events: none; }
         #screen-crash #ve-snd { position: absolute; top: 8px; right: 8px; z-index: 100; background: rgba(13,16,36,.72); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px 10px; color: #fff; font-size: 16px; cursor: pointer; }
         #screen-crash .ve-back { position: absolute; top: 8px; left: 8px; z-index: 100; background: rgba(13,16,36,.72); color: #fff; border: 1px solid rgba(255,255,255,.12); padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+        /* ===== DICE ===== */
+        #screen-dice {
+            --dice-bg: #0a0a0f; --dice-surface: #16161f; --dice-surface2: #1c1c27;
+            --dice-line: #ffffff0f; --dice-line2: #ffffff1a;
+            --dice-txt: #f5f3ef; --dice-txt2: #b9b6c4; --dice-txt3: #7d7a8c;
+            --dice-gold: #f2c879; --dice-gold2: #ffe4ad; --dice-gold-deep: #a97a3a;
+            --dice-mint: #4fe0a6; --dice-red: #ff6b7f; --dice-violet: #a98bff;
+            color: var(--dice-txt);
+            font-feature-settings: "tnum";
+            background: radial-gradient(700px 400px at 50% -10%, #2a1f3d 0%, transparent 60%), #0a0a0f;
+        }
+        #screen-dice .dice-wrap { padding: 0 12px 24px; }
+        #screen-dice .dice-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-top: 8px; }
+        #screen-dice .dice-brand { display: flex; align-items: center; gap: 8px; font-size: 9px; letter-spacing: .16em; color: var(--dice-txt2); font-weight: 700; text-transform: uppercase; }
+        #screen-dice .dice-brand-mark { width: 22px; height: 22px; border-radius: 7px; flex: none; background: linear-gradient(145deg, #f7d999, #c98f45); display: grid; place-items: center; color: #2a1a0c; font-size: 11px; font-weight: 900; box-shadow: inset 0 1px #fff8, 0 3px 10px #f2c87933; }
+        #screen-dice .dice-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border-radius: 12px; background: var(--dice-surface); border: 1px solid var(--dice-line); margin-bottom: 10px; position: relative; }
+        #screen-dice .dice-mode-tab { position: relative; z-index: 1; padding: 9px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--dice-txt3); cursor: pointer; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; transition: color .2s; font-family: inherit; }
+        #screen-dice .dice-mode-tab.active { color: #2a1a0c; }
+        #screen-dice .dice-mode-indicator { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 8px; background: linear-gradient(180deg, #ffe9c0 0%, #f2c879 45%, #c98f45 100%); box-shadow: inset 0 1px #fff9, 0 3px 10px -2px #f2c8794d; transition: transform .28s cubic-bezier(.4,0,.2,1); z-index: 0; }
+        #screen-dice .dice-mode-indicator.right { transform: translateX(calc(100% + 5px)); }
+        #screen-dice .dice-history { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; }
+        #screen-dice .dice-history::-webkit-scrollbar { display: none; }
+        #screen-dice .dice-chip { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 9px 5px 7px; border-radius: 8px; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--dice-surface); border: 1px solid var(--dice-line); color: var(--dice-txt2); }
+        #screen-dice .dice-chip:before { content: ""; width: 2px; height: 11px; border-radius: 1px; background: var(--dice-txt3); }
+        #screen-dice .dice-chip.win { color: var(--dice-mint); border-color: #4fe0a62e; background: #4fe0a60f; }
+        #screen-dice .dice-chip.win:before { background: var(--dice-mint); }
+        #screen-dice .dice-chip.loss { color: var(--dice-red); border-color: #ff6b7f2e; background: #ff6b7f0f; }
+        #screen-dice .dice-chip.loss:before { background: var(--dice-red); }
+        #screen-dice .dice-step { position: relative; padding: 14px 13px; border-radius: 16px; background: linear-gradient(180deg, var(--dice-surface), var(--dice-surface2)); border: 1px solid var(--dice-line); box-shadow: 0 16px 40px -18px #000; margin-bottom: 10px; }
+        #screen-dice .dice-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        #screen-dice .dice-step-num { width: 19px; height: 19px; border-radius: 6px; flex: none; display: grid; place-items: center; font-size: 10px; font-weight: 900; background: #f2c8791a; color: var(--dice-gold); border: 1px solid #f2c87933; }
+        #screen-dice .dice-step-title { font-size: 10px; letter-spacing: .12em; color: var(--dice-txt2); font-weight: 800; text-transform: uppercase; }
+        #screen-dice .dice-step-hint { margin-left: auto; font-size: 9px; color: var(--dice-txt3); font-variant-numeric: tabular-nums; }
+        #screen-dice .dice-result { text-align: center; font-size: clamp(40px, 12vw, 56px); font-weight: 900; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--dice-txt); padding: 2px 0; transition: color .3s; }
+        #screen-dice .dice-result.win { color: var(--dice-mint); }
+        #screen-dice .dice-result.loss { color: var(--dice-red); }
+        #screen-dice .dice-result.pop { animation: dice-pop .45s cubic-bezier(.2,.9,.3,1.6); }
+        @keyframes dice-pop { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
+        #screen-dice .dice-status { text-align: center; min-height: 16px; font-size: 10px; color: var(--dice-txt3); margin-top: 4px; }
+        #screen-dice .dice-status b { font-weight: 800; }
+        #screen-dice .dice-zone { margin-top: 14px; }
+        #screen-dice .dice-zone-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+        #screen-dice .dice-zone-head span { color: var(--dice-txt3); }
+        #screen-dice .dice-zone-head b { color: var(--dice-gold); }
+        #screen-dice .dice-bar { position: relative; height: 32px; border-radius: 9px; overflow: visible; background: #1a0e12; border: 1px solid var(--dice-line2); box-shadow: inset 0 2px 6px #000a; }
+        #screen-dice .dice-bar-clip { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; }
+        #screen-dice .dice-bar-red { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #ff6b7f22, #ff6b7f0d); border-right: 2px solid var(--dice-red); box-shadow: 2px 0 12px #ff6b7f44; transition: width .3s cubic-bezier(.4,0,.2,1); }
+        #screen-dice .dice-bar-green { position: absolute; inset: 0 0 0 auto; background: linear-gradient(180deg, #4fe0a622, #4fe0a60d); }
+        #screen-dice .dice-bar-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--dice-red); box-shadow: 0 0 10px var(--dice-red); transition: left .3s cubic-bezier(.4,0,.2,1); z-index: 2; }
+        #screen-dice .dice-bar-marker:after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(45deg); width: 8px; height: 8px; background: var(--dice-red); border-radius: 2px; box-shadow: 0 0 10px var(--dice-red); }
+        #screen-dice .dice-bar-labels { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 8px; font-weight: 800; letter-spacing: .06em; pointer-events: none; z-index: 1; }
+        #screen-dice .dice-bar-labels .l { color: #ff6b7f; }
+        #screen-dice .dice-bar-labels .r { color: #4fe0a6; }
+        #screen-dice .dice-result-marker { position: absolute; top: -5px; bottom: -5px; width: 0; pointer-events: none; left: 0; transition: left .08s linear; z-index: 3; }
+        #screen-dice .dice-result-marker .stem { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--dice-gold); box-shadow: 0 0 8px var(--dice-gold); }
+        #screen-dice .dice-result-marker .head { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7e0, var(--dice-gold) 55%, #a97a3a); border: 2px solid #fff0c8; box-shadow: 0 0 0 2px #f2c87933, 0 0 14px #f2c879aa; }
+        #screen-dice .dice-result-marker .tag { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 9px; font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 5px; background: #0a0a0f; border: 1px solid var(--dice-gold); color: var(--dice-gold2); opacity: 0; transition: opacity .25s; pointer-events: none; }
+        #screen-dice .dice-result-marker.active .tag { opacity: 1; }
+        #screen-dice .dice-result-marker.win .stem { background: var(--dice-mint); box-shadow: 0 0 8px var(--dice-mint); }
+        #screen-dice .dice-result-marker.win .head { background: radial-gradient(circle at 35% 30%, #eafff5, var(--dice-mint) 55%, #1f8a5f); border-color: #c8ffe8; box-shadow: 0 0 0 2px #4fe0a633, 0 0 14px #4fe0a6aa; }
+        #screen-dice .dice-result-marker.win .tag { border-color: var(--dice-mint); color: var(--dice-mint); }
+        #screen-dice .dice-result-marker.loss .stem { background: var(--dice-red); box-shadow: 0 0 8px var(--dice-red); }
+        #screen-dice .dice-result-marker.loss .head { background: radial-gradient(circle at 35% 30%, #ffeef0, var(--dice-red) 55%, #8a2b3a); border-color: #ffd0d6; box-shadow: 0 0 0 2px #ff6b7f33, 0 0 14px #ff6b7faa; }
+        #screen-dice .dice-result-marker.loss .tag { border-color: var(--dice-red); color: var(--dice-red); }
+        #screen-dice .dice-distance { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); background-image: linear-gradient(90deg, currentColor 50%, transparent 50%); background-size: 5px 2px; background-repeat: repeat-x; opacity: 0; transition: opacity .3s, left .3s, width .3s; z-index: 2; pointer-events: none; }
+        #screen-dice .dice-distance.show { opacity: .9; }
+        #screen-dice .dice-distance.win { color: var(--dice-mint); }
+        #screen-dice .dice-distance.loss { color: var(--dice-red); }
+        #screen-dice input[type=range].dice-range { width: 100%; margin-top: 10px; height: 20px; accent-color: var(--dice-gold); cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; }
+        #screen-dice input[type=range].dice-range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: #ffffff14; }
+        #screen-dice input[type=range].dice-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -7.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff4d3, #f2c879 45%, #a97a3a); border: 2px solid #fff0c8; cursor: grab; box-shadow: 0 0 0 3px #f2c8791a, 0 3px 10px #000a; }
+        #screen-dice .dice-zone-ends { display: flex; justify-content: space-between; font-size: 9px; color: var(--dice-txt3); margin-top: 5px; font-variant-numeric: tabular-nums; }
+        #screen-dice .dice-stats { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin-top: 12px; }
+        #screen-dice .dice-stat { padding: 9px 8px; border-radius: 10px; background: #ffffff07; border: 1px solid var(--dice-line); }
+        #screen-dice .dice-stat small { display: block; font-size: 8px; letter-spacing: .08em; color: var(--dice-txt3); font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+        #screen-dice .dice-stat b { display: block; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        #screen-dice .dice-stat.dice-stat--chance b { color: var(--dice-mint); }
+        #screen-dice .dice-stat.dice-stat--mult b { color: var(--dice-gold2); }
+        #screen-dice .dice-stat.dice-stat--return b { color: var(--dice-violet); }
+        #screen-dice .dice-bet-wrap { position: relative; }
+        #screen-dice .dice-bet { width: 100%; border: 1px solid var(--dice-line2); border-radius: 10px; padding: 11px 40px 11px 12px; background: #0d0d14; color: var(--dice-txt); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; outline: none; font-family: inherit; }
+        #screen-dice .dice-bet:focus { border-color: var(--dice-gold); box-shadow: 0 0 0 3px #f2c8791a; }
+        #screen-dice .dice-bet::-webkit-outer-spin-button, #screen-dice .dice-bet::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        #screen-dice .dice-bet-cur { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--dice-txt3); pointer-events: none; }
+        #screen-dice .dice-quick { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin: 8px 0 12px; }
+        #screen-dice .dice-quick button { padding: 8px 2px; border-radius: 8px; cursor: pointer; border: 1px solid var(--dice-line); background: #ffffff07; color: var(--dice-txt2); font-weight: 800; font-size: 12px; transition: all .15s; font-family: inherit; }
+        #screen-dice .dice-quick button.sel { border-color: var(--dice-gold); color: var(--dice-gold2); background: #f2c8791a; }
+        #screen-dice .dice-payout { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; background: #ffffff05; border: 1px solid var(--dice-line); font-size: 10px; color: var(--dice-txt3); margin-bottom: 10px; }
+        #screen-dice .dice-payout b { color: var(--dice-gold2); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 900; }
+        #screen-dice .dice-play { position: relative; width: 100%; cursor: pointer; border: 0; border-radius: 12px; padding: 14px; background: linear-gradient(180deg, #ffe9c0 0%, #f2c879 45%, #c98f45 100%); color: #2a1a0c; font-size: 12px; font-weight: 900; letter-spacing: .14em; box-shadow: inset 0 1px #fff9, 0 7px 20px -6px #f2c8794d, 0 2px 0 #8a5c33; font-family: inherit; }
+        #screen-dice .dice-play:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.4); }
+        #screen-dice .dice-toast { text-align: center; margin-top: 8px; font-size: 11px; min-height: 16px; font-weight: 700; color: var(--dice-txt2); }
+        #screen-dice .dice-toast.good { color: var(--dice-mint); }
+        #screen-dice .dice-toast.bad { color: var(--dice-red); }
+        #screen-dice .dice-note { text-align: center; color: var(--dice-txt3); font-size: 8px; line-height: 1.5; margin: 10px 4px 0; }
+        /* V.2 specific */
+        #screen-dice .dice-cube-stage { position: relative; height: 150px; border-radius: 12px; margin-bottom: 10px; background: radial-gradient(ellipse at center, #2a1f3d55, transparent 70%), #0d0b16; border: 1px solid var(--dice-line); overflow: hidden; display: flex; align-items: center; justify-content: center; perspective: 600px; }
+        #screen-dice .dice-cube-scene { width: 72px; height: 72px; perspective: 600px; position: relative; z-index: 2; }
+        #screen-dice .dice-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(.22,1,.36,1); transform: rotateX(-20deg) rotateY(25deg); }
+        #screen-dice .dice-cube.rolling { animation: dice-cubeRoll 1.1s cubic-bezier(.22,1,.36,1); }
+        @keyframes dice-cubeRoll { 0%{transform:rotateX(0) rotateY(0) rotateZ(0)} 25%{transform:rotateX(360deg) rotateY(180deg) rotateZ(90deg)} 50%{transform:rotateX(720deg) rotateY(540deg) rotateZ(180deg)} 75%{transform:rotateX(1080deg) rotateY(720deg) rotateZ(270deg)} 100%{transform:rotateX(1440deg) rotateY(1080deg) rotateZ(360deg)} }
+        #screen-dice .dice-face { position: absolute; width: 72px; height: 72px; border-radius: 11px; background: linear-gradient(135deg, #241b33, #141020); border: 1.5px solid #ffffff22; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); padding: 10px; gap: 2px; box-shadow: inset 0 0 12px #000a, 0 0 0 1px #0006; }
+        #screen-dice .dice-pip { width: 100%; height: 100%; border-radius: 50%; background: transparent; }
+        #screen-dice .dice-pip.active { background: radial-gradient(circle at 30% 30%, #fff, var(--dice-pip-color, #f2c879) 60%); box-shadow: 0 0 6px var(--dice-pip-color, #f2c879), inset 0 -2px 3px #0006; }
+        #screen-dice .dice-face.f1 { --dice-pip-color: #ff6b7f; transform: translateZ(36px); }
+        #screen-dice .dice-face.f6 { --dice-pip-color: #a98bff; transform: rotateY(180deg) translateZ(36px); }
+        #screen-dice .dice-face.f2 { --dice-pip-color: #ffa25c; transform: rotateY(90deg) translateZ(36px); }
+        #screen-dice .dice-face.f5 { --dice-pip-color: #5cd6ff; transform: rotateY(-90deg) translateZ(36px); }
+        #screen-dice .dice-face.f3 { --dice-pip-color: #f2c879; transform: rotateX(90deg) translateZ(36px); }
+        #screen-dice .dice-face.f4 { --dice-pip-color: #4fe0a6; transform: rotateX(-90deg) translateZ(36px); }
+        #screen-dice .dice-cube-result { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 20px; font-weight: 900; color: var(--dice-gold2); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s; z-index: 3; }
+        #screen-dice .dice-cube-result.show { opacity: 1; animation: dice-pop .4s; }
+        #screen-dice .dice-v2-bar { position: relative; height: 34px; border-radius: 9px; overflow: visible; background: #14101a; border: 1px solid var(--dice-line2); box-shadow: inset 0 2px 6px #000a; }
+        #screen-dice .dice-v2-clip { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; display: grid; grid-template-columns: repeat(6,1fr); }
+        #screen-dice .dice-v2-seg { position: relative; display: grid; place-items: center; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; color: #ffffff66; border-right: 1px solid #ffffff14; transition: background .3s, color .3s; }
+        #screen-dice .dice-v2-seg:last-child { border-right: 0; }
+        #screen-dice .dice-v2-seg.loss-zone { background: linear-gradient(180deg, #ff6b7f14, #ff6b7f06); }
+        #screen-dice .dice-v2-seg.win-zone { background: linear-gradient(180deg, #4fe0a618, #4fe0a608); }
+        #screen-dice .dice-v2-seg.safe-zone { background: linear-gradient(180deg, #f2c87916, #f2c87906); }
+        #screen-dice .dice-v2-seg.safe-zone:after { content: "✦"; position: absolute; top: 1px; right: 3px; font-size: 7px; color: #f2c87999; }
+        #screen-dice .dice-v2-seg.hit { color: #fff; }
+        #screen-dice .dice-v2-seg.hit.loss-zone { background: linear-gradient(180deg, #ff6b7f55, #ff6b7f22); color: #ffd0d6; }
+        #screen-dice .dice-v2-seg.hit.win-zone { background: linear-gradient(180deg, #4fe0a655, #4fe0a622); color: #c8ffe8; }
+        #screen-dice .dice-v2-seg.hit.safe-zone { background: linear-gradient(180deg, #f2c87966, #f2c87922); color: #fff6d6; }
+        #screen-dice .dice-v2-marker { position: absolute; top: -5px; bottom: -5px; width: 0; pointer-events: none; left: 0; transition: left .08s linear; z-index: 3; }
+        #screen-dice .dice-v2-marker .stem { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--dice-gold); box-shadow: 0 0 8px var(--dice-gold); }
+        #screen-dice .dice-v2-marker .head { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7e0, var(--dice-gold) 55%, #a97a3a); border: 2px solid #fff0c8; box-shadow: 0 0 0 2px #f2c87933, 0 0 14px #f2c879aa; }
+        #screen-dice .dice-v2-marker .tag { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; background: #0a0a0f; border: 1px solid var(--dice-gold); color: var(--dice-gold2); opacity: 0; transition: opacity .25s; pointer-events: none; }
+        #screen-dice .dice-v2-marker.active .tag { opacity: 1; }
+        #screen-dice .dice-v2-marker.win .stem { background: var(--dice-mint); box-shadow: 0 0 8px var(--dice-mint); }
+        #screen-dice .dice-v2-marker.win .head { background: radial-gradient(circle at 35% 30%, #eafff5, var(--dice-mint) 55%, #1f8a5f); border-color: #c8ffe8; }
+        #screen-dice .dice-v2-marker.win .tag { border-color: var(--dice-mint); color: var(--dice-mint); }
+        #screen-dice .dice-v2-marker.loss .stem { background: var(--dice-red); box-shadow: 0 0 8px var(--dice-red); }
+        #screen-dice .dice-v2-marker.loss .head { background: radial-gradient(circle at 35% 30%, #ffeef0, var(--dice-red) 55%, #8a2b3a); border-color: #ffd0d6; }
+        #screen-dice .dice-v2-marker.loss .tag { border-color: var(--dice-red); color: var(--dice-red); }
+        #screen-dice .dice-choice-group { margin-bottom: 10px; }
+        #screen-dice .dice-choice-label { font-size: 9px; letter-spacing: .08em; color: var(--dice-txt3); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+        #screen-dice .dice-choice-grid { display: grid; gap: 6px; }
+        #screen-dice .dice-choice-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+        #screen-dice .dice-choice-grid.cols-3 { grid-template-columns: repeat(3,1fr); }
+        #screen-dice .dice-choice { padding: 9px 6px; border-radius: 9px; cursor: pointer; border: 1px solid var(--dice-line); background: #ffffff07; color: var(--dice-txt2); font-weight: 800; font-size: 11px; transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; }
+        #screen-dice .dice-choice small { font-size: 8px; font-weight: 700; color: var(--dice-txt3); letter-spacing: .03em; }
+        #screen-dice .dice-choice.sel { border-color: var(--dice-gold); color: var(--dice-gold2); background: #f2c8791a; }
+        #screen-dice .dice-choice.sel small { color: var(--dice-gold); }
+        #screen-dice .dice-ladder-box { padding: 10px 11px; border-radius: 10px; margin-bottom: 10px; background: linear-gradient(135deg, #f2c8791a, #a98bff12); border: 1px solid #f2c87933; }
+        #screen-dice .dice-ladder-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+        #screen-dice .dice-ladder-label { font-size: 9px; letter-spacing: .1em; color: var(--dice-gold); font-weight: 800; text-transform: uppercase; }
+        #screen-dice .dice-ladder-mult { font-size: 20px; font-weight: 900; color: var(--dice-gold2); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        #screen-dice .dice-ladder-sub { font-size: 9px; color: var(--dice-txt2); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+        #screen-dice .dice-ladder-sub b { color: var(--dice-gold2); font-variant-numeric: tabular-nums; }
+        #screen-dice .dice-ladder-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+        #screen-dice .dice-btn-cash { padding: 10px; border-radius: 9px; cursor: pointer; border: 0; background: linear-gradient(180deg, #b8ffdd, #4fe0a6 50%, #2a9b6e); color: #0a2a1c; font-weight: 900; font-size: 11px; letter-spacing: .06em; box-shadow: inset 0 1px #fff9, 0 5px 14px -4px #4fe0a655, 0 2px 0 #1b6b4a; font-family: inherit; }
+        #screen-dice .dice-btn-next { padding: 10px; border-radius: 9px; cursor: pointer; border: 1px solid var(--dice-gold); background: #f2c8791a; color: var(--dice-gold2); font-weight: 900; font-size: 11px; letter-spacing: .06em; font-family: inherit; }
+        #screen-dice .dice-safe-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 16px; background: #f2c8791a; border: 1px solid #f2c87955; color: var(--dice-gold2); font-size: 8px; font-weight: 900; letter-spacing: .06em; }
+        #screen-dice .dice-safe-badge:before { content: "✦"; color: var(--dice-gold); }
+        #screen-dice .dice-bet-type-btn { padding: 9px 6px; border-radius: 9px; cursor: pointer; border: 1px solid var(--dice-line); background: #ffffff07; color: var(--dice-txt2); font-weight: 800; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; }
+        #screen-dice .dice-bet-type-btn small { font-size: 8px; color: var(--dice-txt3); font-weight: 700; }
+        #screen-dice .dice-bet-type-btn.sel { border-color: var(--dice-gold); color: var(--dice-gold2); background: #f2c8791a; }
+        #screen-dice .dice-bet-type-btn.sel small { color: var(--dice-gold); }
     </style>
 </head>
 <body>
@@ -302,6 +463,10 @@
                 <div class="card-content"><h3>CRASH</h3><p>v.escape — убеги от дрона</p><span class="card-link" style="color:#ff8a55;">Играть</span></div>
                 <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('crash')">?</button>
             </div>
+            <div class="card-box dice" onclick="openGame('dice')">
+                <div class="card-content"><h3>DICE</h3><p>V.1 · V.2 · лестница</p><span class="card-link" style="color:#f2c879;">Играть</span></div>
+                <button class="card-rules-btn" onclick="event.stopPropagation(); openRules('dice')">?</button>
+            </div>
         </div>
     </div>
 
@@ -330,7 +495,6 @@
         </div>
     </div>
 
-    <!-- ЭКРАН: CRASH V.ESCAPE -->
     <div id="screen-crash" class="screen">
         <button class="ve-back" onclick="openScreen('games')">&larr;</button>
         <button id="ve-snd">🔊</button>
@@ -360,6 +524,168 @@
                 </div>
             </div>
             <button id="ve-go">СБЕЖАТЬ</button>
+        </div>
+    </div>
+
+    <div id="screen-dice" class="screen">
+        <div class="dice-wrap">
+            <div class="dice-top">
+                <button class="ve-back" style="position:static; margin:0; background:var(--dice-surface); color:var(--dice-txt); border:1px solid var(--dice-line); padding:6px 12px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;" onclick="openScreen('games')">&larr; В меню</button>
+                <div class="dice-brand"><span class="dice-brand-mark">◈</span>DICE</div>
+                <button class="rules-btn-header" onclick="openRules('dice')">Правила</button>
+            </div>
+
+            <div class="dice-mode-tabs">
+                <div class="dice-mode-indicator" id="dice-mode-indicator"></div>
+                <button class="dice-mode-tab active" data-mode="v1">DICE V.1</button>
+                <button class="dice-mode-tab" data-mode="v2">DICE V.2</button>
+            </div>
+
+            <div class="dice-history" id="dice-history"></div>
+
+            <!-- V.1 -->
+            <section class="dice-step dice-v1-only">
+                <div class="dice-step-head">
+                    <span class="dice-step-num">1</span>
+                    <span class="dice-step-title">Порог и шанс</span>
+                    <span class="dice-step-hint" id="dice-threshold-text">59.44</span>
+                </div>
+
+                <div class="dice-result" id="dice-result">— — . — —</div>
+                <div class="dice-status" id="dice-status">Выбери вероятность и нажми «Играть»</div>
+
+                <div class="dice-zone">
+                    <div class="dice-zone-head">
+                        <span>Проигрыш</span>
+                        <b>Больше — победа</b>
+                    </div>
+                    <div class="dice-bar" id="dice-bar">
+                        <div class="dice-bar-clip">
+                            <div class="dice-bar-green"></div>
+                            <div class="dice-bar-red" id="dice-red" style="width:59.44%"></div>
+                        </div>
+                        <div class="dice-distance" id="dice-distance"></div>
+                        <div class="dice-bar-marker" id="dice-marker" style="left:59.44%"></div>
+                        <div class="dice-result-marker" id="dice-result-marker" style="left:59.44%">
+                            <div class="stem"></div>
+                            <div class="head"></div>
+                            <div class="tag" id="dice-result-tag">59.44</div>
+                        </div>
+                        <div class="dice-bar-labels"><span class="l">0</span><span class="r">100</span></div>
+                    </div>
+                    <input class="dice-range" id="dice-threshold" type="range" min=".01" max="99.99" step=".01" value="59.44">
+                    <div class="dice-zone-ends"><span>0.00</span><span>100.00</span></div>
+                </div>
+
+                <div class="dice-stats">
+                    <div class="dice-stat dice-stat--chance"><small>Шанс победы</small><b id="dice-chance">40.56%</b></div>
+                    <div class="dice-stat dice-stat--mult"><small>Множитель</small><b id="dice-mult">x2.41</b></div>
+                    <div class="dice-stat dice-stat--return"><small>Возврат</small><b id="dice-return">2.41</b></div>
+                </div>
+            </section>
+
+            <!-- V.2 -->
+            <section class="dice-step dice-v2-only" style="display:none">
+                <div class="dice-step-head">
+                    <span class="dice-step-num">1</span>
+                    <span class="dice-step-title">Режим и ставка</span>
+                    <span class="dice-step-hint">DICE V.2</span>
+                </div>
+
+                <div class="dice-result" id="dice-v2-result">—</div>
+                <div class="dice-status" id="dice-v2-status">Выбери тип ставки и нажми «Играть»</div>
+
+                <div class="dice-cube-stage">
+                    <div class="dice-cube-scene">
+                        <div class="dice-cube" id="dice-cube">
+                            <div class="dice-face f1"><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div></div>
+                            <div class="dice-face f2"><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip active"></div></div>
+                            <div class="dice-face f3"><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip active"></div></div>
+                            <div class="dice-face f4"><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div></div>
+                            <div class="dice-face f5"><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div></div>
+                            <div class="dice-face f6"><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div><div class="dice-pip active"></div><div class="dice-pip"></div><div class="dice-pip active"></div></div>
+                        </div>
+                    </div>
+                    <div class="dice-cube-result" id="dice-cube-result"></div>
+                </div>
+
+                <div class="dice-choice-group">
+                    <div class="dice-choice-label">Тип ставки</div>
+                    <div class="dice-choice-grid cols-3">
+                        <button class="dice-bet-type-btn sel" data-bet-type="evenodd">Чёт / Нечет<small>x1.88</small></button>
+                        <button class="dice-bet-type-btn" data-bet-type="half">Половина<small>x1.88</small></button>
+                        <button class="dice-bet-type-btn" data-bet-type="exact">Число<small>x5.60</small></button>
+                        <button class="dice-bet-type-btn" data-bet-type="ladder">Ступени<small>лестница</small></button>
+                    </div>
+                </div>
+
+                <div class="dice-choice-group" id="dice-v2-value-group">
+                    <div class="dice-choice-label" id="dice-v2-value-label">Значение</div>
+                    <div class="dice-choice-grid" id="dice-v2-value-grid"></div>
+                </div>
+
+                <div id="dice-ladder-box" style="display:none">
+                    <div class="dice-ladder-box">
+                        <div class="dice-ladder-top">
+                            <span class="dice-ladder-label" id="dice-ladder-label">Множитель первого раунда</span>
+                            <span class="dice-ladder-mult" id="dice-ladder-mult">x1.88</span>
+                        </div>
+                        <div class="dice-ladder-sub">
+                            <span>Ставка: <b id="dice-ladder-bet">1.00</b> GRAM</span>
+                            <span id="dice-ladder-safe-wrap" style="display:none"><span class="dice-safe-badge" id="dice-ladder-safe-badge">Сейф доступен</span></span>
+                        </div>
+                        <div class="dice-ladder-actions">
+                            <button class="dice-btn-cash" id="dice-ladder-cash">ЗАБРАТЬ</button>
+                            <button class="dice-btn-next">ИДТИ ДАЛЬШЕ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dice-zone">
+                    <div class="dice-zone-head">
+                        <span>Кости 1–6</span>
+                        <b>Сейф ✦</b>
+                    </div>
+                    <div class="dice-v2-bar" id="dice-v2-bar">
+                        <div class="dice-v2-clip" id="dice-v2-clip"></div>
+                        <div class="dice-v2-marker" id="dice-v2-marker" style="left:0%">
+                            <div class="stem"></div>
+                            <div class="head"></div>
+                            <div class="tag" id="dice-v2-tag">—</div>
+                        </div>
+                    </div>
+                    <div class="dice-zone-ends"><span>1</span><span>6</span></div>
+                </div>
+            </section>
+
+            <section class="dice-step">
+                <div class="dice-step-head">
+                    <span class="dice-step-num">2</span>
+                    <span class="dice-step-title">Ставка</span>
+                    <span class="dice-step-hint">GRAM ◈</span>
+                </div>
+
+                <div class="dice-bet-wrap">
+                    <input class="dice-bet" id="dice-bet" type="number" min=".01" step=".01" value="1" inputmode="decimal">
+                    <span class="dice-bet-cur">GRAM</span>
+                </div>
+
+                <div class="dice-quick">
+                    <button data-v="1">1</button>
+                    <button data-v="2">2</button>
+                    <button data-v="5">5</button>
+                    <button data-v="10">10</button>
+                    <button data-v="max">MAX</button>
+                </div>
+
+                <div class="dice-payout">
+                    <span id="dice-payout-label">Возможная выплата</span>
+                    <b id="dice-possible">2.41 GRAM</b>
+                </div>
+
+                <button class="dice-play" id="dice-play">ИГРАТЬ</button>
+                <div class="dice-toast" id="dice-toast"></div>
+            </section>
         </div>
     </div>
 
@@ -489,6 +815,7 @@
         <div class="glass-panel" style="width:100%; max-width:360px; display:flex; flex-direction:column; gap:16px; text-align:center;">
             <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:18px;">Вывод средств</h3><span onclick="closeWithdrawModal()" style="font-size:22px; cursor:pointer; color:var(--text-2);">&times;</span></div>
             <div id="withdrawLevelLock" style="display:none; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); border-radius:12px; font-size:12px; color:#fca5a5; line-height:1.5;">🔒 Вывод доступен со 2 уровня. Повысьте уровень в профиле.</div>
+            <div id="withdrawBanLock" style="display:none; padding:12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); border-radius:12px; font-size:12px; color:#fca5a5; line-height:1.5;">🚫 Вывод средств временно заблокирован администрацией.</div>
             <p style="margin:0; font-size:12px; color:var(--text-2);">Минимальная сумма: 1 GRAM.</p>
             <div style="font-size:12px; color:var(--text-2); text-align:center; margin-bottom:4px; line-height:1.6;">
                 <div>Баланс: <span id="withdrawTotalBalance" style="color:#fff;">0.00</span> GRAM</div>
@@ -577,6 +904,6 @@
     } catch(e){}
     </script>
 
-    <script type="module" src="main.js?v=10"></script>
+    <script type="module" src="main.js?v=11"></script>
 </body>
 </html>
