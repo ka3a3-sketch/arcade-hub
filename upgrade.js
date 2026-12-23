@@ -43,7 +43,7 @@ function resetView(instant) {
     wheel.style.transform = "scale(1)"; svg.classList.remove("lost", "won");
     $("upg-stage").classList.remove("zoomed");
 }
-const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), ease = t => 1 - Math.pow(1 - t, 4);
+const ease = t => 1 - Math.pow(1 - t, 4);
 
 function animate(finalAngle) {
     const total = 360 * CONFIG.turns + finalAngle;
@@ -119,7 +119,7 @@ async function start() {
             mult: g.price / stake,
             payout: res.win_amount || res.payout || g.price * 0.9,
             name: g.name,
-            gift: { img: IMG(g.slug) },
+            gift: { img: IMG(g.slug), emoji: '🎁' },
             sub: 'Подарок в инвентаре',
             btn1: 'Забрать',
             btn2: 'В инвентарь',
@@ -174,11 +174,8 @@ export function resetUpgradeVisuals() {
     $("upg-stake").value = f2(S.stake);
     buildTicks();
     const doRender = () => { resetView(true); rot($("upg-ptr"), 0); rot($("upg-trail"), 0); render(); };
-    if (!S.inited) {
-        loadPrices().then(() => { S.inited = true; doRender(); });
-    } else {
-        loadPrices().then(() => { doRender(); });
-    }
+    if (!S.inited) { loadPrices().then(() => { S.inited = true; doRender(); }); }
+    else { loadPrices().then(() => { doRender(); }); }
 }
 
 window.upgSetStake = function(v) { if (!S.spinning) setStake(v); };
