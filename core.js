@@ -853,10 +853,33 @@ export function showResult(opts) {
     const bet = +opts.bet || 0;
     const mult = +opts.mult || 0;
     const payout = +opts.payout || 0;
+    const hideImg = opts.hideImg === true;
+
+    if (hideImg) {
+        img.style.display = 'none';
+    } else {
+        img.style.display = 'flex';
+        if (win) {
+            const g = opts.gift || {};
+            const safeEmoji = (g.emoji || '🎁').replace(/[<>&]/g, '');
+            if (g.img) {
+                img.innerHTML = `<img src="${g.img}" style="width:100%;height:100%;object-fit:contain;" alt="" onerror="this.onerror=null;this.parentNode.innerHTML='<div style=&quot;font-size:120px;line-height:1;&quot;>${safeEmoji}</div>'">`;
+            } else if (g.emoji) {
+                img.innerHTML = `<div style="font-size:120px;line-height:1;">${g.emoji}</div>`;
+            } else if (opts.emoji) {
+                img.innerHTML = `<div style="font-size:120px;line-height:1;">${opts.emoji}</div>`;
+            } else {
+                img.innerHTML = `<div style="font-size:120px;line-height:1;">🏆</div>`;
+            }
+        } else {
+            img.innerHTML = opts.emoji
+                ? `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">${opts.emoji}</div>`
+                : `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">💥</div>`;
+        }
+    }
 
     if (win) {
         card.style.background = '#14110d';
-        img.innerHTML = _resGiftHtml(opts.gift) || (opts.emoji ? `<div style="font-size:120px;line-height:1;">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;">🏆</div>`);
         multEl.style.display = '';
         multEl.textContent = 'x' + (mult || (bet ? payout / bet : 0)).toFixed(2);
         multEl.style.background = 'linear-gradient(180deg,#ffd76a,#f5a623)';
@@ -877,7 +900,6 @@ export function showResult(opts) {
         _drawResultRays(rays, true);
     } else {
         card.style.background = '#120d0d';
-        img.innerHTML = opts.emoji ? `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">💥</div>`;
         multEl.style.display = '';
         multEl.textContent = 'x0.00';
         multEl.style.background = 'linear-gradient(180deg,#ff6b6b,#e63946)';
