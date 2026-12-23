@@ -427,6 +427,124 @@
         #screen-dice .dice-bet-type-btn small { font-size: 8px; color: var(--dice-txt3); font-weight: 700; }
         #screen-dice .dice-bet-type-btn.sel { border-color: var(--dice-gold); color: var(--dice-gold2); background: #f2c8791a; }
         #screen-dice .dice-bet-type-btn.sel small { color: var(--dice-gold); }
+
+        /* ===== MINES (design from mines.html) ===== */
+        #screen-mines {
+            --bg:#060a1c; --p1:#0e1534; --p2:#141c45; --line:rgba(130,160,255,.16);
+            --tx:#eef2ff; --mut:#8996cc; --blue:#4a8bff; --gold:#ffc83d; --ok:#2ee59d; --bad:#ff4d6a;
+            background: radial-gradient(120% 55% at 50% -8%, #1e2c82 0%, rgba(30,44,130,0) 62%),
+                        radial-gradient(70% 40% at 100% 100%, rgba(130,40,170,.22), transparent),
+                        #060a1c;
+            color: var(--tx);
+            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+            font-feature-settings: "tnum";
+            padding: max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),18px);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        #screen-mines.shake { animation: mines-shake .5s; }
+        @keyframes mines-shake { 10%,90%{transform:translate(-2px,1px)} 20%,80%{transform:translate(4px,-2px)} 30%,50%,70%{transform:translate(-7px,3px)} 40%,60%{transform:translate(7px,-3px)} }
+
+        #screen-mines .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+        #screen-mines .logo { display:flex; align-items:center; gap:9px; }
+        #screen-mines .logo svg { width:34px; height:34px; filter:drop-shadow(0 4px 10px rgba(74,139,255,.5)); }
+        #screen-mines .logo b { display:block; font-size:20px; letter-spacing:.2em; font-weight:900; line-height:1; }
+        #screen-mines .logo i { display:block; font-style:normal; font-size:10px; letter-spacing:.28em; color:var(--mut); margin-top:3px; }
+        #screen-mines .right { display:flex; gap:8px; align-items:center; }
+        #screen-mines .pill { display:flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:12px; background:linear-gradient(180deg,rgba(26,36,92,.9),rgba(14,20,58,.9)); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.07); font-weight:800; font-size:15px; }
+        #screen-mines .pill .coin { width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#c98a10); box-shadow:inset 0 0 0 2px rgba(120,70,0,.35); }
+        #screen-mines .ibtn { width:38px; padding:0; justify-content:center; cursor:pointer; color:#b8c4ff; }
+        #screen-mines .ibtn svg { width:18px; height:18px; }
+
+        #screen-mines .hud { display:grid; grid-template-columns:1.25fr 1fr; border-radius:22px; background:linear-gradient(160deg,rgba(24,34,90,.92),rgba(12,18,52,.92)); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.35); overflow:hidden; margin-bottom:12px; }
+        #screen-mines .hud>div { padding:12px 14px; }
+        #screen-mines .hud>div+div { border-left:1px solid var(--line); background:rgba(4,8,30,.28); }
+        #screen-mines .lab { font-size:10px; font-weight:800; letter-spacing:.2em; color:var(--mut); }
+        #screen-mines #minesMultiplier { font-size:44px; line-height:1.05; font-weight:900; letter-spacing:-.02em; margin-top:2px; background:linear-gradient(180deg,#fff,#ffd870 70%,#ffb21d); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 rgba(0,0,0,.3)); transition:filter .3s; }
+        #screen-mines .pulse { animation: mines-pls .45s cubic-bezier(.2,1.6,.4,1); }
+        @keyframes mines-pls { 0%{transform:scale(1)} 40%{transform:scale(1.14)} 100%{transform:scale(1)} }
+        #screen-mines .prog { height:7px; border-radius:5px; background:rgba(0,0,0,.4); margin-top:8px; overflow:hidden; box-shadow:inset 0 1px 2px rgba(0,0,0,.5); }
+        #screen-mines .prog i { display:block; height:100%; width:0; border-radius:5px; background:linear-gradient(90deg,#2ee59d,#ffd23a); transition:width .4s cubic-bezier(.3,1.2,.4,1); }
+        #screen-mines .pl { font-size:11px; color:var(--mut); margin-top:5px; display:flex; justify-content:space-between; }
+        #screen-mines #minesWinAmount { font-size:19px; font-weight:900; margin:3px 0 10px; color:#fff; word-break:break-word; }
+        #screen-mines #nextInfo { font-size:15px; font-weight:800; margin-top:3px; color:#9ee9ff; }
+        #screen-mines #nextInfo small { color:var(--mut); font-weight:700; font-size:12px; }
+
+        #screen-mines .board { position:relative; padding:12px; border-radius:30px; background:linear-gradient(180deg,#171f4d,#0a0f2c); border:1px solid rgba(140,170,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 40px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.4); transition:box-shadow .5s; }
+        #screen-mines .board:before { content:""; position:absolute; inset:-1px; border-radius:31px; padding:1px; background:linear-gradient(160deg,rgba(120,170,255,.7),rgba(120,170,255,0) 35%,rgba(255,200,80,0) 65%,rgba(255,200,80,.35)); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+        #screen-mines .board.live { box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 40px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.5),0 0 38px rgba(255,200,60,.16); }
+        #screen-mines .board.lost { box-shadow:inset 0 0 60px rgba(255,40,70,.25),0 16px 40px rgba(0,0,0,.5),0 0 40px rgba(255,40,70,.25); }
+        #screen-mines .board.won { box-shadow:inset 0 0 60px rgba(46,229,157,.18),0 16px 40px rgba(0,0,0,.5),0 0 40px rgba(46,229,157,.25); }
+        #screen-mines #grid { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; aspect-ratio:1/1; position:relative; }
+        #screen-mines .cell { position:relative; aspect-ratio:1/1; border-radius:16px; font-size:0; color:transparent; display:grid; place-items:center; cursor:pointer; background:linear-gradient(160deg,#2a3475 0%,#1a2255 52%,#111840 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.35),0 4px 0 #080c26,0 8px 14px rgba(0,0,0,.4); transition:transform .15s,box-shadow .15s,background .3s; }
+        #screen-mines .cell:before { content:""; position:absolute; width:24%; height:24%; border-radius:4px; border:1.6px solid rgba(160,185,255,.25); transform:rotate(45deg); box-shadow:0 0 8px rgba(120,160,255,.12); }
+        #screen-mines .cell:after { content:""; position:absolute; inset:0; border-radius:16px; background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 40%); pointer-events:none; }
+        #screen-mines .cell:active:not(.revealed) { transform:translateY(3px) scale(.96); box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.35),0 1px 0 #080c26; }
+        @media(hover:hover){ #screen-mines .cell:hover:not(.revealed) { transform:translateY(-2px); box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 6px rgba(0,0,0,.35),0 6px 0 #080c26,0 12px 20px rgba(0,0,0,.45),0 0 18px rgba(100,150,255,.25); } }
+        #screen-mines .cell[data-waiting="true"]:not(.revealed) { animation: mines-wt .7s ease-in-out infinite; }
+        @keyframes mines-wt { 50%{box-shadow:inset 0 0 0 2px rgba(255,200,60,.8),0 0 22px rgba(255,200,60,.45),0 4px 0 #080c26} }
+        #screen-mines .cell.revealed { cursor:default; box-shadow:inset 0 8px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(var(--gr,120,150,255),.45); background:radial-gradient(circle at 50% 36%,rgba(var(--gr,120,150,255),.36),rgba(8,12,38,.96) 78%); animation: mines-rv .45s cubic-bezier(.2,1.4,.4,1); }
+        #screen-mines .cell.revealed:before { display:none; }
+        @keyframes mines-rv { 0%{transform:perspective(300px) rotateY(90deg) scale(.8)} 100%{transform:perspective(300px) rotateY(0) scale(1)} }
+        #screen-mines .cell svg { width:78%; height:78%; position:relative; z-index:1; filter:drop-shadow(0 4px 5px rgba(0,0,0,.5)); animation: mines-pop .5s cubic-bezier(.2,1.8,.4,1); }
+        @keyframes mines-pop { 0%{transform:scale(.2) rotate(-25deg)} 100%{transform:none} }
+        #screen-mines .cell.safe svg .sp { transform-origin:20px 28px; animation: mines-tw 1.8s ease-in-out infinite; }
+        @keyframes mines-tw { 0%,100%{opacity:.2;transform:scale(.5)} 50%{opacity:1;transform:scale(1)} }
+        #screen-mines .cell.mine { --gr:255,64,90; background:radial-gradient(circle at 50% 40%,rgba(255,70,90,.5),rgba(40,6,16,.97) 80%); }
+        #screen-mines .cell.mine.hit { background:radial-gradient(circle at 50% 45%,rgba(255,170,40,.75),rgba(255,50,60,.5) 45%,rgba(40,6,16,.98) 85%); box-shadow:inset 0 0 0 2px rgba(255,200,80,.9),0 0 28px rgba(255,90,60,.7); }
+        #screen-mines .cell.ghost { opacity:.42; }
+        #screen-mines .cell.ghost svg { filter:grayscale(.35) brightness(.75); animation:none; }
+        #screen-mines .cell .spk { animation: mines-fl .3s steps(2) infinite; }
+        @keyframes mines-fl { 50%{opacity:.4} }
+        #screen-mines .cell .bst { transform-origin:50px 58px; animation: mines-bst .7s ease-out; }
+        @keyframes mines-bst { 0%{transform:scale(.1);opacity:1} 100%{transform:scale(1.15);opacity:.95} }
+        #screen-mines .ring { position:absolute; border-radius:50%; border:3px solid rgba(255,190,80,.9); pointer-events:none; animation: mines-rg .7s ease-out forwards; }
+        @keyframes mines-rg { 0%{transform:translate(-50%,-50%) scale(.2);opacity:1} 100%{transform:translate(-50%,-50%) scale(7);opacity:0} }
+        #screen-mines #fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
+        #screen-mines .hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5; padding:9px 16px; border-radius:14px; background:rgba(6,10,30,.82); border:1px solid var(--line); backdrop-filter:blur(6px); font-size:13px; font-weight:700; color:#c6d0ff; pointer-events:none; transition:opacity .3s; white-space:nowrap; }
+        #screen-mines .board.live .hint, #screen-mines .board.played .hint { opacity:0; }
+        #screen-mines #minesMultiplier.dead { background:linear-gradient(180deg,#ffc0ca,#ff4d6a); -webkit-background-clip:text; background-clip:text; opacity:.85; }
+        #screen-mines #minesWinAmount.dead { color:#ff8fa3; text-decoration:line-through; text-decoration-thickness:2px; }
+        #screen-mines #banner { position:absolute; left:0; right:0; top:50%; z-index:8; text-align:center; pointer-events:none; opacity:0; transform:translateY(-50%); }
+        #screen-mines #banner.on { animation: mines-bn 2s cubic-bezier(.2,.9,.3,1) forwards; }
+        @keyframes mines-bn { 0%{opacity:0;transform:translateY(-30%) scale(.8)} 12%{opacity:1;transform:translateY(-50%) scale(1)} 80%{opacity:1} 100%{opacity:0;transform:translateY(-60%)} }
+        #screen-mines #banner b { display:block; font-size:34px; font-weight:900; letter-spacing:.06em; text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 30px rgba(0,0,0,.6); }
+        #screen-mines #banner span { display:inline-block; margin-top:8px; padding:6px 16px; border-radius:12px; font-weight:900; font-size:17px; color:#06101a; background:var(--c); }
+        #screen-mines .hist { display:flex; gap:6px; margin:12px 0 4px; min-height:24px; overflow:hidden; }
+        #screen-mines .hc { padding:0 9px; line-height:22px; border-radius:7px; font-size:11px; font-weight:900; border:1px solid var(--c); color:var(--c); background:rgba(6,10,30,.7); animation: mines-hci .3s ease-out; }
+        #screen-mines .hc.w { background:var(--c); color:#06101a; }
+        @keyframes mines-hci { from{transform:translateY(-8px);opacity:0} }
+
+        #screen-mines .panel { margin-top:10px; padding:14px; border-radius:24px; background:linear-gradient(180deg,rgba(22,31,80,.95),rgba(10,15,44,.95)); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px rgba(0,0,0,.35); display:grid; gap:14px; }
+        #screen-mines .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        #screen-mines .fld { display:flex; align-items:center; background:rgba(4,8,28,.7); border:1px solid var(--line); border-radius:14px; box-shadow:inset 0 2px 6px rgba(0,0,0,.45); height:50px; overflow:hidden; flex:1; }
+        #screen-mines .fld input { flex:1; min-width:0; border:0; outline:0; background:none; color:#fff; font:inherit; font-size:22px; font-weight:900; padding:0 12px; width:100%; }
+        #screen-mines .fld input:disabled { opacity:.5; }
+        #screen-mines .fld .coin { width:22px; height:22px; margin-right:12px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#c98a10); box-shadow:inset 0 0 0 2px rgba(120,70,0,.35); }
+        #screen-mines .fld button { width:44px; height:100%; border:0; background:none; color:#9fb0ff; font-size:22px; font-weight:800; cursor:pointer; }
+        #screen-mines .fld button:active { background:rgba(255,255,255,.07); }
+        #screen-mines .fld.sm { flex:none; width:150px; height:42px; }
+        #screen-mines .fld.sm input { font-size:18px; text-align:center; padding:0; }
+        #screen-mines .chips { display:flex; gap:7px; }
+        #screen-mines .chip { flex:1; height:36px; border-radius:11px; border:1px solid var(--line); background:linear-gradient(180deg,rgba(40,54,130,.55),rgba(22,30,84,.55)); color:#c3cdff; font:inherit; font-size:13px; font-weight:800; cursor:pointer; transition:transform .08s; }
+        #screen-mines .chip:active { transform:scale(.94); }
+        #screen-mines .chip.on { background:linear-gradient(180deg,#3d79ff,#2252d6); color:#fff; border-color:#6a9bff; box-shadow:0 0 14px rgba(74,139,255,.45); }
+        #screen-mines .chip:disabled { opacity:.4; }
+        #screen-mines .risk { height:6px; border-radius:4px; background:linear-gradient(90deg,#2ee59d,#ffd23a 50%,#ff4d6a); position:relative; opacity:.9; }
+        #screen-mines .risk i { position:absolute; top:-4px; width:6px; height:14px; border-radius:3px; background:#fff; box-shadow:0 0 8px #000a; margin-left:-3px; transition:left .3s; }
+        #screen-mines .rl { display:flex; justify-content:space-between; font-size:11px; color:var(--mut); font-weight:700; }
+        #screen-mines #rname { color:#fff; }
+        #screen-mines .lbl { font-size:11px; font-weight:800; letter-spacing:.16em; color:var(--mut); }
+        #screen-mines #actionBtn { width:100%; height:60px; border:0; border-radius:18px; font:inherit; font-size:17px; font-weight:900; letter-spacing:.05em; color:#fff; cursor:pointer; position:relative; overflow:hidden; background:linear-gradient(180deg,#3fe9a5,#14b073 60%,#0e8f5c)!important; box-shadow:0 5px 0 #08603d,0 12px 24px rgba(20,176,115,.35),inset 0 1px 0 rgba(255,255,255,.45); text-shadow:0 2px 0 rgba(0,0,0,.25); transition:transform .08s,box-shadow .08s; }
+        #screen-mines #actionBtn:after { content:""; position:absolute; top:0; bottom:0; width:60px; left:-80px; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); transform:skewX(-20deg); animation: mines-sh 3.2s infinite; }
+        @keyframes mines-sh { 0%,60%{left:-80px} 100%{left:120%} }
+        #screen-mines #actionBtn:active:not(:disabled) { transform:translateY(4px); box-shadow:0 1px 0 #08603d,inset 0 1px 0 rgba(255,255,255,.45); }
+        #screen-mines #actionBtn.cash { background:linear-gradient(180deg,#ffd75a,#f0a410 60%,#c47a06)!important; color:#2a1800; text-shadow:0 1px 0 rgba(255,255,255,.35); box-shadow:0 5px 0 #7a4a02,0 12px 28px rgba(255,180,30,.4),inset 0 1px 0 rgba(255,255,255,.6); animation: mines-cp 1.2s ease-in-out infinite; }
+        @keyframes mines-cp { 50%{box-shadow:0 5px 0 #7a4a02,0 12px 40px rgba(255,190,40,.75),inset 0 1px 0 rgba(255,255,255,.6)} }
+        #screen-mines #actionBtn.busy, #screen-mines #actionBtn:disabled { background:linear-gradient(180deg,#3a4270,#262d58)!important; color:#8e99d0; box-shadow:0 5px 0 #151a3a; animation:none; }
+        #screen-mines .cb { display:flex; justify-content:space-between; font-size:12px; color:var(--mut); font-weight:700; }
+        #screen-mines .cb b { color:#9ee9ff; }
     </style>
 </head>
 <body>
@@ -485,13 +603,56 @@
     </div>
 
     <div id="screen-mines" class="screen">
-        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><button class="back-btn" onclick="openScreen('games')">&larr; В меню</button><button class="rules-btn-header" onclick="openRules('mines')">Правила</button></div>
-        <div class="mines-info-bar"><div>Множитель: <span id="minesMultiplier">1.00x</span></div><div>Выигрыш: <span id="minesWinAmount">0.00</span></div></div>
-        <div class="grid-container"><div class="grid" id="grid"></div></div>
-        <div class="control-panel glass-panel" style="margin-top: 4px; width: 90vw; max-width: 380px;">
-            <div class="presets-row"><button class="preset-btn" onclick="setBetPercent(0.25)">25%</button><button class="preset-btn" onclick="setBetPercent(0.5)">50%</button><button class="preset-btn" onclick="setBetPercent(1)">MAX</button><button class="preset-btn" onclick="multiplyBet(2)">2x</button></div>
-            <div class="actions-row"><div class="pill-box"><span>СТАВКА</span><input type="number" id="betInput" value="0.25" min="0.25" step="0.25"></div><div class="pill-box"><span>МИНЫ</span><input type="number" id="minesInput" value="3" min="1" max="24"></div></div>
-            <button class="main-action-btn" id="actionBtn" onclick="startGame()">Сделать ставку</button>
+        <div class="top">
+            <div class="logo">
+                <svg viewBox="0 0 100 100"><polygon points="28,26 72,26 62,44 38,44" fill="#9fd0ff"/><polygon points="28,26 38,44 6,44" fill="#6aa8ff"/><polygon points="72,26 94,44 62,44" fill="#4a8bff"/><polygon points="6,44 38,44 50,94" fill="#2f63d0"/><polygon points="38,44 62,44 50,94" fill="#4a8bff"/><polygon points="62,44 94,44 50,94" fill="#1d44a0"/><polygon points="28,26 72,26 94,44 50,94 6,44" fill="none" stroke="#0c1e5a" stroke-width="3" stroke-linejoin="round"/><path d="M33 31h12" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/></svg>
+                <div><b>MINES</b><i>GRAM</i></div>
+            </div>
+            <div class="right">
+                <button class="pill ibtn" id="mines-snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mines-w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+                <button class="back-btn" style="margin:0" onclick="openScreen('games')">&larr; В меню</button>
+            </div>
+        </div>
+
+        <div class="hud">
+            <div><div class="lab">МНОЖИТЕЛЬ</div><div id="minesMultiplier">0.80x</div><div class="prog"><i id="pbar"></i></div><div class="pl"><span id="pcnt">0 / 22</span><span>кристаллы</span></div></div>
+            <div><div class="lab">ВЫИГРЫШ</div><div id="minesWinAmount">0.00</div><div class="lab">СЛЕДУЮЩИЙ ХОД</div><div id="nextInfo">—</div></div>
+        </div>
+
+        <div class="board" id="board">
+            <div class="hint" id="hint">Сделайте ставку, чтобы начать</div>
+            <div id="grid"></div>
+            <canvas id="fx"></canvas>
+            <div id="banner"><b></b><span></span></div>
+        </div>
+        <div class="hist" id="hist"></div>
+
+        <div class="panel">
+            <div>
+                <div class="row" style="margin-bottom:8px"><span class="lbl">СТАВКА</span></div>
+                <div class="row"><div class="fld"><input id="betInput" type="number" inputmode="decimal" step="0.25" min="0.25" value="0.25"><span class="coin"></span></div></div>
+                <div class="chips" style="margin-top:8px">
+                    <button class="chip" onclick="betMin()">MIN</button>
+                    <button class="chip" onclick="multiplyBet(0.5)">½</button>
+                    <button class="chip" onclick="multiplyBet(2)">×2</button>
+                    <button class="chip" onclick="setBetPercent(0.25)">25%</button>
+                    <button class="chip" onclick="setBetPercent(0.5)">50%</button>
+                    <button class="chip" onclick="setBetPercent(1)">MAX</button>
+                </div>
+            </div>
+            <div>
+                <div class="row" style="margin-bottom:8px"><span class="lbl">МИНЫ</span>
+                    <div class="fld sm"><button onclick="stepMines(-1)">−</button><input id="minesInput" type="number" inputmode="numeric" min="1" max="24" value="3"><button onclick="stepMines(1)">+</button></div>
+                </div>
+                <div class="chips" id="mchips">
+                    <button class="chip" data-m="1">1</button><button class="chip on" data-m="3">3</button><button class="chip" data-m="5">5</button>
+                    <button class="chip" data-m="10">10</button><button class="chip" data-m="15">15</button><button class="chip" data-m="24">24</button>
+                </div>
+                <div class="risk" style="margin-top:12px"><i id="rmark"></i></div>
+                <div class="rl" style="margin-top:7px"><span>Риск: <b id="rname">средний</b></span><span>Макс. множитель: <b id="rmax" style="color:#ffd870">—</b></span></div>
+            </div>
+            <button id="actionBtn">Сделать ставку</button>
+            <div class="cb"><span>Кешбэк с этой сессии</span><b id="cb">0.00</b></div>
         </div>
     </div>
 
@@ -904,6 +1065,6 @@
     } catch(e){}
     </script>
 
-    <script type="module" src="main.js?v=12"></script>
+    <script type="module" src="main.js?v=11"></script>
 </body>
 </html>
