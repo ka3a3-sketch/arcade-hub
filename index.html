@@ -430,19 +430,21 @@
 
         /* ===== MINES (design from mines.html) ===== */
         #screen-mines {
-            --bg:#060a1c; --p1:#0e1534; --p2:#141c45; --line:rgba(130,160,255,.16);
-            --tx:#eef2ff; --mut:#8996cc; --blue:#4a8bff; --gold:#ffc83d; --ok:#2ee59d; --bad:#ff4d6a;
-            background: radial-gradient(120% 55% at 50% -8%, #1e2c82 0%, rgba(30,44,130,0) 62%),
-                        radial-gradient(70% 40% at 100% 100%, rgba(130,40,170,.22), transparent),
-                        #060a1c;
-            color: var(--tx);
-            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-            font-feature-settings: "tnum";
-            padding: max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),18px);
-            border-radius: 24px;
-            position: relative;
-            overflow: hidden;
-        }
+    --bg:#060a1c; --p1:#0e1534; --p2:#141c45; --line:rgba(130,160,255,.16);
+    --tx:#eef2ff; --mut:#8996cc; --blue:#4a8bff; --gold:#ffc83d; --ok:#2ee59d; --bad:#ff4d6a;
+    background: radial-gradient(120% 55% at 50% -8%, #1e2c82 0%, rgba(30,44,130,0) 62%),
+                radial-gradient(70% 40% at 100% 100%, rgba(130,40,170,.22), transparent),
+                #060a1c;
+    color: var(--tx);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-feature-settings: "tnum";
+    padding: max(env(safe-area-inset-top),12px) 14px 80px;
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
         #screen-mines.shake { animation: mines-shake .5s; }
         @keyframes mines-shake { 10%,90%{transform:translate(-2px,1px)} 20%,80%{transform:translate(4px,-2px)} 30%,50%,70%{transform:translate(-7px,3px)} 40%,60%{transform:translate(7px,-3px)} }
 
