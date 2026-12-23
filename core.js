@@ -61,6 +61,7 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     }
 }
 
+/* ===== MOCK (оставлен как был) ===== */
 const MOCK_PLINKO_HT = {
     8: { low: [5.6, 2.1, 1.1, 1, .5], med: [13, 3, 1.3, .7, .4], high: [29, 4, 1.5, .3, .2] },
     10: { low: [8.9, 3, 1.4, 1.1, 1, .5], med: [22, 5, 2, 1.4, .6, .4], high: [76, 10, 3, .9, .3, .2] },
@@ -172,7 +173,6 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', new_level: st.level });
     }
-    // ===== MOCK: ЧЕКИ =====
     if (endpoint === '/api/checks/create') {
         const amt = parseFloat(payload?.amount || 0);
         const act = parseInt(payload?.activations || 1);
@@ -216,7 +216,6 @@ function mockApi(endpoint, payload, method) {
     }
     if (endpoint === '/api/checks/info') return Promise.resolve(fail("В MOCK_MODE недоступно"));
     if (endpoint === '/api/checks/activate') return Promise.resolve(fail("В MOCK_MODE недоступно"));
-    // ===== MOCK: DICE =====
     if (endpoint === '/api/dice/play') {
         const mode = payload?.mode || 'v1';
         const bet = Number(payload?.bet || 0);
@@ -569,7 +568,6 @@ window.openScreen = function(screenName) {
 };
 
 window.openGame = function(gameName) {
-    // Проверка на блокировку
     if (restrictionsCache) {
         if (restrictionsCache.games_blocked || (restrictionsCache.blocked_games || []).includes(gameName)) {
             showToast('Игра временно недоступна', false);
@@ -630,7 +628,7 @@ window.claimCashback = function() {
 let soundEnabled = true;
 window.toggleSound = function(checkbox) { soundEnabled = checkbox.checked; };
 
-// ===== ПРАВИЛА =====
+/* ===== ПРАВИЛА ===== */
 const RULES_DATA = {
     iceUpgrade: { title: 'ICE UPGRADE', sub: 'Крути шайбу и умножай GRAM', rules: [
         'Выберите шанс победы (30% — 75%)', 'Множитель = 98 / шанс',
@@ -785,7 +783,130 @@ window.submitWithdraw = async function() {
                 }).catch(e => console.log('checks.js load error:', e));
             }, 500);
         }
-    } catch (e) { console.log('URL param check error:', e); }
+    } catch (e) { console.log('URL param error:', e); }
 })();
 
 try { updateBalanceUI(); syncBalance(); } catch (e) { console.error("core.js init error:", e); }
+
+/* ===== UNIVERSAL RESULT MODAL ===== */
+let _resRaysRaf = null;
+
+function _drawResultRays(canvas, win) {
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let t = 0;
+    const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h * 0.42;
+        const R = Math.max(w, h) * 1.1;
+        const n = 24;
+        for (let i = 0; i < n; i++) {
+            const a0 = (i / n) * Math.PI * 2 + t;
+            const a1 = a0 + (Math.PI * 2 / n) * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
+            ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+            ctx.closePath();
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+            if (win) { g.addColorStop(0, 'rgba(255,190,60,.22)'); g.addColorStop(1, 'rgba(255,190,60,0)'); }
+            else { g.addColorStop(0, 'rgba(255,60,70,.18)'); g.addColorStop(1, 'rgba(255,60,70,0)'); }
+            ctx.fillStyle = g; ctx.fill();
+        }
+        t += 0.0035;
+        _resRaysRaf = requestAnimationFrame(draw);
+    };
+    if (_resRaysRaf) cancelAnimationFrame(_resRaysRaf);
+    draw();
+}
+
+function _fmtResNum(n) { return (Math.round((+n) * 100) / 100).toFixed(2).replace('.', ','); }
+
+function _resGiftHtml(gift) {
+    if (!gift) return `<div style="font-size:110px;line-height:1;">💎</div>`;
+    if (gift.img) return `<img src="${gift.img}" style="width:100%;height:100%;object-fit:contain;" alt="">`;
+    if (gift.emoji) return `<div style="font-size:110px;line-height:1;">${gift.emoji}</div>`;
+    return `<div style="font-size:110px;line-height:1;">🎁</div>`;
+}
+
+export function showResult(opts) {
+    const modal = document.getElementById('resultModal');
+    if (!modal) return;
+    const card = document.getElementById('resultCard');
+    const rays = document.getElementById('resultRays');
+    const img = document.getElementById('resultImg');
+    const multEl = document.getElementById('resultMult');
+    const title = document.getElementById('resultTitle');
+    const name = document.getElementById('resultName');
+    const amount = document.getElementById('resultAmount');
+    const sub = document.getElementById('resultSub');
+    const betEl = document.getElementById('resultBet');
+    const xEl = document.getElementById('resultX');
+    const payEl = document.getElementById('resultPayout');
+    const btn1 = document.getElementById('resultBtn1');
+    const btn2 = document.getElementById('resultBtn2');
+
+    const win = !!opts.win;
+    const bet = +opts.bet || 0;
+    const mult = +opts.mult || 0;
+    const payout = +opts.payout || 0;
+
+    if (win) {
+        card.style.background = '#14110d';
+        img.innerHTML = _resGiftHtml(opts.gift) || (opts.emoji ? `<div style="font-size:120px;line-height:1;">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;">🏆</div>`);
+        multEl.style.display = '';
+        multEl.textContent = 'x' + (mult || (bet ? payout / bet : 0)).toFixed(2);
+        multEl.style.background = 'linear-gradient(180deg,#ffd76a,#f5a623)';
+        multEl.style.color = '#2a1800';
+        title.textContent = opts.title || 'Крупный выигрыш!';
+        title.style.color = '#ffb347';
+        name.textContent = opts.name || '';
+        amount.textContent = '+' + _fmtResNum(payout);
+        amount.style.color = '#3ee08f';
+        sub.textContent = opts.sub || '';
+        betEl.textContent = _fmtResNum(bet);
+        xEl.textContent = (mult || (bet ? payout / bet : 0)).toFixed(2) + 'x';
+        payEl.textContent = _fmtResNum(payout);
+        payEl.style.color = '#3ee08f';
+        btn1.textContent = opts.btn1 || 'Забрать';
+        btn2.style.display = opts.btn2 === null ? 'none' : '';
+        btn2.textContent = opts.btn2 || 'В инвентарь';
+        _drawResultRays(rays, true);
+    } else {
+        card.style.background = '#120d0d';
+        img.innerHTML = opts.emoji ? `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">💥</div>`;
+        multEl.style.display = '';
+        multEl.textContent = 'x0.00';
+        multEl.style.background = 'linear-gradient(180deg,#ff6b6b,#e63946)';
+        multEl.style.color = '#fff';
+        title.textContent = opts.title || 'Проигрыш';
+        title.style.color = '#ff5a6a';
+        name.textContent = opts.name || '';
+        amount.textContent = '−' + _fmtResNum(bet);
+        amount.style.color = '#ff5a6a';
+        sub.textContent = opts.sub || '';
+        betEl.textContent = _fmtResNum(bet);
+        xEl.textContent = '0.00x';
+        payEl.textContent = '0.00';
+        payEl.style.color = '#ff5a6a';
+        btn1.textContent = opts.btn1 || 'Продолжить';
+        btn2.style.display = 'none';
+        _drawResultRays(rays, false);
+    }
+
+    modal.style.display = 'flex';
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
+        Telegram.WebApp.HapticFeedback.notificationOccurred(win ? 'success' : 'error');
+    }
+
+    const close = () => {
+        modal.style.display = 'none';
+        if (_resRaysRaf) { cancelAnimationFrame(_resRaysRaf); _resRaysRaf = null; }
+    };
+    btn1.onclick = () => { if (opts.onBtn1) opts.onBtn1(); close(); };
+    btn2.onclick = () => { if (opts.onBtn2) opts.onBtn2(); close(); };
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+}

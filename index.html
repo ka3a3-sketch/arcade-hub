@@ -430,21 +430,21 @@
 
         /* ===== MINES (design from mines.html) ===== */
         #screen-mines {
-    --bg:#060a1c; --p1:#0e1534; --p2:#141c45; --line:rgba(130,160,255,.16);
-    --tx:#eef2ff; --mut:#8996cc; --blue:#4a8bff; --gold:#ffc83d; --ok:#2ee59d; --bad:#ff4d6a;
-    background: radial-gradient(120% 55% at 50% -8%, #1e2c82 0%, rgba(30,44,130,0) 62%),
-                radial-gradient(70% 40% at 100% 100%, rgba(130,40,170,.22), transparent),
-                #060a1c;
-    color: var(--tx);
-    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    font-feature-settings: "tnum";
-    padding: max(env(safe-area-inset-top),12px) 14px 80px;
-    position: relative;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-}
+            --bg:#060a1c; --p1:#0e1534; --p2:#141c45; --line:rgba(130,160,255,.16);
+            --tx:#eef2ff; --mut:#8996cc; --blue:#4a8bff; --gold:#ffc83d; --ok:#2ee59d; --bad:#ff4d6a;
+            background: radial-gradient(120% 55% at 50% -8%, #1e2c82 0%, rgba(30,44,130,0) 62%),
+                        radial-gradient(70% 40% at 100% 100%, rgba(130,40,170,.22), transparent),
+                        #060a1c;
+            color: var(--tx);
+            font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+            font-feature-settings: "tnum";
+            padding: max(env(safe-area-inset-top),12px) 14px 80px;
+            position: relative;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
         #screen-mines.shake { animation: mines-shake .5s; }
         @keyframes mines-shake { 10%,90%{transform:translate(-2px,1px)} 20%,80%{transform:translate(4px,-2px)} 30%,50%,70%{transform:translate(-7px,3px)} 40%,60%{transform:translate(7px,-3px)} }
 
@@ -547,6 +547,48 @@
         #screen-mines #actionBtn.busy, #screen-mines #actionBtn:disabled { background:linear-gradient(180deg,#3a4270,#262d58)!important; color:#8e99d0; box-shadow:0 5px 0 #151a3a; animation:none; }
         #screen-mines .cb { display:flex; justify-content:space-between; font-size:12px; color:var(--mut); font-weight:700; }
         #screen-mines .cb b { color:#9ee9ff; }
+
+        /* ===== TASKS (design) ===== */
+        #screen-tasks { padding-bottom: 90px; }
+        #screen-tasks .task-section-label { font-size:15px; font-weight:800; color:#fff; margin:18px 0 10px 4px; letter-spacing:-.2px; }
+        #screen-tasks .task-card { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); border-radius:18px; padding:14px 14px 12px; display:flex; flex-direction:column; gap:10px; }
+        #screen-tasks .task-card + .task-card { margin-top:10px; }
+        #screen-tasks .task-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        #screen-tasks .task-left { display:flex; flex-direction:column; gap:3px; min-width:0; }
+        #screen-tasks .task-name { font-size:15px; font-weight:800; color:#fff; line-height:1.25; }
+        #screen-tasks .task-reward { font-size:13px; font-weight:800; color:#3ee08f; display:flex; align-items:center; gap:4px; }
+        #screen-tasks .task-reward:after { content:"◆"; font-size:11px; color:#5cc8ff; }
+        #screen-tasks .task-actions { display:flex; gap:8px; flex-shrink:0; }
+        #screen-tasks .task-btn { height:38px; padding:0 16px; border-radius:12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; white-space:nowrap; }
+        #screen-tasks .task-btn.open { background:rgba(255,255,255,.06); }
+        #screen-tasks .task-btn.claim { background:#fff; color:#111; border-color:#fff; }
+        #screen-tasks .task-btn.claim:disabled { background:rgba(255,255,255,.08); color:#8a8378; border-color:rgba(255,255,255,.08); }
+        #screen-tasks .task-btn:active { transform:scale(.96); }
+        #screen-tasks .task-progress { width:100%; height:6px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
+        #screen-tasks .task-progress i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#3ee08f,#5cc8ff); transition:width .35s; }
+        #screen-tasks .task-progress-text { font-size:11px; color:#8a8378; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+
+        /* ===== UNIVERSAL RESULT MODAL ===== */
+        #resultModal { display:none; position:fixed; inset:0; z-index:10003; background:rgba(4,6,14,.92); backdrop-filter:blur(14px); justify-content:center; align-items:center; padding:16px; }
+        #resultCard { position:relative; width:100%; max-width:400px; max-height:92vh; overflow:hidden; background:#14110d; border:1px solid rgba(255,255,255,.08); border-radius:28px; box-shadow:0 24px 80px rgba(0,0,0,.75); animation:resultIn .35s cubic-bezier(.2,.9,.3,1.2); }
+        #resultRays { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+        #resultBody { position:relative; z-index:2; padding:22px 20px 18px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+        #resultImg { width:190px; height:190px; display:flex; align-items:center; justify-content:center; margin-bottom:4px; filter:drop-shadow(0 12px 24px rgba(0,0,0,.6)); animation:resultImg 3.2s ease-in-out infinite; }
+        #resultMult { margin-top:2px; padding:7px 18px; border-radius:999px; font-weight:900; font-size:22px; letter-spacing:-.02em; background:linear-gradient(180deg,#ffd76a,#f5a623); color:#2a1800; box-shadow:0 6px 18px rgba(245,166,35,.45), inset 0 1px 0 rgba(255,255,255,.55); }
+        #resultTitle { margin-top:14px; font-size:26px; font-weight:900; letter-spacing:-.02em; color:#ffb347; }
+        #resultName { margin-top:4px; font-size:13px; color:#9a938a; font-weight:600; }
+        #resultAmount { margin-top:12px; font-size:46px; font-weight:900; letter-spacing:-.03em; line-height:1; color:#3ee08f; }
+        #resultSub { margin-top:6px; font-size:12px; color:#8a8378; font-weight:600; }
+        #resultStats { width:100%; margin-top:22px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:14px 8px; }
+        #resultStats > div { display:flex; flex-direction:column; align-items:center; gap:4px; }
+        #resultStats > div + div { border-left:1px solid rgba(255,255,255,.07); }
+        #resultStats span { font-size:11px; color:#8a8378; font-weight:700; }
+        #resultStats b { font-size:16px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
+        #resultPayout { color:#3ee08f; }
+        #resultBtn1 { margin-top:18px; width:100%; height:54px; border:0; border-radius:18px; font:inherit; font-size:16px; font-weight:900; cursor:pointer; background:#fff; color:#111; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+        #resultBtn2 { margin-top:10px; width:100%; height:54px; border:0; border-radius:18px; font:inherit; font-size:16px; font-weight:900; cursor:pointer; background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.1); }
+        @keyframes resultIn { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }
+        @keyframes resultImg { 50% { transform:translateY(-6px); } }
     </style>
 </head>
 <body>
@@ -1027,6 +1069,28 @@
         </div>
     </div>
 
+    <!-- ===== UNIVERSAL RESULT MODAL ===== -->
+    <div id="resultModal">
+        <div id="resultCard">
+            <canvas id="resultRays"></canvas>
+            <div id="resultBody">
+                <div id="resultImg"></div>
+                <div id="resultMult">x0.00</div>
+                <div id="resultTitle">Крупный выигрыш!</div>
+                <div id="resultName">—</div>
+                <div id="resultAmount">+0.00</div>
+                <div id="resultSub">Подарок в инвентаре</div>
+                <div id="resultStats">
+                    <div><span>Ставка</span><b id="resultBet">0.00</b></div>
+                    <div><span>Икс</span><b id="resultX">0.00x</b></div>
+                    <div><span>Выплата</span><b id="resultPayout">0.00</b></div>
+                </div>
+                <button id="resultBtn1">Забрать</button>
+                <button id="resultBtn2">В инвентарь</button>
+            </div>
+        </div>
+    </div>
+
     <div class="nav-bar">
         <button class="nav-item active" onclick="switchNav('games', this)">
             <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5S19.33 11 18.5 11z"/></svg>
@@ -1067,6 +1131,6 @@
     } catch(e){}
     </script>
 
-    <script type="module" src="main.js?v=11"></script>
+    <script type="module" src="main.js?v=12"></script>
 </body>
 </html>

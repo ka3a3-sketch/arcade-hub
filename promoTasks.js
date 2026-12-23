@@ -1,4 +1,4 @@
-// js/promoTasks.js
+// --- START OF FILE promoTasks.js ---
 import * as core from './core.js';
 
 function escapeHtml(str) {
@@ -23,7 +23,21 @@ export async function renderTasksScreen() {
         container.innerHTML = '<div style="text-align:center; color:#8E9299; padding:24px; font-size:14px;">Пока нет заданий</div>';
         return;
     }
-    container.innerHTML = tasks.map(renderTaskCard).join('');
+
+    const isWeekly = (t) => t.task_type === 'weekly' || t.task_type === 'deposit';
+    const special = tasks.filter(t => !isWeekly(t));
+    const weekly = tasks.filter(t => isWeekly(t));
+
+    let html = '';
+    if (special.length) {
+        html += `<div class="task-section-label">Особые</div>`;
+        html += special.map(renderTaskCard).join('');
+    }
+    if (weekly.length) {
+        html += `<div class="task-section-label">Недельные</div>`;
+        html += weekly.map(renderTaskCard).join('');
+    }
+    container.innerHTML = html;
 }
 
 function renderTaskCard(t) {
@@ -31,41 +45,53 @@ function renderTaskCard(t) {
     const hasLink = !!t.link;
     const clicked = !!t.clicked;
     const canClaim = !!t.can_claim;
+    const isWeekly = t.task_type === 'weekly' || t.task_type === 'deposit';
 
-    let linkHtml = '';
+    let openBtn = '';
     if (hasLink && !completed) {
-        if (clicked) {
-            linkHtml = `<button onclick="openTaskLink('${escapeHtml(t.link)}', ${t.id})" style="flex:1; padding:12px 14px; border:1px solid rgba(123,97,255,.25); background:rgba(123,97,255,.08); color:#A78BFA; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit;">✓ Открыть снова</button>`;
-        } else {
-            linkHtml = `<button onclick="openTaskLink('${escapeHtml(t.link)}', ${t.id})" style="flex:1; padding:12px 14px; border:none; background:#7B61FF; color:#fff; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit;">Открыть</button>`;
-        }
+        openBtn = `<button class="task-btn open" onclick="openTaskLink('${escapeHtml(t.link)}', ${t.id})">Открыть</button>`;
     }
 
-    let claimHtml;
+    let claimBtn;
     if (completed) {
-        claimHtml = `<div style="flex:1; padding:12px 14px; border-radius:12px; background:rgba(16,185,129,.08); color:#10B981; font-weight:600; font-size:13px; text-align:center; border:1px solid rgba(16,185,129,.2);">Выполнено</div>`;
+        claimBtn = `<button class="task-btn claim" disabled>Получено</button>`;
     } else if (hasLink && !canClaim) {
-        const hint = clicked ? 'Подождите...' : 'Откройте ссылку';
-        claimHtml = `<div style="flex:1; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.03); color:#5A6070; font-weight:600; font-size:12px; text-align:center; border:1px solid rgba(255,255,255,.05);">${hint}</div>`;
+        claimBtn = `<button class="task-btn claim" disabled>${clicked ? 'Подождите...' : 'Забрать'}</button>`;
     } else {
-        claimHtml = `<button onclick="claimTask(${t.id})" style="flex:1; padding:12px 14px; border:none; background:#10B981; color:#fff; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; font-family:inherit;">+${t.reward} GRAM</button>`;
+        claimBtn = `<button class="task-btn claim" onclick="claimTask(${t.id})">Забрать</button>`;
     }
 
-    return `<div style="background:#15171E; border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:16px;">
-        <div style="font-weight:600; font-size:15px; color:#fff; margin-bottom:4px;">${escapeHtml(t.title)}</div>
-        <div style="font-size:13px; color:#8E9299; margin-bottom:12px; line-height:1.4;">${escapeHtml(t.description || '')}</div>
-        <div style="display:flex; gap:8px;">
-            ${linkHtml}${claimHtml}
+    let progress = '';
+    if (isWeekly) {
+        const pct = Math.max(0, Math.min(100, Number(t.progress_pct || 0)));
+        const text = t.progress_text || '0,00 / 10,00 TON';
+        progress = `
+            <div class="task-progress"><i style="width:${pct}%"></i></div>
+            <div class="task-progress-text">${escapeHtml(text)}</div>`;
+    }
+
+    const rewardStr = (+t.reward).toFixed(2).replace('.', ',');
+
+    return `
+    <div class="task-card">
+        <div class="task-row">
+            <div class="task-left">
+                <div class="task-name">${escapeHtml(t.title)}</div>
+                <div class="task-reward">+${rewardStr}</div>
+            </div>
+            <div class="task-actions">
+                ${openBtn}
+                ${claimBtn}
+            </div>
         </div>
+        ${progress}
     </div>`;
 }
 
 window.openTaskLink = async function(link, taskId) {
     try {
         const res = await core.apiCall('/api/tasks/click', { task_id: taskId });
-        if (res && res.error) {
-            core.showToast(res.error, false);
-        }
+        if (res && res.error) core.showToast(res.error, false);
     } catch (e) { console.log(e); }
     try {
         const tg = window.Telegram && window.Telegram.WebApp;
@@ -73,7 +99,6 @@ window.openTaskLink = async function(link, taskId) {
         else if (tg && tg.openLink) tg.openLink(link);
         else window.open(link, '_blank');
     } catch (e) { console.log(e); }
-    // Обновим через 6 секунд — чтобы кнопка "Забрать" активировалась
     setTimeout(() => { renderTasksScreen(); }, 6000);
 };
 

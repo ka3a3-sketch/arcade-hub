@@ -1,6 +1,6 @@
 // --- START OF FILE mines.js ---
 
-import { tg, score, updateBalance, addCashback, isDemoMode, showToast, apiCall } from './core.js';
+import { tg, score, updateBalance, addCashback, isDemoMode, showToast, apiCall, showResult } from './core.js';
 
 let gridSize = 25, minesGameStarted = false, minesGameOver = false;
 let currentBet = 0.25, mineCount = 3, currentMultiplier = 1.0;
@@ -219,9 +219,7 @@ function resetUI() {
     }
 }
 
-/* =====================================================================
-   ДИЗАЙН-СЛОЙ (из mines.html) — работает поверх логики, читая DOM.
-   ===================================================================== */
+/* ===== ДИЗАЙН-СЛОЙ ===== */
 const GEMS = [['#2ee59d','46,229,157'],['#4aa8ff','74,168,255'],['#ff5a7a','255,90,122'],['#b46aff','180,106,255'],['#ffc83d','255,200,61'],['#3affe6','58,255,230']];
 const hx = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
 const mixc = (a,b,t) => { const A=hx(a),B=hx(b); return 'rgb(' + A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',') + ')'; };
@@ -237,7 +235,6 @@ function bombSVG(hit) {
       + '</svg>';
 }
 
-/* звук */
 let AUD = null, MUTE = false;
 document.addEventListener('pointerdown', () => { if (!AUD) try { AUD = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} });
 function tone(f, d=.1, v=.05, ty='sine', w=0, f2) {
@@ -260,7 +257,6 @@ function boom() {
 const sndBtn = document.getElementById('mines-snd');
 if (sndBtn) sndBtn.onclick = () => { MUTE = !MUTE; const w = document.getElementById('mines-w'); if (w) w.style.display = MUTE ? 'none' : ''; };
 
-/* частицы */
 const fxc = document.getElementById('fx');
 const fxx = fxc ? fxc.getContext('2d') : null;
 const board = document.getElementById('board');
@@ -311,7 +307,6 @@ const center = c => {
     return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2];
 };
 
-/* наблюдатель за клетками */
 let streak = 0, boardShown = false;
 function scan() {
     if (!gridEl) return;
@@ -365,7 +360,6 @@ function scan() {
 }
 if (gridEl) new MutationObserver(scan).observe(gridEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-waiting'] });
 
-/* HUD */
 const total = () => 25 - (parseInt(minesInput.value) || 3);
 function Cn(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; }
 function mult(m, k) { return k === 0 ? .8 : Math.round(.97 * Cn(25, k) / Cn(25 - m, k) * 100) / 100; }
@@ -410,7 +404,6 @@ if (actionBtn) new MutationObserver(() => {
     if (!minesGameStarted) boardShown = false;
 }).observe(actionBtn, { childList: true, subtree: true, characterData: true });
 
-/* конец раунда */
 function banner(t, s, c) {
     const b = document.getElementById('banner'); if (!b) return;
     b.querySelector('b').textContent = t;
@@ -439,10 +432,20 @@ window.addEventListener('mines:end', e => {
         if (minesMultiplierEl) minesMultiplierEl.classList.add('dead');
         if (minesWinAmountEl) minesWinAmountEl.classList.add('dead');
     }
+    showResult({
+        win: d.win,
+        bet: d.bet,
+        mult: d.mult,
+        payout: d.amount,
+        name: d.win ? 'МИНЫ' : '',
+        emoji: d.win ? '💎' : '💣',
+        sub: d.win ? 'Выигрыш зачислен на баланс' : '',
+        btn1: d.win ? 'Забрать' : 'Продолжить',
+        btn2: null
+    });
 });
 function fmt(n) { return (+n).toFixed(2); }
 
-/* поля ввода */
 document.querySelectorAll('#mchips .chip').forEach(b => b.onclick = () => {
     if (minesGameStarted) return;
     minesInput.value = b.dataset.m; riskUI();
@@ -450,7 +453,6 @@ document.querySelectorAll('#mchips .chip').forEach(b => b.onclick = () => {
 if (minesInput) minesInput.addEventListener('input', riskUI);
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.chip')) tone(600, .04, .03, 'triangle'); });
 
-/* init */
 if (actionBtn) actionBtn.onclick = startGame;
 initGrid();
 riskUI();

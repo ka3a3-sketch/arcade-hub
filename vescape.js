@@ -1,5 +1,6 @@
-// vescape.js — V.ESCAPE (crash-style escape game)
+// --- START OF FILE vescape.js ---
 import * as core from './core.js';
+import { showResult } from './core.js';
 
 const $ = id => document.getElementById(id);
 let cv, ctx, W, H, FY, RX, SC = 1;
@@ -103,6 +104,31 @@ function banner(a, b, c, m, pay) {
         h.textContent = fmt(crash) + 'x'; hist.prepend(h);
         while (hist.children.length > 7) hist.lastChild.remove();
     }
+    // Модалка результата
+    if (pay > 0) {
+        showResult({
+            win: true,
+            bet: bet,
+            mult: m,
+            payout: pay,
+            name: 'CRASH · V.ESCAPE',
+            emoji: '🏃',
+            sub: 'Побег удался',
+            btn1: 'Забрать',
+            btn2: null
+        });
+    } else {
+        showResult({
+            win: false,
+            bet: bet,
+            mult: 0,
+            payout: 0,
+            emoji: '💥',
+            title: a === 'ПОЙМАН' ? 'Пойман' : 'Авария',
+            name: 'CRASH · V.ESCAPE',
+            btn1: 'Продолжить'
+        });
+    }
 }
 
 function lockUI() {
@@ -157,7 +183,7 @@ async function cash(at) {
     banner('ПОБЕГ УДАЛСЯ', 'x' + fmt(m) + '  →  +' + fmt(res.win_amount) + ' GRAM', '#2ee59d', m, res.win_amount);
 }
 
-// ===== РИСОВКА (портирована из исходника) =====
+/* ===== РИСОВКА ===== */
 function bld(x, w, h, i, col, sc, rim, wins) {
     const top = FY - h; ctx.fillStyle = col; ctx.fillRect(x, top, w, h + 4);
     const ty = hh(i, 5);
@@ -485,7 +511,6 @@ function step(d) {
     for (const r of rain) { r.x -= (5 + spd * 0.35) * d; r.y += r.s * d; if (r.y > H || r.x < -30) { r.x = rnd(0, W + 100); r.y = rnd(-40, 0); } }
     shake *= 0.9; flash *= 0.92; if (glitch > 0) glitch -= d; if (fade > 0) fade = Math.max(0, fade - 0.05 * d);
 
-    // HUD
     const xvEl = $('ve-xv'), wvEl = $('ve-wv'), goEl = $('ve-go');
     let shown;
     if (phase === 'idle') shown = 1;
@@ -529,7 +554,6 @@ export function resetVescapeVisuals() {
     }
     layout();
     if (!engineRunning) { engineRunning = true; requestAnimationFrame(loop); }
-    // UI handlers
     const betEl = $('ve-bet');
     if (betEl) betEl.textContent = bet.toFixed(1);
     const axEl = $('ve-ax');

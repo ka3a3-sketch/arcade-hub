@@ -1,13 +1,14 @@
-// dice.js — Dice V.1 (threshold) + V.2 (evenodd/half/exact) + Ladder
+// --- START OF FILE dice.js ---
 import * as core from './core.js';
+import { showResult } from './core.js';
 
 const $ = id => document.getElementById(id);
 
-let currentMode = 'v1'; // v1 | v2
+let currentMode = 'v1';
 let v2BetType = 'evenodd';
 let v2Value = 'even';
 let v2LadderChoice = 'even';
-let ladderState = null; // { bet, mult, safe_used, round }
+let ladderState = null;
 
 const EDGE = 0.94;
 const LADDER_STEP = 1.88;
@@ -16,7 +17,6 @@ const fmt = n => Number(n).toFixed(2);
 const hap = (k = 'light') => { try { window.Telegram.WebApp.HapticFeedback.impactOccurred(k); } catch (e) {} };
 const toast = (t, ok = false) => core.showToast(t, ok);
 
-// ===== V.1 (threshold) =====
 function v1Stats() {
     const t = +$('dice-threshold').value;
     const c = (100 - t) / 100;
@@ -109,10 +109,7 @@ async function sendV1(s) {
     });
     const btn = $('dice-play'); if (btn) { btn.disabled = false; btn.textContent = 'ИГРАТЬ'; }
 
-    if (res && res.error) {
-        toast(res.error);
-        return;
-    }
+    if (res && res.error) { toast(res.error); return; }
 
     core.updateBalance(res.new_balance);
 
@@ -123,7 +120,6 @@ async function sendV1(s) {
     }
     setV1ResultMarker(res.roll, { active: true, state: res.is_win ? 'win' : 'loss' });
 
-    // Линия между порогом и результатом
     const dist = $('dice-distance');
     if (dist) {
         const lo = Math.min(res.roll, res.threshold);
@@ -154,11 +150,21 @@ async function sendV1(s) {
     }
     addHistory(fmt(res.roll), res.is_win ? 'win' : 'loss');
     hap(res.is_win ? 'medium' : 'light');
-
     updateV1UI();
+
+    showResult({
+        win: res.is_win,
+        bet: s.b,
+        mult: res.multiplier,
+        payout: res.payout,
+        name: 'DICE V.1',
+        emoji: '🎲',
+        sub: res.is_win ? 'Выигрыш зачислен на баланс' : '',
+        btn1: res.is_win ? 'Забрать' : 'Продолжить',
+        btn2: null
+    });
 }
 
-// ===== V.2 (cube) =====
 const CUBE_ROTATIONS = {
     1: 'rotateX(0deg) rotateY(0deg)',
     2: 'rotateX(0deg) rotateY(-90deg)',
@@ -193,7 +199,7 @@ function rollCube(result, cb) {
 function renderV2Bar() {
     const clip = $('dice-v2-clip');
     if (!clip) return;
-    if (clip.children.length === 6) return; // уже построен
+    if (clip.children.length === 6) return;
     clip.innerHTML = '';
     for (let i = 1; i <= 6; i++) {
         const seg = document.createElement('div');
@@ -346,7 +352,6 @@ function updateLadderUI() {
         const btnCash = $('dice-ladder-cash'); if (btnCash) btnCash.style.display = 'none';
     }
 
-    // Обновить payout внизу
     if (currentMode === 'v2') {
         const b = Math.max(0, +$('dice-bet').value || 0);
         let mult = 1.88;
@@ -384,7 +389,6 @@ async function playV2() {
 
     if (v2BetType === 'ladder') {
         if (!ladderState) {
-            // старт лестницы
             const res = await core.apiCall('/api/dice/ladder/start', {
                 bet: b, choice: v2LadderChoice, is_demo: core.isDemoMode
             });
@@ -397,7 +401,6 @@ async function playV2() {
             ladderState = { bet: b, mult: res.mult, safe_used: false, round: 0 };
             updateLadderUI();
         }
-        // шаг
         const stepRes = await core.apiCall('/api/dice/ladder/step', {});
         if (stepRes && stepRes.error) {
             if (btn) { btn.disabled = false; btn.textContent = 'ИГРАТЬ'; }
@@ -431,7 +434,6 @@ async function playV2() {
                 addHistory(String(n), 'win');
                 hap('heavy');
             } else {
-                // lost
                 ladderState = null;
                 core.updateBalance(stepRes.new_balance);
                 const resEl = $('dice-v2-result');
@@ -441,6 +443,16 @@ async function playV2() {
                 toast('Проигрыш! Потеряно ' + fmt(stepRes.lost) + ' GRAM');
                 addHistory(String(n), 'loss');
                 hap('heavy');
+                showResult({
+                    win: false,
+                    bet: stepRes.lost,
+                    mult: 0,
+                    payout: 0,
+                    emoji: '🎲',
+                    title: 'Проигрыш',
+                    name: 'DICE V.2 LADDER',
+                    btn1: 'Продолжить'
+                });
             }
             updateLadderUI();
             updateV2UI();
@@ -449,7 +461,6 @@ async function playV2() {
         return;
     }
 
-    // evenodd / half / exact
     const res = await core.apiCall('/api/dice/play', {
         mode: 'v2', bet_type: v2BetType, value: v2Value,
         bet: b, is_demo: core.isDemoMode
@@ -474,6 +485,18 @@ async function playV2() {
         toast(res.is_win ? 'Выплата ' + fmt(res.payout) + ' GRAM' : 'Потеряно ' + fmt(b) + ' GRAM', res.is_win);
         hap(res.is_win ? 'medium' : 'light');
         if (btn) { btn.disabled = false; btn.textContent = 'ИГРАТЬ'; }
+
+        showResult({
+            win: res.is_win,
+            bet: b,
+            mult: res.multiplier,
+            payout: res.payout,
+            name: 'DICE V.2',
+            emoji: '🎲',
+            sub: res.is_win ? 'Выигрыш зачислен на баланс' : '',
+            btn1: res.is_win ? 'Забрать' : 'Продолжить',
+            btn2: null
+        });
     });
 }
 
@@ -483,14 +506,27 @@ async function cashoutLadder() {
     if (res && res.error) { toast(res.error); return; }
     core.updateBalance(res.new_balance);
     toast('Забрано ' + fmt(res.payout) + ' GRAM', true);
+    const bet = ladderState.bet;
+    const mult = ladderState.mult / LADDER_STEP;
     ladderState = null;
     const st = $('dice-v2-status');
     if (st) st.innerHTML = '<b style="color:#10B981">Забрано ' + fmt(res.payout) + ' GRAM</b>';
     updateLadderUI();
     updateV2UI();
+
+    showResult({
+        win: true,
+        bet: bet,
+        mult: mult,
+        payout: res.payout,
+        name: 'DICE V.2 LADDER',
+        emoji: '🎲',
+        sub: 'Выигрыш зачислен на баланс',
+        btn1: 'Забрать',
+        btn2: null
+    });
 }
 
-// ===== Переключение режимов V.1 / V.2 =====
 function setMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.dice-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
@@ -504,17 +540,12 @@ function setMode(mode) {
     else updateV2UI();
 }
 
-// ===== Публичная инициализация =====
 export function resetDiceVisuals() {
-    // Если элементов нет — выходим (экран не загружен)
     if (!$('dice-threshold')) return;
-
-    // Инициализация
     renderV2Bar();
     renderV2ValueChoices();
     paintV2Zones();
 
-    // Бинды
     const thr = $('dice-threshold');
     if (thr) thr.oninput = updateV1UI;
 
@@ -546,7 +577,7 @@ export function resetDiceVisuals() {
 
     document.querySelectorAll('.dice-bet-type-btn').forEach(btn => {
         btn.onclick = () => {
-            if (ladderState) return; // нельзя менять тип в активной лестнице
+            if (ladderState) return;
             v2BetType = btn.dataset.betType;
             document.querySelectorAll('.dice-bet-type-btn').forEach(b => b.classList.remove('sel'));
             btn.classList.add('sel');
@@ -569,7 +600,6 @@ export function resetDiceVisuals() {
     const btnCash = $('dice-ladder-cash');
     if (btnCash) btnCash.onclick = cashoutLadder;
 
-    // Начальное состояние
     clearResultUI();
     clearResultUIv2();
     updateV1UI();

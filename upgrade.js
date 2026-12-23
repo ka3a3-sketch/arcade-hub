@@ -1,16 +1,15 @@
 // --- START OF FILE upgrade.js ---
-import { score, isDemoMode, updateBalance, showToast, apiCall, tg } from './core.js';
+import { score, isDemoMode, updateBalance, showToast, apiCall, tg, showResult } from './core.js';
 
 const $ = id => document.getElementById(id);
 const CONFIG = { sellRate: 1, minChance: 0.005, maxChance: 0.95, minStake: 0.1, spinMs: 6200, turns: 6 };
 const haptic = (k, t) => { try { tg?.HapticFeedback?.[k]?.(t); } catch (e) {} };
 
-// ===== ПОДАРКИ (цены подтягиваются с сервера /api/giftwheel/prices) =====
 const IMG = s => "https://fragment.com/file/gifts/" + s + "/original.webp";
 const IMG_FALLBACK = s => "https://fragment.com//file/gifts/" + s + "/thumb.webp";
 const gimg = g => '<img src="' + IMG(g.slug) + '" alt="" loading="lazy" onerror="if(this.src.indexOf(\'thumb.webp\')<0){this.src=\'' + IMG_FALLBACK(g.slug) + '\'}else{this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'🎁\'}))}">';
 
-let GIFTS = [];   // заполняется из /api/giftwheel/prices
+let GIFTS = [];
 
 const S = { stake: 1, target: null, spinning: false, last: null, balance: 0, inited: false };
 const r2 = x => Math.round(x * 100) / 100, f2 = x => r2(x).toFixed(2);
@@ -46,10 +45,8 @@ function resetView(instant) {
 }
 const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), ease = t => 1 - Math.pow(1 - t, 4);
 
-// ===== АНИМАЦИЯ (с учётом fast-mode: скорость × 2.2) =====
 function animate(finalAngle) {
     const total = 360 * CONFIG.turns + finalAngle;
-    // Fast-spin: при включённом режиме длительность делится на 2.2 (скорость × 2.2)
     const spinMs = CONFIG.spinMs / (window.upgFastMode ? 2.2 : 1);
     return new Promise(res => {
         const t0 = performance.now(); let prev = 0; wheel.style.transition = "none";
@@ -116,11 +113,32 @@ async function start() {
         svg.classList.add("won"); setCenter(g, "won"); burst(g.color);
         $("upg-chance").className = "chance win"; $("upg-chance").textContent = "Победа!";
         $("upg-sub").innerHTML = '<b>' + g.name + '</b> в инвентаре бота';
+        showResult({
+            win: true,
+            bet: stake,
+            mult: g.price / stake,
+            payout: res.win_amount || res.payout || g.price * 0.9,
+            name: g.name,
+            gift: { img: IMG(g.slug) },
+            sub: 'Подарок в инвентаре',
+            btn1: 'Забрать',
+            btn2: 'В инвентарь',
+            onBtn2: () => { if (window.openScreen) window.openScreen('inventory'); }
+        });
     } else {
         haptic("notificationOccurred", "error");
         svg.classList.add("lost"); setCenter(g, "lost");
         $("upg-chance").className = "chance lose"; $("upg-chance").textContent = "Мимо";
         $("upg-sub").innerHTML = 'Ставка ' + f2(stake) + ' сгорела';
+        showResult({
+            win: false,
+            bet: stake,
+            mult: 0,
+            payout: 0,
+            emoji: '💥',
+            title: 'Проигрыш',
+            btn1: 'Продолжить'
+        });
     }
     if (S.stake > S.balance) S.stake = Math.max(CONFIG.minStake, r2(S.balance));
     $("upg-stake").value = f2(S.stake); render();
@@ -133,7 +151,6 @@ async function loadPrices() {
     if (prices.length) {
         GIFTS = prices.map(p => ({ name: p.name, slug: p.slug, price: p.price, color: giftColor(p.price) }));
     } else {
-        // fallback, если сервер не ответил
         GIFTS = [
             ["Big Year","bigyear",5],["Ice Cream","icecream",5],["Candy Cane","candycane",5],["Homemade Cake","homemadecake",6],
             ["Stellar Rocket","stellarrocket",6],["Lush Bouquet","lushbouquet",7],["Santa Hat","santahat",7],["Berry Box","berrybox",10],
@@ -160,7 +177,6 @@ export function resetUpgradeVisuals() {
     if (!S.inited) {
         loadPrices().then(() => { S.inited = true; doRender(); });
     } else {
-        // обновляем цены при каждом заходе (лёгкий запрос)
         loadPrices().then(() => { doRender(); });
     }
 }
