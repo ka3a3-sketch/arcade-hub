@@ -645,6 +645,40 @@
         .case-history-name { font-size:13px; font-weight:700; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .case-history-meta { font-size:11px; color:#6c7686; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .case-history-price { font-size:12px; font-weight:800; color:#7fd0ff; font-variant-numeric:tabular-nums; flex-shrink:0; }
+        /* ===== CASES: расширение (перекрывает базовое .screen max-width) ===== */
+        #screen-cases { max-width: 100%; padding-left: 0; padding-right: 0; }
+        #screen-cases .cases-head { padding: 0 4px; }
+        @media(min-width: 600px) { #screen-cases .cases-head { padding: 0 16px; } }
+
+        #screen-cases .cases-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media(min-width: 480px) { #screen-cases .cases-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+        @media(min-width: 720px) { #screen-cases .cases-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+        @media(min-width: 960px) { #screen-cases .cases-grid { grid-template-columns: repeat(5, 1fr); } }
+
+        .case-card { min-height: 200px; padding: 18px 12px 14px; gap: 10px; }
+        .case-card .chest { max-width: 130px; }
+        .case-card .case-name { font-size: 10px; min-height: 26px; }
+
+        #casesHistory { max-width: 860px; margin-left: auto; margin-right: auto; width: 100%; }
+        /* ===== CASES: PROMO ===== */
+        .case-card .badge.promo {
+        position: absolute; top: 8px; right: 8px; z-index: 2;
+        background: linear-gradient(180deg, #a78bfa, #7c3aed);
+        color: #fff; font-size: 9px; font-weight: 900;
+        padding: 4px 9px; border-radius: 7px; letter-spacing: .06em;
+        box-shadow: 0 4px 12px rgba(124,58,237,.4);
+        }
+        .case-card.promo { border-color: rgba(167,139,250,.5); }
+        .case-conditions {
+        display: flex; flex-direction: column; gap: 6px;
+        margin: 8px 0 12px; padding: 10px 12px;
+        background: rgba(124,58,237,.08);
+        border: 1px solid rgba(167,139,250,.25);
+        border-radius: 12px; font-size: 12px;
+        }
+        .case-cond { display: flex; justify-content: space-between; align-items: center; color: #cbd5e1; }
+        .case-cond.ok { color: #10B981; }
+        .case-cond b { font-weight: 800; font-variant-numeric: tabular-nums; }
     </style>
 </head>
 <body>
