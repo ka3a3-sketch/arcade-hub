@@ -61,7 +61,7 @@ export async function apiCall(endpoint, payload = null, method = 'POST') {
     }
 }
 
-/* ===== MOCK (оставлен как был) ===== */
+/* ===== MOCK ===== */
 const MOCK_PLINKO_HT = {
     8: { low: [5.6, 2.1, 1.1, 1, .5], med: [13, 3, 1.3, .7, .4], high: [29, 4, 1.5, .3, .2] },
     10: { low: [8.9, 3, 1.4, 1.1, 1, .5], med: [22, 5, 2, 1.4, .6, .4], high: [76, 10, 3, .9, .3, .2] },
@@ -81,6 +81,42 @@ function _mockPlinkoTable(rows, risk) {
 }
 const MOCK_SELL_RATE = 0.90;
 
+// Мок-кейсы (только для MOCK_MODE — локальная разработка без Telegram)
+const MOCK_CASES = [
+    { id: "free", name: "Free Case", price: 0, chest: "free", bg: "linear-gradient(160deg,#1e2a4a,#070a0f)",
+      prizes: [
+          { type: "ton", name: "0.01 GRAM", price: 0.01, chance: 70, img: null },
+          { type: "ton", name: "0.05 GRAM", price: 0.05, chance: 25, img: null },
+          { type: "ton", name: "0.2 GRAM", price: 0.2, chance: 4.5, img: null },
+          { type: "nft", slug: "toybear", name: "Toy Bear", price: 37, chance: 0.25, img: "https://fragment.com/file/gifts/toybear/original.webp" },
+          { type: "nft", slug: "eternalrose", name: "Eternal Rose", price: 36, chance: 0.15, img: "https://fragment.com/file/gifts/eternalrose/original.webp" },
+          { type: "nft", slug: "santahat", name: "Santa Hat", price: 10, chance: 0.1, img: "https://fragment.com/file/gifts/santahat/original.webp" },
+      ]},
+    { id: "stone", name: "Stone Case", price: 0.5, chest: "stone", bg: "linear-gradient(160deg,#2a2f3a,#070a0f)",
+      prizes: [
+          { type: "ton", name: "0.1 GRAM", price: 0.1, chance: 55, img: null },
+          { type: "ton", name: "0.5 GRAM", price: 0.5, chance: 36, img: null },
+          { type: "ton", name: "2 GRAM", price: 2, chance: 7.5, img: null },
+          { type: "nft", slug: "santahat", name: "Santa Hat", price: 10, chance: 0.7, img: "https://fragment.com/file/gifts/santahat/original.webp" },
+          { type: "nft", slug: "candycane", name: "Candy Cane", price: 8, chance: 0.5, img: "https://fragment.com/file/gifts/candycane/original.webp" },
+      ]},
+    { id: "gold", name: "Gold Case", price: 1, chest: "gold", bg: "linear-gradient(160deg,#3a2f12,#070a0f)",
+      prizes: [
+          { type: "ton", name: "0.3 GRAM", price: 0.3, chance: 54, img: null },
+          { type: "ton", name: "1 GRAM", price: 1, chance: 37, img: null },
+          { type: "ton", name: "5 GRAM", price: 5, chance: 7.5, img: null },
+          { type: "nft", slug: "bigyear", name: "Big Year", price: 8, chance: 0.7, img: "https://fragment.com/file/gifts/bigyear/original.webp" },
+          { type: "nft", slug: "homemadecake", name: "Homemade Cake", price: 9, chance: 0.3, img: "https://fragment.com/file/gifts/homemadecake/original.webp" },
+      ]},
+    { id: "legendary", name: "Legendary Case", price: 150, chest: "nether", bg: "linear-gradient(160deg,#3a1414,#070a0f)",
+      prizes: [
+          { type: "ton", name: "40 GRAM", price: 40, chance: 54, img: null },
+          { type: "ton", name: "150 GRAM", price: 150, chance: 37, img: null },
+          { type: "ton", name: "700 GRAM", price: 700, chance: 7.5, img: null },
+          { type: "nft", slug: "plushpepe", name: "Plush Pepe", price: 7001, chance: 0.1, img: "https://fragment.com/file/gifts/plushpepe/original.webp" },
+      ]},
+];
+
 function mockApi(endpoint, payload, method) {
     const st = mockLoad();
     if (st.balance === undefined) { st.balance = 100; st.demo_balance = 1000; st.inventory = st.inventory || []; mockSave(st); }
@@ -94,6 +130,7 @@ function mockApi(endpoint, payload, method) {
     if (st.refs_all === undefined) st.refs_all = 0;
     if (st.checks === undefined) st.checks = [];
     if (st.ladder === undefined) st.ladder = null;
+    if (st.caseHistory === undefined) st.caseHistory = [];
     const fail = (error) => ({ error });
     const isDemo = !!payload?.is_demo;
     const getBal = () => isDemo ? st.demo_balance : st.balance;
@@ -199,9 +236,7 @@ function mockApi(endpoint, payload, method) {
             total, link: `https://t.me/StarsPulserbot?start=check_${token}`
         });
     }
-    if (endpoint === '/api/checks/list') {
-        return Promise.resolve({ checks: st.checks || [] });
-    }
+    if (endpoint === '/api/checks/list') return Promise.resolve({ checks: st.checks || [] });
     if (endpoint === '/api/checks/cancel') {
         const id = payload?.id;
         st.checks = st.checks || [];
@@ -260,10 +295,7 @@ function mockApi(endpoint, payload, method) {
         const bet = Number(payload?.bet || 0);
         const choice = payload?.choice || 'even';
         if (getBal() < bet) return Promise.resolve(fail("Insufficient funds"));
-        if (st.ladder) {
-            setBal(getBal() + st.ladder.bet);
-            st.ladder = null;
-        }
+        if (st.ladder) { setBal(getBal() + st.ladder.bet); st.ladder = null; }
         setBal(getBal() - bet);
         if (!isDemo) st.total_wagered = (st.total_wagered || 0) + bet;
         st.ladder = { bet, mult: 1.88, choice, safe_used: false, round: 0, is_demo: isDemo };
@@ -361,8 +393,9 @@ function mockApi(endpoint, payload, method) {
         return Promise.resolve({ status: 'success', bits, slot, mult, payout, new_balance: getBal() });
     }
     if (endpoint === '/api/giftwheel/prices') {
-        const FALLBACK = { bigyear:5, icecream:5, candycane:5, homemadecake:6, stellarrocket:6, lushbouquet:7, santahat:7, berrybox:10, plushpepe:7000 };
-        return Promise.resolve({ prices: Object.keys(FALLBACK).map(s => ({ slug: s, name: s, price: FALLBACK[s] })) });
+        const FALLBACK = { bigyear:8, icecream:8, candycane:8, homemadecake:9, stellarrocket:9, lushbouquet:10, santahat:10, berrybox:12, hangingstar:13, crystalball:15, flyingbroom:15, lovepotion:17, trappedheart:19, skystilettos:21, cupidcharm:26, khabibspapakha:28, blingbinky:30, rarebird:31, electricskull:36, eternalrose:36, diamondring:37, toybear:37, genielamp:41, signetring:41, voodoodoll:44, nekohelmet:46, bondedring:46, swisswatch:66, gemsignet:73, minioscar:79, artisanbrick:86, westsidesign:129, lootbag:142, astralshard:148, mightyarm:151, heroichelmet:200, durovsglasses:230, preciouspeach:291, scaredcat:300, durovscap:471, resistancedog:801, heartlocket:1445, intelligencecup:3100, algorithmcup:3451, plushpepe:7001 };
+        const NAMES = { bigyear:"Big Year", icecream:"Ice Cream", candycane:"Candy Cane", homemadecake:"Homemade Cake", stellarrocket:"Stellar Rocket", lushbouquet:"Lush Bouquet", santahat:"Santa Hat", berrybox:"Berry Box", hangingstar:"Hanging Star", crystalball:"Crystal Ball", flyingbroom:"Flying Broom", lovepotion:"Love Potion", trappedheart:"Trapped Heart", skystilettos:"Sky Stilettos", cupidcharm:"Cupid Charm", khabibspapakha:"Khabib’s Papakha", blingbinky:"Bling Binky", rarebird:"Rare Bird", electricskull:"Electric Skull", eternalrose:"Eternal Rose", diamondring:"Diamond Ring", toybear:"Toy Bear", genielamp:"Genie Lamp", signetring:"Signet Ring", voodoodoll:"Voodoo Doll", nekohelmet:"Neko Helmet", bondedring:"Bonded Ring", swisswatch:"Swiss Watch", gemsignet:"Gem Signet", minioscar:"Mini Oscar", artisanbrick:"Artisan Brick", westsidesign:"Westside Sign", lootbag:"Loot Bag", astralshard:"Astral Shard", mightyarm:"Mighty Arm", heroichelmet:"Heroic Helmet", durovsglasses:"Durov’s Glasses", preciouspeach:"Precious Peach", scaredcat:"Scared Cat", durovscap:"Durov’s Cap", resistancedog:"Resistance Dog", heartlocket:"Heart Locket", intelligencecup:"Intelligence Cup", algorithmcup:"Algorithm Cup", plushpepe:"Plush Pepe" };
+        return Promise.resolve({ prices: Object.keys(FALLBACK).map(s => ({ slug: s, name: NAMES[s] || s, price: FALLBACK[s] })) });
     }
     if (endpoint === '/api/giftwheel/play') {
         const stake = Number(payload?.stake || 0), price = Number(payload?.price || 0);
@@ -432,9 +465,51 @@ function mockApi(endpoint, payload, method) {
         mockSave(st);
         return Promise.resolve({ status: 'success', reward: task.reward, new_balance: st.balance });
     }
+
+    // ===== CASES (MOCK) =====
+    if (endpoint === '/api/cases/list') {
+        return Promise.resolve({ cases: MOCK_CASES });
+    }
+    if (endpoint === '/api/cases/open') {
+        const cid = payload?.case_id;
+        const c = MOCK_CASES.find(x => x.id === cid);
+        if (!c) return Promise.resolve(fail('Кейс не найден'));
+        if (st.balance < (c.price || 0)) return Promise.resolve(fail('Недостаточно средств'));
+        if (c.price > 0) st.balance = Math.round((st.balance - c.price) * 100) / 100;
+        // нормализуем шансы
+        const total = c.prizes.reduce((s, p) => s + (p.chance || 0), 0) || 100;
+        let r = Math.random() * total, acc = 0, chosen = c.prizes[c.prizes.length - 1];
+        for (const p of c.prizes) { acc += (p.chance || 0); if (r < acc) { chosen = p; break; } }
+        let gift_id = null;
+        if (chosen.type === 'nft') {
+            st.inventory = st.inventory || [];
+            gift_id = Date.now() + Math.floor(Math.random() * 1000);
+            st.inventory.push({ uid: gift_id, slug: chosen.slug, name: chosen.name, price: chosen.price, is_demo: false });
+        } else {
+            st.balance = Math.round((st.balance + chosen.price) * 100) / 100;
+        }
+        st.caseHistory = st.caseHistory || [];
+        st.caseHistory.unshift({
+            case_id: c.id, case_name: c.name,
+            prize_name: chosen.name, prize_price: chosen.price,
+            prize_type: chosen.type, gift_slug: chosen.slug || null,
+            created_at: new Date().toISOString(),
+        });
+        if (st.caseHistory.length > 100) st.caseHistory.length = 100;
+        mockSave(st);
+        return Promise.resolve({
+            status: 'success', prize: chosen, gift_id,
+            new_balance: st.balance,
+        });
+    }
+    if (endpoint === '/api/cases/history') {
+        return Promise.resolve({ history: st.caseHistory || [] });
+    }
+
     return Promise.resolve({ error: 'MOCK: unknown endpoint ' + endpoint });
 }
 
+/* ===== USER STATE ===== */
 export let userName = "Игрок";
 export let userHandle = "@username";
 export let userId = "83408";
@@ -560,6 +635,7 @@ window.openScreen = function(screenName) {
     if (screenName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
     if (screenName === 'crash') import('./vescape.js?v=2').then(m => { if (m.resetVescapeVisuals) m.resetVescapeVisuals(); }).catch(e => console.log(e));
     if (screenName === 'dice') import('./dice.js?v=2').then(m => { if (m.resetDiceVisuals) m.resetDiceVisuals(); }).catch(e => console.log(e));
+    if (screenName === 'cases') import('./cases.js').then(m => { if (m.renderCasesScreen) m.renderCasesScreen(); }).catch(e => console.log(e));
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
     if (screenName === 'profile') {
         switchProfileTab('main', document.querySelector('.profile-tab-btn[data-tab="main"]'));
@@ -583,6 +659,7 @@ window.openGame = function(gameName) {
     else if (gameName === 'plinko') import('./plinko.js').then(m => { if (m.resetPlinkoVisuals) m.resetPlinkoVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'crash') import('./vescape.js?v=2').then(m => { if (m.resetVescapeVisuals) m.resetVescapeVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'dice') import('./dice.js?v=2').then(m => { if (m.resetDiceVisuals) m.resetDiceVisuals(); }).catch(e => console.log(e));
+    else if (gameName === 'cases') import('./cases.js').then(m => { if (m.renderCasesScreen) m.renderCasesScreen(); }).catch(e => console.log(e));
 };
 
 window.switchNav = function(screenName, btnElement) {
@@ -628,7 +705,7 @@ window.claimCashback = function() {
 let soundEnabled = true;
 window.toggleSound = function(checkbox) { soundEnabled = checkbox.checked; };
 
-/* ===== ПРАВИЛА ===== */
+/* ===== RULES ===== */
 const RULES_DATA = {
     iceUpgrade: { title: 'ICE UPGRADE', sub: 'Крути шайбу и умножай GRAM', rules: [
         'Выберите шанс победы (30% — 75%)', 'Множитель = 98 / шанс',
@@ -668,6 +745,13 @@ const RULES_DATA = {
         'V.2 Ladder: победа × 1.88, можно забрать в любой момент или идти дальше',
         'При проигрыше в Ladder есть 1% шанс «сейфа» (один раз за каскад)',
         'Сейф: сохраняет игру и даёт следующий множитель'
+    ]},
+    cases: { title: 'CASES', sub: 'Открывай кейсы — забирай NFT и GRAM', rules: [
+        'Выбери кейс и нажми «Открыть»',
+        'Стоимость списывается с баланса GRAM',
+        'Из кейса выпадает случайный приз (шансы указаны в модалке)',
+        'NFT-призы попадают в инвентарь, GRAM-призы зачисляются на баланс',
+        'История открытий — под сеткой кейсов'
     ]},
 };
 
@@ -737,12 +821,8 @@ window.openWithdrawModal = async function() {
             else { wagerLine.style.display = 'none'; }
         }
         if (availEl) availEl.innerText = Math.max(0, parseFloat(data.withdrawable || data.balance || 0)).toFixed(2);
-
         const levelLock = document.getElementById('withdrawLevelLock');
-        if (levelLock) {
-            levelLock.style.display = (data.level || 1) < 2 ? 'block' : 'none';
-        }
-
+        if (levelLock) levelLock.style.display = (data.level || 1) < 2 ? 'block' : 'none';
         const banLock = document.getElementById('withdrawBanLock');
         if (banLock) {
             const blocked = data.restrictions && data.restrictions.withdraw_blocked;
@@ -827,7 +907,7 @@ function _fmtResNum(n) { return (Math.round((+n) * 100) / 100).toFixed(2).replac
 
 function _resGiftHtml(gift) {
     if (!gift) return `<div style="font-size:110px;line-height:1;">💎</div>`;
-    if (gift.img) return `<img src="${gift.img}" style="width:100%;height:100%;object-fit:contain;" alt="">`;
+    if (gift.img) return `<img src="${gift.img}" style="width:100%;height:100%;object-fit:contain;" alt="" onerror="this.onerror=null;this.parentNode.innerHTML='<div style=&quot;font-size:120px;line-height:1;&quot;>${gift.emoji || '🎁'}</div>'">`;
     if (gift.emoji) return `<div style="font-size:110px;line-height:1;">${gift.emoji}</div>`;
     return `<div style="font-size:110px;line-height:1;">🎁</div>`;
 }
@@ -853,33 +933,10 @@ export function showResult(opts) {
     const bet = +opts.bet || 0;
     const mult = +opts.mult || 0;
     const payout = +opts.payout || 0;
-    const hideImg = opts.hideImg === true;
-
-    if (hideImg) {
-        img.style.display = 'none';
-    } else {
-        img.style.display = 'flex';
-        if (win) {
-            const g = opts.gift || {};
-            const safeEmoji = (g.emoji || '🎁').replace(/[<>&]/g, '');
-            if (g.img) {
-                img.innerHTML = `<img src="${g.img}" style="width:100%;height:100%;object-fit:contain;" alt="" onerror="this.onerror=null;this.parentNode.innerHTML='<div style=&quot;font-size:120px;line-height:1;&quot;>${safeEmoji}</div>'">`;
-            } else if (g.emoji) {
-                img.innerHTML = `<div style="font-size:120px;line-height:1;">${g.emoji}</div>`;
-            } else if (opts.emoji) {
-                img.innerHTML = `<div style="font-size:120px;line-height:1;">${opts.emoji}</div>`;
-            } else {
-                img.innerHTML = `<div style="font-size:120px;line-height:1;">🏆</div>`;
-            }
-        } else {
-            img.innerHTML = opts.emoji
-                ? `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">${opts.emoji}</div>`
-                : `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">💥</div>`;
-        }
-    }
 
     if (win) {
         card.style.background = '#14110d';
+        img.innerHTML = _resGiftHtml(opts.gift) || (opts.emoji ? `<div style="font-size:120px;line-height:1;">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;">🏆</div>`);
         multEl.style.display = '';
         multEl.textContent = 'x' + (mult || (bet ? payout / bet : 0)).toFixed(2);
         multEl.style.background = 'linear-gradient(180deg,#ffd76a,#f5a623)';
@@ -900,6 +957,7 @@ export function showResult(opts) {
         _drawResultRays(rays, true);
     } else {
         card.style.background = '#120d0d';
+        img.innerHTML = opts.emoji ? `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">${opts.emoji}</div>` : `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 10px 24px rgba(255,60,60,.5));">💥</div>`;
         multEl.style.display = '';
         multEl.textContent = 'x0.00';
         multEl.style.background = 'linear-gradient(180deg,#ff6b6b,#e63946)';
