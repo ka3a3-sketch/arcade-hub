@@ -115,6 +115,46 @@ const MOCK_CASES = [
           { type: "ton", name: "700 GRAM", price: 700, chance: 7.5, img: null },
           { type: "nft", slug: "plushpepe", name: "Plush Pepe", price: 7001, chance: 0.1, img: "https://fragment.com/file/gifts/plushpepe/original.webp" },
       ]},
+        { id: "romantic", name: "Romantic Case", price: 2, chest: "romantic", bg: "linear-gradient(160deg,#4a1028,#070a0f)",
+      prizes: [
+          { type: "ton", name: "0.6 GRAM", price: 0.6, chance: 54, img: null },
+          { type: "ton", name: "2 GRAM", price: 2, chance: 37, img: null },
+          { type: "ton", name: "10 GRAM", price: 10, chance: 7.5, img: null },
+          { type: "nft", slug: "cupidcharm", name: "Cupid Charm", price: 36, chance: 0.7, img: "https://fragment.com/file/gifts/cupidcharm/original.webp" },
+          { type: "nft", slug: "trappedheart", name: "Trapped Heart", price: 28, chance: 0.5, img: "https://fragment.com/file/gifts/trappedheart/original.webp" },
+          { type: "nft", slug: "lovepotion", name: "Love Potion", price: 17, chance: 0.2, img: "https://fragment.com/file/gifts/lovepotion/original.webp" },
+          { type: "nft", slug: "eternalrose", name: "Eternal Rose", price: 36, chance: 0.1, img: "https://fragment.com/file/gifts/eternalrose/original.webp" },
+      ]},
+    { id: "crypto", name: "Crypto Case", price: 3, chest: "crypto", bg: "linear-gradient(160deg,#0f2440,#070a0f)",
+      prizes: [
+          { type: "ton", name: "1 GRAM", price: 1, chance: 54, img: null },
+          { type: "ton", name: "3 GRAM", price: 3, chance: 37, img: null },
+          { type: "ton", name: "15 GRAM", price: 15, chance: 7.5, img: null },
+          { type: "nft", slug: "heroichelmet", name: "Heroic Helmet", price: 200, chance: 0.7, img: "https://fragment.com/file/gifts/heroichelmet/original.webp" },
+          { type: "nft", slug: "signetring", name: "Signet Ring", price: 41, chance: 0.5, img: "https://fragment.com/file/gifts/signetring/original.webp" },
+          { type: "nft", slug: "swisswatch", name: "Swiss Watch", price: 66, chance: 0.2, img: "https://fragment.com/file/gifts/swisswatch/original.webp" },
+          { type: "nft", slug: "electricskull", name: "Electric Skull", price: 36, chance: 0.1, img: "https://fragment.com/file/gifts/electricskull/original.webp" },
+      ]},
+    { id: "minecraft", name: "Minecraft Case", price: 1.5, chest: "minecraft", bg: "linear-gradient(160deg,#1f3a14,#070a0f)",
+      prizes: [
+          { type: "ton", name: "0.5 GRAM", price: 0.5, chance: 50, img: null },
+          { type: "ton", name: "1.5 GRAM", price: 1.5, chance: 38, img: null },
+          { type: "ton", name: "6 GRAM", price: 6, chance: 8, img: null },
+          { type: "nft", slug: "artisanbrick", name: "Artisan Brick", price: 86, chance: 0.7, img: "https://fragment.com/file/gifts/artisanbrick/original.webp" },
+          { type: "nft", slug: "mightyarm", name: "Mighty Arm", price: 151, chance: 0.5, img: "https://fragment.com/file/gifts/mightyarm/original.webp" },
+          { type: "nft", slug: "toybear", name: "Toy Bear", price: 37, chance: 0.2, img: "https://fragment.com/file/gifts/toybear/original.webp" },
+          { type: "nft", slug: "rarebird", name: "Rare Bird", price: 31, chance: 0.1, img: "https://fragment.com/file/gifts/rarebird/original.webp" },
+      ]},
+    { id: "nether", name: "Nether Case", price: 5, chest: "nether", bg: "linear-gradient(160deg,#3a1414,#070a0f)",
+      prizes: [
+          { type: "ton", name: "1.5 GRAM", price: 1.5, chance: 54, img: null },
+          { type: "ton", name: "5 GRAM", price: 5, chance: 37, img: null },
+          { type: "ton", name: "25 GRAM", price: 25, chance: 7.5, img: null },
+          { type: "nft", slug: "electricskull", name: "Electric Skull", price: 36, chance: 0.7, img: "https://fragment.com/file/gifts/electricskull/original.webp" },
+          { type: "nft", slug: "voodoodoll", name: "Voodoo Doll", price: 44, chance: 0.5, img: "https://fragment.com/file/gifts/voodoodoll/original.webp" },
+          { type: "nft", slug: "khabibspapakha", name: "Khabib's Papakha", price: 28, chance: 0.2, img: "https://fragment.com/file/gifts/khabibspapakha/original.webp" },
+          { type: "nft", slug: "heroichelmet", name: "Heroic Helmet", price: 200, chance: 0.1, img: "https://fragment.com/file/gifts/heroichelmet/original.webp" },
+      ]},
 ];
 
 function mockApi(endpoint, payload, method) {
@@ -142,6 +182,7 @@ function mockApi(endpoint, payload, method) {
         wager_needed: st.wager_needed || 0,
         ref_balance: st.ref_balance || 0,
         level: st.level || 1,
+        is_admin: false,
         withdrawable: Math.max(0, st.balance - (st.wager_needed || 0)),
         restrictions: { withdraw_blocked: false, games_blocked: false, blocked_games: [] }
     });
