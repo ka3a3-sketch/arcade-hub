@@ -1,4 +1,4 @@
-// --- START OF FILE promoTasks.js ---
+// promoTasks.js — задания (новый дизайн)
 import * as core from './core.js';
 
 function escapeHtml(str) {
@@ -8,19 +8,31 @@ function escapeHtml(str) {
     ));
 }
 
+function taskIcon(t) {
+    if (t.link && t.link.includes('t.me')) return '✈️';
+    if (t.task_type === 'weekly' || t.task_type === 'deposit') return '📈';
+    return '🎯';
+}
+
 export async function renderTasksScreen() {
     const container = document.getElementById('tasksList');
     if (!container) return;
-    container.innerHTML = '<div style="text-align:center; color:#8E9299; padding:24px; font-size:14px;">Загрузка...</div>';
+    container.innerHTML = '<div class="inv-empty">Загрузка...</div>';
+
+    // админ-триггер во вкладке заданий (только если ADMIN_UNLOCKED === true)
+    try {
+        const adminMod = await import('./taskAdmin.js');
+        if (adminMod.maybeRenderAdminTrigger) adminMod.maybeRenderAdminTrigger();
+    } catch (e) { /* модуль ещё не создан — ок */ }
 
     const data = await core.apiCall('/api/tasks/list', {});
     if (!data || data.error) {
-        container.innerHTML = `<div style="text-align:center; color:#EF4444; padding:24px; font-size:14px;">${escapeHtml(data?.error || 'Ошибка загрузки')}</div>`;
+        container.innerHTML = `<div class="inv-empty" style="color:#fca5a5;">${escapeHtml(data?.error || 'Ошибка загрузки')}</div>`;
         return;
     }
     const tasks = data.tasks || [];
     if (tasks.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:#8E9299; padding:24px; font-size:14px;">Пока нет заданий</div>';
+        container.innerHTML = '<div class="inv-empty">Пока нет заданий</div>';
         return;
     }
 
@@ -30,7 +42,7 @@ export async function renderTasksScreen() {
 
     let html = '';
     if (special.length) {
-        html += `<div class="task-section-label">Особые</div>`;
+        html += `<div class="task-section-label">Особые задания</div>`;
         html += special.map(renderTaskCard).join('');
     }
     if (weekly.length) {
@@ -56,7 +68,7 @@ function renderTaskCard(t) {
     if (completed) {
         claimBtn = `<button class="task-btn claim" disabled>Получено</button>`;
     } else if (hasLink && !canClaim) {
-        claimBtn = `<button class="task-btn claim" disabled>${clicked ? 'Подождите...' : 'Забрать'}</button>`;
+        claimBtn = `<button class="task-btn claim" disabled>${clicked ? 'Ждём...' : 'Забрать'}</button>`;
     } else {
         claimBtn = `<button class="task-btn claim" onclick="claimTask(${t.id})">Забрать</button>`;
     }
@@ -64,7 +76,7 @@ function renderTaskCard(t) {
     let progress = '';
     if (isWeekly) {
         const pct = Math.max(0, Math.min(100, Number(t.progress_pct || 0)));
-        const text = t.progress_text || '0,00 / 10,00 TON';
+        const text = t.progress_text || '0,00 / 10,00 GRAM';
         progress = `
             <div class="task-progress"><i style="width:${pct}%"></i></div>
             <div class="task-progress-text">${escapeHtml(text)}</div>`;
@@ -75,9 +87,11 @@ function renderTaskCard(t) {
     return `
     <div class="task-card">
         <div class="task-row">
+            <div class="task-icon">${taskIcon(t)}</div>
             <div class="task-left">
                 <div class="task-name">${escapeHtml(t.title)}</div>
-                <div class="task-reward">+${rewardStr}</div>
+                ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
+                <div class="task-reward">+${rewardStr} GRAM</div>
             </div>
             <div class="task-actions">
                 ${openBtn}
@@ -129,7 +143,6 @@ export async function updatePromoInfo() {
     const data = await core.apiCall('/api/balance', null, 'GET');
     if (data && !data.error && data.deposit_bonus_pct > 0) {
         el.innerText = `🎁 Активный бонус на депозит: +${data.deposit_bonus_pct}%`;
-        el.style.color = '#FBBF24';
     } else {
         el.innerText = '';
     }

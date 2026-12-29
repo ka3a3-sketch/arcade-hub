@@ -19,19 +19,19 @@ export async function renderLevelCard() {
     const container = document.getElementById('levelCard');
     if (!container) return;
 
-    const current = lvl;
     const next = data.next_level;
-
     let body = '';
 
-    body += `<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+    const grad = lvl >= 3 ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : lvl === 2 ? 'linear-gradient(135deg,#8b5cf6,#6d28d9)' : 'linear-gradient(135deg,#3b82f6,#2563eb)';
+
+    body += `<div class="lvl-card-head">
         <div>
-            <div style="font-size:11px; color:#8E9299; letter-spacing:1px; text-transform:uppercase; margin-bottom:2px;">Текущий уровень</div>
-            <div style="font-size:22px; font-weight:800; color:#fff;">L${lvl} · ${LEVEL_NAMES[lvl]}</div>
+            <div class="lvl-kicker">Текущий уровень</div>
+            <div class="lvl-name">L${lvl} · ${LEVEL_NAMES[lvl] || ''}</div>
         </div>
-        <div style="width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg, ${lvl>=3?'#fbbf24,#f59e0b':lvl===2?'#7B61FF,#5B47D6':'#3b82f6,#2563eb'}); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; color:#fff; box-shadow:0 4px 14px rgba(123,97,255,.3);">L${lvl}</div>
+        <div class="lvl-badge-big" style="background:${grad};">L${lvl}</div>
     </div>
-    <div style="font-size:12px; color:#8E9299; margin-bottom:14px;">${LEVEL_FEATURES[lvl]}</div>`;
+    <div class="lvl-features">${LEVEL_FEATURES[lvl] || ''}</div>`;
 
     if (next) {
         const reqDep = data.req_deposit || 0;
@@ -40,31 +40,29 @@ export async function renderLevelCard() {
         const curRefs = lvl === 1 ? (data.refs_with_deposit || 0) : (data.refs_all || 0);
 
         const refsBar = reqRefs > 0
-            ? progressBar(lvl === 1 ? 'Рефералов с депозитом ≥0.1' : 'Рефералов', curRefs, reqRefs, '', true)
+            ? progressBar(lvl === 1 ? 'Рефералов с депозитом' : 'Рефералов', curRefs, reqRefs, '', true)
             : '';
 
-        body += `<div style="border-top:1px solid rgba(255,255,255,.06); padding-top:14px; margin-bottom:14px;">
-            <div style="font-size:13px; font-weight:700; color:#fff; margin-bottom:10px;">Для перехода на L${next}:</div>
+        body += `<div class="lvl-req-title">Для перехода на L${next}:</div>
             ${progressBar('Пополнено', data.total_deposited || 0, reqDep, 'GRAM')}
             ${progressBar('Оборот', data.total_wagered || 0, reqWag, 'GRAM')}
-            ${refsBar}
-        </div>`;
+            ${refsBar}`;
 
         if (data.can_upgrade) {
             if (data.can_pay) {
-                body += `<button id="levelUpgradeBtn" onclick="tryLevelUpgrade()" style="width:100%; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,#7B61FF,#5B47D6); color:#fff; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; box-shadow:0 6px 18px rgba(123,97,255,.35);">Перейти на L${next} · ${data.cost} GRAM</button>`;
+                body += `<button class="lvl-upgrade-btn" onclick="tryLevelUpgrade()">Перейти на L${next} · ${data.cost} GRAM</button>`;
             } else {
-                body += `<button disabled style="width:100%; padding:14px; border:none; border-radius:12px; background:rgba(255,255,255,.04); color:#5A6070; font-weight:700; font-size:13px; font-family:inherit;">Все условия выполнены · нужно ${data.cost} GRAM на балансе</button>`;
+                body += `<button class="lvl-upgrade-btn" disabled>Условия выполнены · нужно ${data.cost} GRAM</button>`;
             }
         } else {
             const left = [];
-            if ((data.total_deposited || 0) < reqDep) left.push(`+${(reqDep - (data.total_deposited||0)).toFixed(2)} GRAM пополнить`);
-            if ((data.total_wagered || 0) < reqWag) left.push(`+${(reqWag - (data.total_wagered||0)).toFixed(2)} GRAM отыграть`);
+            if ((data.total_deposited || 0) < reqDep) left.push(`+${(reqDep - (data.total_deposited || 0)).toFixed(2)} GRAM депозит`);
+            if ((data.total_wagered || 0) < reqWag) left.push(`+${(reqWag - (data.total_wagered || 0)).toFixed(2)} GRAM оборот`);
             if (reqRefs > 0 && curRefs < reqRefs) left.push(`+${reqRefs - curRefs} реф.`);
-            body += `<div style="text-align:center; font-size:12px; color:#8E9299; padding:10px; background:rgba(255,255,255,.02); border-radius:10px;">Осталось: ${left.join(' · ') || 'ничего'}</div>`;
+            body += `<div class="lvl-left-hint">Осталось: ${left.join(' · ') || 'ничего'}</div>`;
         }
     } else {
-        body += `<div style="text-align:center; padding:12px; background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.2); border-radius:10px; font-size:12px; color:#fbbf24; font-weight:600;">🏆 Максимальный уровень</div>`;
+        body += `<div class="lvl-max">🏆 Максимальный уровень</div>`;
     }
 
     container.innerHTML = body;
@@ -73,17 +71,15 @@ export async function renderLevelCard() {
 
 function progressBar(label, cur, max, unit, isCount) {
     const pct = Math.min(100, max > 0 ? (cur / max) * 100 : 0);
-    const curTxt = isCount ? `${cur}` : `${cur.toFixed(2)}${unit ? ' '+unit : ''}`;
-    const maxTxt = isCount ? `${max}` : `${max}${unit ? ' '+unit : ''}`;
+    const curTxt = isCount ? `${cur}` : `${cur.toFixed(2)}${unit ? ' ' + unit : ''}`;
+    const maxTxt = isCount ? `${max}` : `${max}${unit ? ' ' + unit : ''}`;
     const done = cur >= max;
-    return `<div style="margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-            <span style="color:${done?'#10B981':'#cbd5e1'}; font-weight:600;">${done?'✓ ':''}${label}</span>
-            <span style="color:${done?'#10B981':'#8E9299'}; font-weight:700;">${curTxt} / ${maxTxt}</span>
+    return `<div class="lvl-progress-row ${done ? 'done' : ''}">
+        <div class="lvl-progress-top">
+            <span class="lbl">${done ? '✓ ' : ''}${label}</span>
+            <span class="val">${curTxt} / ${maxTxt}</span>
         </div>
-        <div style="width:100%; height:6px; background:rgba(255,255,255,.06); border-radius:4px; overflow:hidden;">
-            <div style="width:${pct}%; height:100%; background:${done?'linear-gradient(90deg,#10B981,#059669)':'linear-gradient(90deg,#7B61FF,#5B47D6)'}; transition:width .3s;"></div>
-        </div>
+        <div class="lvl-progress-bar"><i style="width:${pct}%"></i></div>
     </div>`;
 }
 
@@ -94,7 +90,7 @@ function updateLevelBadge(level) {
     badge.style.background = level >= 3
         ? 'linear-gradient(135deg,#fbbf24,#f59e0b)'
         : level === 2
-            ? 'linear-gradient(135deg,#7B61FF,#5B47D6)'
+            ? 'linear-gradient(135deg,#8b5cf6,#6d28d9)'
             : 'linear-gradient(135deg,#3b82f6,#2563eb)';
 }
 
@@ -114,14 +110,11 @@ window.tryLevelUpgrade = async function() {
     await core.syncBalance();
     showLevelUpAnimation(oldLevel, newLevel);
     renderLevelCard();
-};
+}
 
 function showLevelUpAnimation(oldLevel, newLevel) {
     const overlay = document.getElementById('levelUpOverlay');
-    if (!overlay) {
-        console.log('[LEVEL] overlay not found');
-        return;
-    }
+    if (!overlay) return;
 
     const titleEl = overlay.querySelector('#levelUpTitle');
     const subEl = overlay.querySelector('#levelUpSub');
@@ -132,7 +125,7 @@ function showLevelUpAnimation(oldLevel, newLevel) {
     overlay.style.opacity = '0';
     requestAnimationFrame(() => overlay.style.opacity = '1');
 
-    try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success'); } catch(e){}
+    try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success'); } catch (e) {}
 
     startConfetti(overlay);
 
@@ -142,9 +135,7 @@ function showLevelUpAnimation(oldLevel, newLevel) {
         setTimeout(() => {
             b.style.transition = 'opacity .3s';
             b.style.opacity = '1';
-            setTimeout(() => {
-                b.style.opacity = '0.4';
-            }, 400);
+            setTimeout(() => { b.style.opacity = '0.4'; }, 400);
         }, i * 120);
     });
 
@@ -174,7 +165,7 @@ function startConfetti(overlay) {
     ctx.scale(dpr, dpr);
 
     const W = window.innerWidth, H = window.innerHeight;
-    const colors = ['#7B61FF', '#5B47D6', '#10B981', '#fbbf24', '#ec4899', '#38bdf8', '#ffffff'];
+    const colors = ['#3b82f6', '#8b5cf6', '#10B981', '#fbbf24', '#ec4899', '#38bdf8', '#ffffff'];
     confettiParticles = [];
     for (let i = 0; i < 160; i++) {
         confettiParticles.push({
@@ -209,10 +200,10 @@ function startConfetti(overlay) {
             ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (t - 3.5) / 2));
 
             if (p.shape === 'rect') {
-                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.6);
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.6);
             } else {
                 ctx.beginPath();
-                ctx.arc(0, 0, p.size/2, 0, Math.PI * 2);
+                ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
                 ctx.fill();
             }
             ctx.restore();

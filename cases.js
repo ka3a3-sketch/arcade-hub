@@ -156,14 +156,13 @@ export async function renderCasesScreen() {
         grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#8E9299;padding:24px;font-size:13px;">Кейсов пока нет</div>';
         return;
     }
-       grid.innerHTML = CASES.map(c => {
+    grid.innerHTML = CASES.map(c => {
         const isFree = (c.price === 0);
         const isPromo = !!c.promo_only;
-        const dailyUsed = !!c.daily_used;
-        const locked = (isPromo && !c.conditions_met) || dailyUsed;
+        const locked = isPromo && !c.conditions_met;
         const badge = isPromo
             ? `<span class="badge promo">PROMO${locked ? ' 🔒' : ''}</span>`
-            : (dailyUsed ? '<span class="badge free" style="opacity:.5;">1/ДЕНЬ ✓</span>' : (isFree ? '<span class="badge free">FREE · 1/ДЕНЬ</span>' : ''));
+            : (isFree ? '<span class="badge free">FREE</span>' : '');
         const priceChip = isFree
             ? '<span class="badge free">FREE</span>'
             : `<div class="price-chip"><img src="${GRAM_ICON}" alt=""><span>${fmtPrice(c.price)}</span></div>`;
@@ -194,8 +193,7 @@ function openCaseModal(c) {
     const totalChance = c.prizes.reduce((s, p) => s + (Number(p.chance) || 0), 0) || 100;
     const isFree = (c.price === 0);
     const isPromo = !!c.promo_only;
-        const dailyUsed = !!c.daily_used;
-    const locked = (isPromo && !c.conditions_met) || dailyUsed;
+    const locked = isPromo && !c.conditions_met;
 
     const back = document.createElement('div');
     back.className = 'case-modal-back';
@@ -225,8 +223,8 @@ function openCaseModal(c) {
                         </div>`;
                 }).join('')}
             </div>
-                        <button class="case-open-btn" id="caseOpenBtn" ${locked ? 'disabled' : ''}>
-                ${dailyUsed ? 'Уже открыт сегодня' : (locked ? 'Условия не выполнены' : (isFree ? 'Открыть бесплатно' : 'Открыть за ' + fmtPrice(c.price) + ' GRAM'))}
+            <button class="case-open-btn" id="caseOpenBtn" ${locked ? 'disabled' : ''}>
+                ${locked ? 'Условия не выполнены' : (isFree ? 'Открыть бесплатно' : 'Открыть за ' + fmtPrice(c.price) + ' GRAM')}
             </button>
         </div>`;
     document.body.appendChild(back);
@@ -275,10 +273,6 @@ function closeCaseModal() {
 // ===== ОТКРЫТИЕ =====
 async function openCase(c) {
     if (busy) return;
-    if (c.daily_used) {
-        showToast('Free кейс уже открыт сегодня', false);
-        return;
-    }
     if (c.promo_only && !c.conditions_met) {
         showToast('Условия промо-кейса не выполнены', false);
         return;
@@ -298,14 +292,13 @@ async function openCase(c) {
         showToast(res?.error || 'Ошибка открытия', false);
         return;
     }
-        updateBalance(res.new_balance);
+    updateBalance(res.new_balance);
     closeCaseModal();
     const prize = res.prize;
     showRoulette(c, prize, () => {
         busy = false;
         showCaseResult(c, prize);
-        // Перерисовываем список — чтобы free исчез как "доступный"
-        renderCasesScreen();
+        loadHistory();
     });
 }
 

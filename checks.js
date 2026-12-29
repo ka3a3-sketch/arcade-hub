@@ -4,50 +4,46 @@ import * as core from './core.js';
 let currentActivationToken = null;
 let currentActivationInfo = null;
 
-// ===== ВКЛАДКА «ЧЕКИ» =====
 export async function renderChecksTab() {
     const listEl = document.getElementById('checksList');
-    if (listEl) listEl.innerHTML = '<div style="text-align:center; color:#8E9299; padding:12px; font-size:12px;">Загрузка...</div>';
+    if (listEl) listEl.innerHTML = '<div style="text-align:center; color:var(--txt-dim); padding:12px; font-size:12px;">Загрузка...</div>';
 
-    // Обновить подсказку суммы
     updateCreateHint();
 
     const data = await core.apiCall('/api/checks/list', {});
     if (!data || data.error) {
-        if (listEl) listEl.innerHTML = `<div style="color:#ef4444; padding:12px; text-align:center; font-size:12px;">${data?.error || 'Ошибка'}</div>`;
+        if (listEl) listEl.innerHTML = `<div style="color:#fca5a5; padding:12px; text-align:center; font-size:12px;">${data?.error || 'Ошибка'}</div>`;
         return;
     }
 
     const checks = data.checks || [];
     if (checks.length === 0) {
-        if (listEl) listEl.innerHTML = '<div style="text-align:center; color:#5A6070; padding:12px; font-size:12px;">Пока нет чеков</div>';
+        if (listEl) listEl.innerHTML = '<div style="text-align:center; color:var(--txt-mute); padding:12px; font-size:12px;">Пока нет чеков</div>';
         return;
     }
 
     const statusMap = {
-        'active': { txt: 'Активен', color: '#10B981' },
-        'exhausted': { txt: 'Использован', color: '#8E9299' },
-        'cancelled': { txt: 'Отменён', color: '#ef4444' },
-        'expired': { txt: 'Истёк', color: '#ef4444' },
+        'active': { txt: 'Активен', color: '#6ee7b7' },
+        'exhausted': { txt: 'Использован', color: '#94a3b8' },
+        'cancelled': { txt: 'Отменён', color: '#fca5a5' },
+        'expired': { txt: 'Истёк', color: '#fca5a5' },
     };
 
     if (listEl) {
         listEl.innerHTML = checks.map(ch => {
-            const st = statusMap[ch.status] || { txt: ch.status, color: '#8E9299' };
+            const st = statusMap[ch.status] || { txt: ch.status, color: '#94a3b8' };
             const isActive = ch.status === 'active' && !ch.is_expired && ch.remaining_activations > 0;
             const canCancel = isActive;
             const progress = `${ch.total_activations - ch.remaining_activations} / ${ch.total_activations}`;
-            return `<div style="background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:12px; margin-bottom:8px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <div style="font-weight:700; color:#fff; font-size:14px;">${ch.amount_per_activation} GRAM × ${ch.total_activations}</div>
-                    <div style="font-size:11px; font-weight:700; color:${st.color};">${st.txt}</div>
+            return `<div class="check-card">
+                <div class="check-top">
+                    <div class="check-amount">${ch.amount_per_activation} GRAM × ${ch.total_activations}</div>
+                    <div class="check-status" style="color:${st.color};">${st.txt}</div>
                 </div>
-                <div style="font-size:12px; color:#8E9299; margin-bottom:8px;">
-                    Активаций: ${progress} · списано ${ch.total_amount.toFixed(2)} GRAM
-                </div>
-                <div style="display:flex; gap:6px;">
-                    ${isActive ? `<button onclick="copyCheckLink('${ch.link}')" style="flex:1; padding:8px; border:none; border-radius:8px; background:rgba(123,97,255,.15); color:#7B61FF; font-weight:700; font-size:12px; cursor:pointer; font-family:inherit;">Скопировать ссылку</button>` : ''}
-                    ${canCancel ? `<button onclick="cancelCheck(${ch.id})" style="flex:1; padding:8px; border:none; border-radius:8px; background:rgba(239,68,68,.15); color:#ef4444; font-weight:700; font-size:12px; cursor:pointer; font-family:inherit;">Отменить</button>` : ''}
+                <div class="check-meta">Активаций: ${progress} · списано ${ch.total_amount.toFixed(2)} GRAM</div>
+                <div class="check-actions">
+                    ${isActive ? `<button class="check-btn copy" onclick="copyCheckLink('${ch.link}')">Скопировать ссылку</button>` : ''}
+                    ${canCancel ? `<button class="check-btn cancel" onclick="cancelCheck(${ch.id})">Отменить</button>` : ''}
                 </div>
             </div>`;
         }).join('');
@@ -81,7 +77,6 @@ window.createCheck = async function() {
     core.showToast(`Чек создан! Списано ${data.total.toFixed(2)} GRAM`, true);
     await core.syncBalance();
 
-    // Копируем ссылку в буфер
     try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(data.link);
@@ -120,17 +115,14 @@ window.activateCheckByToken = async function() {
     const token = input.value.trim();
     if (!token) { core.showToast('Введите код', false); return; }
     input.value = '';
-    // Открываем модалку — она сама вызовет info
     await showActivationModal(token);
 };
 
-// ===== МОДАЛКА АКТИВАЦИИ =====
 export async function showActivationModal(token) {
     currentActivationToken = token;
     const modal = document.getElementById('checkActivationModal');
     if (!modal) return;
 
-    // Сброс
     const amountEl = document.getElementById('checkModalAmount');
     const infoEl = document.getElementById('checkModalInfo');
     const errorEl = document.getElementById('checkModalError');
