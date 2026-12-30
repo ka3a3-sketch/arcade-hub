@@ -543,6 +543,9 @@ function createPvPController(mode) {
             C.currentBet = Number(res.bet);
         }
 
+        // === Мгновенное обновление баланса (ставка уже списана на сервере) ===
+        core.syncBalance();
+
         C.pollTimer = setInterval(async () => {
             if (C.state !== 'QUEUE') return;
             const r = await pvpPoll(C.queueId);
@@ -567,6 +570,7 @@ function createPvPController(mode) {
                 State.View.players = [];
                 State.View.zoneGeom = []; State.View.dividerGeom = [];
                 State.View.phase = 'idle';
+                core.syncBalance();
                 core.showToast('Очередь отменена', false);
                 return;
             }
@@ -594,6 +598,7 @@ function createPvPController(mode) {
         uiSetWaiting(false); uiSetLobby(true); uiSetPlayers(false);
         State.View.players = [];
         State.View.zoneGeom = []; State.View.dividerGeom = []; State.View.phase = 'idle';
+        core.syncBalance();
         core.showToast('Выход из очереди. Ставка возвращена.', true);
     };
 
@@ -602,6 +607,7 @@ function createPvPController(mode) {
         const r = await pvpAddBet(C.queueId, delta);
         if (r && r.error) { core.showToast(r.error, false); return; }
         C.currentBet = Number.isFinite(Number(r.bet)) ? Number(r.bet) : C.currentBet + delta;
+        core.syncBalance();
         core.showToast(`Ставка +${delta.toFixed(2)} GRAM`, true);
     };
 
@@ -833,7 +839,6 @@ function setMode(mode) {
     State.View.mode = mode;
     const hint = document.getElementById('pvp-hint');
     if (hint) hint.textContent = PVP_MODES[mode].label + ' · ' + PVP_MODES[mode].hint;
-    // сразу обновить наблюдаемую картинку под текущий режим
     renderWatcher();
 }
 
@@ -892,7 +897,6 @@ export function initPvpScreen() {
         requestAnimationFrame(loop);
     }
 
-    // === WATCHER: опрашиваем очереди каждые 1.5 сек ===
     if (!State.watcherTimer) {
         State.watcherTimer = setInterval(async () => {
             const r = await pvpWatch();
