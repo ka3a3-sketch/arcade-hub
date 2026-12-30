@@ -26,6 +26,7 @@ import app_prices as prices
 # 2) api-модули — регистрируют api_* функции
 import app_api_users as api_users
 import app_api_games as api_games
+import app_api_pvp as api_pvp
 
 # 3) хендлеры — регистрируют @dp.* (важно импортировать до start_polling)
 import app_handlers as handlers  # noqa: F401
@@ -109,7 +110,7 @@ def setup_routes(app: web.Application):
     r.add_post("/api/cow/step", api_games.api_cow_step)
     r.add_post("/api/cow/cash", api_games.api_cow_cash)
 
-    # cases (новый режим)
+    # cases
     r.add_get("/api/cases/list", api_games.api_cases_list)
     r.add_post("/api/cases/list", api_games.api_cases_list)
     r.add_post("/api/cases/open", api_games.api_cases_open)
@@ -117,6 +118,14 @@ def setup_routes(app: web.Application):
 
     # админ-логи кейсов
     r.add_post("/api/admin/cases_logs", api_games.api_admin_cases_logs)
+
+    # ===== PVP ARENA =====
+    r.add_post("/api/pvp/queue/join", api_pvp.api_pvp_queue_join)
+    r.add_post("/api/pvp/queue/poll", api_pvp.api_pvp_queue_poll)
+    r.add_post("/api/pvp/queue/cancel", api_pvp.api_pvp_queue_cancel)
+    r.add_post("/api/pvp/queue/add_bet", api_pvp.api_pvp_queue_add_bet)
+    r.add_post("/api/pvp/queue/watch", api_pvp.api_pvp_queue_watch)
+    r.add_post("/api/pvp/history", api_pvp.api_pvp_history)
 
 
 # ===== MAIN =====

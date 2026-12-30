@@ -11,7 +11,7 @@ const PVP_MAX_BET = 2.0;
 const PVP_TIMER_SEC = 15;
 const PVP_LOCK_ADD_SEC = 5;
 const PVP_JOIN_WINDOW_SEC = 10;
-const PVP_CURSOR_START = 0.125;   // СИНХРОНИЗИРОВАНО с app_api_pvp.py
+const PVP_CURSOR_START = 0.125;
 
 const PVP_MODES = {
     quick: { label: 'Быстрая игра', hint: 'сектор = шанс победы' },
@@ -35,6 +35,8 @@ const State = {
     renderLoopStarted: false,
     currentUser: null,
     _listenersBound: false,
+    watcherTimer: null,
+    watcherData: null,
 };
 
 function makeView(mode) {
@@ -59,7 +61,6 @@ function makeView(mode) {
 
 /* ============ Utils ============ */
 function hexA(hex, a) {
-    // Поддержка 3- и 6-значных hex
     let h = String(hex || '#000').replace('#', '');
     if (h.length === 3) h = h.split('').map(c => c + c).join('');
     const r = parseInt(h.substring(0, 2), 16);
@@ -387,7 +388,7 @@ function drawFrame(t) {
     c.restore();
 }
 
-/* ============ API обёртки (с try/catch) ============ */
+/* ============ API обёртки ============ */
 async function pvpJoin(mode, bet) {
     try { return await core.apiCall('/api/pvp/queue/join', { mode, bet }); }
     catch (e) { return { error: 'Ошибка сети' }; }
@@ -406,6 +407,10 @@ async function pvpAddBet(queue_id, delta) {
 }
 async function pvpHistory() {
     try { return await core.apiCall('/api/pvp/history', {}); }
+    catch (e) { return { error: 'Ошибка сети' }; }
+}
+async function pvpWatch() {
+    try { return await core.apiCall('/api/pvp/queue/watch', {}); }
     catch (e) { return { error: 'Ошибка сети' }; }
 }
 
@@ -457,6 +462,35 @@ function uiShowResult(opts) {
     });
 }
 
+/* ============ WATCHER ============ */
+function renderWatcher() {
+    const activeC = State.controllers[State.activeMode];
+    if (!activeC) return;
+    if (activeC.state === 'QUEUE' || activeC.state === 'MATCH' || activeC.state === 'RESULT') return;
+
+    const data = State.watcherData;
+    if (!data || !data.queues) return;
+    const q = data.queues[State.activeMode];
+    if (!q) return;
+
+    if (q.players && q.players.length) {
+        State.View.players = q.players.map((p, i) => ({
+            ...p,
+            color: p.id === State.currentUser ? '#2ea6ff' : PLAYER_COLORS[i % PLAYER_COLORS.length],
+            out: false, win: false, idx: i,
+        }));
+        buildZones(State.View.players, q.players.map(p => p.chance));
+        uiRenderPlayers();
+        uiSetPlayers(true);
+    } else {
+        State.View.players = [];
+        State.View.zoneGeom = [];
+        State.View.dividerGeom = [];
+        uiRenderPlayers();
+        uiSetPlayers(false);
+    }
+}
+
 /* ============ Контроллер ============ */
 function createPvPController(mode) {
     const C = {
@@ -478,7 +512,6 @@ function createPvPController(mode) {
         if (bet < PVP_MIN_BET) { core.showToast(`Мин. ставка ${PVP_MIN_BET} GRAM`, false); return; }
         if (bet > PVP_MAX_BET) { core.showToast(`Макс. ставка ${PVP_MAX_BET} GRAM`, false); return; }
 
-        // Оптимистичный UI
         C.state = 'QUEUE';
         C.currentBet = bet;
         State.View = C._view;
@@ -506,7 +539,6 @@ function createPvPController(mode) {
         }
 
         C.queueId = res.queue_id;
-        // Синхронизация currentBet (если already — берём bet с сервера)
         if (res.already && Number.isFinite(Number(res.bet))) {
             C.currentBet = Number(res.bet);
         }
@@ -759,7 +791,6 @@ function finishMatch(mode) {
     const winnerIdx = C.result?.winner_idx;
     const winner = C.room?.players?.[winnerIdx];
     if (!winner) {
-        // Защита от битых данных
         core.showToast('Ошибка результата', false);
         C.reset();
         return;
@@ -802,6 +833,8 @@ function setMode(mode) {
     State.View.mode = mode;
     const hint = document.getElementById('pvp-hint');
     if (hint) hint.textContent = PVP_MODES[mode].label + ' · ' + PVP_MODES[mode].hint;
+    // сразу обновить наблюдаемую картинку под текущий режим
+    renderWatcher();
 }
 
 /* ============ Публичный API экрана ============ */
@@ -859,10 +892,18 @@ export function initPvpScreen() {
         requestAnimationFrame(loop);
     }
 
+    // === WATCHER: опрашиваем очереди каждые 1.5 сек ===
+    if (!State.watcherTimer) {
+        State.watcherTimer = setInterval(async () => {
+            const r = await pvpWatch();
+            if (!r || r.error) return;
+            State.watcherData = r;
+            renderWatcher();
+        }, 1500);
+    }
+
     setMode(State.activeMode || 'quick');
 
-    // === Синхронизация UI с состоянием контроллера ===
-    // Если юзер уже в очереди / матче — показать соответствующий экран, а не лобби.
     const activeC = State.controllers[State.activeMode];
     if (activeC.state === 'QUEUE') {
         uiSetLobby(false); uiSetWaiting(true); uiSetMatch(false); uiSetPlayers(true);
