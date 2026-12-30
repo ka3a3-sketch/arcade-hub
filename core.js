@@ -81,7 +81,6 @@ function _mockPlinkoTable(rows, risk) {
 }
 const MOCK_SELL_RATE = 0.90;
 
-// Мок-кейсы (только для MOCK_MODE — локальная разработка без Telegram)
 const MOCK_CASES = [
     { id: "free", name: "Free Case", price: 0, chest: "free", bg: "linear-gradient(160deg,#1e2a4a,#070a0f)",
       prizes: [
@@ -394,7 +393,7 @@ function mockApi(endpoint, payload, method) {
     }
     if (endpoint === '/api/giftwheel/prices') {
         const FALLBACK = { bigyear:8, icecream:8, candycane:8, homemadecake:9, stellarrocket:9, lushbouquet:10, santahat:10, berrybox:12, hangingstar:13, crystalball:15, flyingbroom:15, lovepotion:17, trappedheart:19, skystilettos:21, cupidcharm:26, khabibspapakha:28, blingbinky:30, rarebird:31, electricskull:36, eternalrose:36, diamondring:37, toybear:37, genielamp:41, signetring:41, voodoodoll:44, nekohelmet:46, bondedring:46, swisswatch:66, gemsignet:73, minioscar:79, artisanbrick:86, westsidesign:129, lootbag:142, astralshard:148, mightyarm:151, heroichelmet:200, durovsglasses:230, preciouspeach:291, scaredcat:300, durovscap:471, resistancedog:801, heartlocket:1445, intelligencecup:3100, algorithmcup:3451, plushpepe:7001 };
-        const NAMES = { bigyear:"Big Year", icecream:"Ice Cream", candycane:"Candy Cane", homemadecake:"Homemade Cake", stellarrocket:"Stellar Rocket", lushbouquet:"Lush Bouquet", santahat:"Santa Hat", berrybox:"Berry Box", hangingstar:"Hanging Star", crystalball:"Crystal Ball", flyingbroom:"Flying Broom", lovepotion:"Love Potion", trappedheart:"Trapped Heart", skystilettos:"Sky Stilettos", cupidcharm:"Cupid Charm", khabibspapakha:"Khabib’s Papakha", blingbinky:"Bling Binky", rarebird:"Rare Bird", electricskull:"Electric Skull", eternalrose:"Eternal Rose", diamondring:"Diamond Ring", toybear:"Toy Bear", genielamp:"Genie Lamp", signetring:"Signet Ring", voodoodoll:"Voodoo Doll", nekohelmet:"Neko Helmet", bondedring:"Bonded Ring", swisswatch:"Swiss Watch", gemsignet:"Gem Signet", minioscar:"Mini Oscar", artisanbrick:"Artisan Brick", westsidesign:"Westside Sign", lootbag:"Loot Bag", astralshard:"Astral Shard", mightyarm:"Mighty Arm", heroichelmet:"Heroic Helmet", durovsglasses:"Durov’s Glasses", preciouspeach:"Precious Peach", scaredcat:"Scared Cat", durovscap:"Durov’s Cap", resistancedog:"Resistance Dog", heartlocket:"Heart Locket", intelligencecup:"Intelligence Cup", algorithmcup:"Algorithm Cup", plushpepe:"Plush Pepe" };
+        const NAMES = { bigyear:"Big Year", icecream:"Ice Cream", candycane:"Candy Cane", homemadecake:"Homemade Cake", stellarrocket:"Stellar Rocket", lushbouquet:"Lush Bouquet", santahat:"Santa Hat", berrybox:"Berry Box", hangingstar:"Hanging Star", crystalball:"Crystal Ball", flyingbroom:"Flying Broom", lovepotion:"Love Potion", trappedheart:"Trapped Heart", skystilettos:"Sky Stilettos", cupidcharm:"Cupid Charm", khabibspapakha:"Khabib's Papakha", blingbinky:"Bling Binky", rarebird:"Rare Bird", electricskull:"Electric Skull", eternalrose:"Eternal Rose", diamondring:"Diamond Ring", toybear:"Toy Bear", genielamp:"Genie Lamp", signetring:"Signet Ring", voodoodoll:"Voodoo Doll", nekohelmet:"Neko Helmet", bondedring:"Bonded Ring", swisswatch:"Swiss Watch", gemsignet:"Gem Signet", minioscar:"Mini Oscar", artisanbrick:"Artisan Brick", westsidesign:"Westside Sign", lootbag:"Loot Bag", astralshard:"Astral Shard", mightyarm:"Mighty Arm", heroichelmet:"Heroic Helmet", durovsglasses:"Durov's Glasses", preciouspeach:"Precious Peach", scaredcat:"Scared Cat", durovscap:"Durov's Cap", resistancedog:"Resistance Dog", heartlocket:"Heart Locket", intelligencecup:"Intelligence Cup", algorithmcup:"Algorithm Cup", plushpepe:"Plush Pepe" };
         return Promise.resolve({ prices: Object.keys(FALLBACK).map(s => ({ slug: s, name: NAMES[s] || s, price: FALLBACK[s] })) });
     }
     if (endpoint === '/api/giftwheel/play') {
@@ -476,7 +475,6 @@ function mockApi(endpoint, payload, method) {
         if (!c) return Promise.resolve(fail('Кейс не найден'));
         if (st.balance < (c.price || 0)) return Promise.resolve(fail('Недостаточно средств'));
         if (c.price > 0) st.balance = Math.round((st.balance - c.price) * 100) / 100;
-        // нормализуем шансы
         const total = c.prizes.reduce((s, p) => s + (p.chance || 0), 0) || 100;
         let r = Math.random() * total, acc = 0, chosen = c.prizes[c.prizes.length - 1];
         for (const p of c.prizes) { acc += (p.chance || 0); if (r < acc) { chosen = p; break; } }
@@ -505,6 +503,13 @@ function mockApi(endpoint, payload, method) {
     if (endpoint === '/api/cases/history') {
         return Promise.resolve({ history: st.caseHistory || [] });
     }
+
+    // ===== PVP (mock: серверная логика недоступна) =====
+    if (endpoint === '/api/pvp/queue/join') return Promise.resolve(fail('PVP доступен только в Telegram'));
+    if (endpoint === '/api/pvp/queue/poll') return Promise.resolve({ status: 'cancelled' });
+    if (endpoint === '/api/pvp/queue/cancel') return Promise.resolve({ status: 'ok' });
+    if (endpoint === '/api/pvp/queue/add_bet') return Promise.resolve(fail('PVP доступен только в Telegram'));
+    if (endpoint === '/api/pvp/history') return Promise.resolve({ history: [] });
 
     return Promise.resolve({ error: 'MOCK: unknown endpoint ' + endpoint });
 }
@@ -636,6 +641,7 @@ window.openScreen = function(screenName) {
     if (screenName === 'crash') import('./vescape.js?v=2').then(m => { if (m.resetVescapeVisuals) m.resetVescapeVisuals(); }).catch(e => console.log(e));
     if (screenName === 'dice') import('./dice.js?v=2').then(m => { if (m.resetDiceVisuals) m.resetDiceVisuals(); }).catch(e => console.log(e));
     if (screenName === 'cases') import('./cases.js').then(m => { if (m.renderCasesScreen) m.renderCasesScreen(); }).catch(e => console.log(e));
+    if (screenName === 'pvp') import('./pvp.js').then(m => { if (m.initPvpScreen) m.initPvpScreen(); }).catch(e => console.log(e));
     if (screenName === 'tasks') import('./promoTasks.js').then(m => { if (m.renderTasksScreen) m.renderTasksScreen(); }).catch(e => console.log(e));
     if (screenName === 'profile') {
         switchProfileTab('main', document.querySelector('.profile-tab-btn[data-tab="main"]'));
@@ -660,6 +666,7 @@ window.openGame = function(gameName) {
     else if (gameName === 'crash') import('./vescape.js?v=2').then(m => { if (m.resetVescapeVisuals) m.resetVescapeVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'dice') import('./dice.js?v=2').then(m => { if (m.resetDiceVisuals) m.resetDiceVisuals(); }).catch(e => console.log(e));
     else if (gameName === 'cases') import('./cases.js').then(m => { if (m.renderCasesScreen) m.renderCasesScreen(); }).catch(e => console.log(e));
+    else if (gameName === 'pvp') import('./pvp.js').then(m => { if (m.initPvpScreen) m.initPvpScreen(); }).catch(e => console.log(e));
 };
 
 window.switchNav = function(screenName, btnElement) {
@@ -752,6 +759,16 @@ const RULES_DATA = {
         'Из кейса выпадает случайный приз (шансы указаны в модалке)',
         'NFT-призы попадают в инвентарь, GRAM-призы зачисляются на баланс',
         'История открытий — под сеткой кейсов'
+    ]},
+    pvp: { title: 'PVP АРЕНА', sub: 'Настоящий мультиплеер — все игроки в одной игре', rules: [
+        'Выбери режим: Быстрая игра (сектор = шанс победы) или Королевская битва (сектор = шанс вылета)',
+        'Поставь ставку 0.25–2 GRAM и нажми «Найти игру»',
+        'Игроки со всего мира попадают в ОДНУ очередь — без ботов',
+        'Как только набирается 2 игрока — стартует таймер 15 секунд',
+        'В течение 15 секунд можно добавлять к ставке (первые 10 сек), отменить нельзя',
+        'После старта шайба летит по траектории, рассчитанной на сервере',
+        'Победитель получает банк минус 8% комиссии',
+        'В Королевской битве игроки вылетают по одному, пока не останется один победитель'
     ]},
 };
 
