@@ -798,6 +798,13 @@ export function initPvpScreen() {
         State.currentUser = u ? String(u.id) : 'me';
     } catch (e) { State.currentUser = 'me'; }
 
+    // Инициализация контроллеров (важно — они создают методы joinQueue и т.д.)
+    if (!State.controllers._initialized) {
+        State.controllers.quick = createPvPController('quick');
+        State.controllers.br = createPvPController('br');
+        State.controllers._initialized = true;
+    }
+
     // Кнопки
     const q = (id) => document.getElementById(id);
 
@@ -813,7 +820,7 @@ export function initPvpScreen() {
         if (d > 0) State.controllers[State.activeMode].addBet(d);
     });
 
-    // Чипы ×2/×4/×8/MAX
+    // Чипы ×2/×4/×8
     document.querySelectorAll('[data-pvp-mult]').forEach(ch => {
         ch.addEventListener('click', () => {
             const inp = q('pvp-bet-input');
