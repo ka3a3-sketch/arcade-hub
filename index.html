@@ -1697,10 +1697,6 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
  b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),500);
  if(!calm&&b.classList.contains('n-gift')){const r=b.getBoundingClientRect();for(let i=0;i<14;i++){const n=document.createElement('i');n.className='conf';n.style.cssText=`left:${r.x+25}px;top:${r.y+10}px;background:${COL[i%5]};--x:${R(-60,60)}px;--y:${R(-90,-20)}px`;document.body.appendChild(n);setTimeout(()=>n.remove(),800)}}
 }));
-/* PVP ещё нет в main.js */
-//$('[data-g=pvp]').onclick=()=>{const t=document.createElement('div');t.className='toast-msg success show';t.textContent='PVP Арена: ждём игроков';$('#toast-container').appendChild(t);setTimeout(()=>t.remove(),2000)};
-//$('[data-g=pvp]').removeAttribute('onclick');
-})();
 </script>
     <script type="module" src="main.js?v=15"></script>
 </body>
