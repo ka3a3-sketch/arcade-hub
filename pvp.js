@@ -33,6 +33,7 @@ const State = {
     activeMode: 'quick',
     renderLoopStarted: false,
     currentUser: null,
+    _listenersBound: false,
 };
 
 function makeView(mode) {
@@ -125,7 +126,6 @@ function buildZones(players, chances) {
 
     const n = players.length;
     const cx = PVP_WORLD / 2, cy = PVP_WORLD / 2;
-    const meIdx = Math.max(0, players.findIndex(p => p.id === State.currentUser));
     const perim = 4 * PVP_WORLD;
 
     const perimPoint = (t) => {
@@ -148,22 +148,18 @@ function buildZones(players, chances) {
         return pts;
     };
 
-    let ch = (chances && chances.length === n) ? chances.slice() : Array(n).fill(1 / n);
+    // Порядок и позиции берём ТОЛЬКО с сервера — одинаково на всех устройствах
+    let ch = (chances && chances.length === n)
+        ? chances.slice()
+        : players.map(p => p.chance || (1 / n));
     const sum = ch.reduce((s, x) => s + x, 0) || 1;
     ch = ch.map(x => x / sum);
-    V.targetChances = ch.slice();
-    V.animChances = ch.slice();
-
-    const order = [];
-    for (let k = 0; k < n; k++) order.push((meIdx + k) % n);
 
     let cursor = 0.125;
     const zones = [];
     const dividers = [];
 
-    order.forEach((idx, ordPos) => {
-        const p = players[idx];
-        if (!p) return;
+    players.forEach((p, idx) => {
         const c = ch[idx];
         const tStart = cursor;
         const tEnd = cursor + c;
@@ -171,15 +167,12 @@ function buildZones(players, chances) {
         const path = perimPath(tStart, tEnd);
         const pMid = perimPoint((tStart + tEnd) / 2);
 
-        const dx = cx - pMid.x, dy = cy - pMid.y;
-        const dd = Math.hypot(dx, dy) || 1;
-        let px = pMid.x + (dx / dd) * PVP_PEDESTAL;
-        let py = pMid.y + (dy / dd) * PVP_PEDESTAL;
-        px = Math.max(48, Math.min(PVP_WORLD - 48, px));
-        py = Math.max(48, Math.min(PVP_WORLD - 48, py));
+        // Позиция — серверная (x/y). Если нет — считаем сами.
+        let px = Number.isFinite(p.x) ? p.x : pMid.x;
+        let py = Number.isFinite(p.y) ? p.y : pMid.y;
 
         p.x = px; p.y = py;
-        p.color = p.id === State.currentUser ? '#2ea6ff' : PLAYER_COLORS[ordPos % PLAYER_COLORS.length];
+        p.color = p.id === State.currentUser ? '#2ea6ff' : PLAYER_COLORS[idx % PLAYER_COLORS.length];
         if (p.out === undefined) p.out = false;
         if (p.win === undefined) p.win = false;
         p.chance = c;
@@ -433,12 +426,12 @@ function uiRenderPlayers() {
         const el = document.createElement('div');
         el.className = 'pvp-pl-item' + (p.id === State.currentUser ? ' me' : '') + (p.out ? ' out' : '') + (p.win ? ' win' : '');
         const pct = Math.round((p.chance || 0) * 100);
-        const hint = PVP_MODES[State.activeMode].hint.split('=')[1].trim();
+        const rule = State.View.mode === 'br' ? 'шанс вылета' : 'шанс победы';
         el.innerHTML = `
             <div class="pvp-pl-ava" style="background:${p.color || '#2ea6ff'}">${(p.name||'?')[0]}</div>
             <div class="pvp-pl-info">
                 <div class="pvp-pl-name">${p.name}${p.id === State.currentUser ? ' (вы)' : ''}</div>
-                <div class="pvp-pl-bet"><b>${p.bet.toFixed(2)} GRAM</b> · ${hint} ${pct}%</div>
+                <div class="pvp-pl-bet"><b>${p.bet.toFixed(2)} GRAM</b> · ${rule} ${pct}%</div>
             </div>
             <div class="pvp-pl-status">${p.win ? '🏆' : p.out ? '✖' : '…'}</div>`;
         box.appendChild(el);
@@ -479,18 +472,35 @@ function createPvPController(mode) {
         if (bet < PVP_MIN_BET) { core.showToast(`Мин. ставка ${PVP_MIN_BET} GRAM`, false); return; }
         if (bet > PVP_MAX_BET) { core.showToast(`Макс. ставка ${PVP_MAX_BET} GRAM`, false); return; }
 
-        const res = await pvpJoin(mode, bet);
-        if (res && res.error) { core.showToast(res.error, false); return; }
-
+        // === ОПТИМИСТИЧНЫЙ UI: сразу показываем себя в очереди ===
         C.state = 'QUEUE';
-        C.queueId = res.queue_id;
         C.currentBet = bet;
         State.View = C._view;
         State.View.mode = mode;
-
+        State.View.players = [{
+            id: State.currentUser, name: 'Вы', bet, chance: 1,
+            x: PVP_WORLD / 2, y: PVP_WORLD / 2,
+            color: '#2ea6ff', out: false, win: false, idx: 0,
+        }];
+        buildZones(State.View.players, [1]);
+        uiRenderPlayers();
         uiSetLobby(false); uiSetWaiting(true); uiSetMatch(false); uiSetPlayers(true);
         Sfx.click();
         core.showToast('Ищем игроков…', true);
+
+        const res = await pvpJoin(mode, bet);
+        if (!res || res.error) {
+            // Откат
+            C.state = 'IDLE'; C.queueId = null; C.currentBet = 0;
+            State.View.players = [];
+            State.View.zoneGeom = []; State.View.dividerGeom = [];
+            State.View.phase = 'idle';
+            uiSetWaiting(false); uiSetLobby(true); uiSetPlayers(false);
+            core.showToast(res?.error || 'Не удалось встать в очередь', false);
+            return;
+        }
+
+        C.queueId = res.queue_id;
 
         C.pollTimer = setInterval(async () => {
             if (C.state !== 'QUEUE') return;
@@ -503,7 +513,7 @@ function createPvPController(mode) {
                 State.View.players = r.players.map((p, i) => ({
                     ...p,
                     color: p.id === State.currentUser ? '#2ea6ff' : PLAYER_COLORS[i % PLAYER_COLORS.length],
-                    out: false, win: false,
+                    out: false, win: false, idx: i,
                 }));
                 buildZones(State.View.players, r.players.map(p => p.chance));
                 uiRenderPlayers();
@@ -513,6 +523,9 @@ function createPvPController(mode) {
                 clearInterval(C.pollTimer); C.pollTimer = null;
                 C.state = 'IDLE'; C.queueId = null;
                 uiSetWaiting(false); uiSetLobby(true); uiSetPlayers(false);
+                State.View.players = [];
+                State.View.zoneGeom = []; State.View.dividerGeom = [];
+                State.View.phase = 'idle';
                 core.showToast('Очередь отменена', false);
                 return;
             }
@@ -585,7 +598,7 @@ async function startMatch(room) {
     V.players = room.players.map((p, i) => ({
         ...p,
         color: p.id === State.currentUser ? '#2ea6ff' : PLAYER_COLORS[i % PLAYER_COLORS.length],
-        out: false, win: false,
+        out: false, win: false, idx: i,
     }));
     buildZones(V.players, room.chances);
     uiRenderPlayers();
@@ -789,7 +802,6 @@ export function initPvpScreen() {
         State.currentUser = u ? String(u.id) : 'me';
     } catch (e) { State.currentUser = 'me'; }
 
-    // === ВАЖНО: создаём контроллеры один раз ===
     if (!State.controllers._initialized) {
         State.controllers.quick = createPvPController('quick');
         State.controllers.br = createPvPController('br');
@@ -798,7 +810,6 @@ export function initPvpScreen() {
 
     const q = (id) => document.getElementById(id);
 
-    // Кнопки (вешаем только один раз)
     if (!State._listenersBound) {
         State._listenersBound = true;
 
