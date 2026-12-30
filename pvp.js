@@ -11,6 +11,7 @@ const PVP_MAX_BET = 2.0;
 const PVP_TIMER_SEC = 15;
 const PVP_LOCK_ADD_SEC = 5;
 const PVP_JOIN_WINDOW_SEC = 10;
+const PVP_CURSOR_START = 0.125;   // СИНХРОНИЗИРОВАНО с app_api_pvp.py
 
 const PVP_MODES = {
     quick: { label: 'Быстрая игра', hint: 'сектор = шанс победы' },
@@ -58,10 +59,12 @@ function makeView(mode) {
 
 /* ============ Utils ============ */
 function hexA(hex, a) {
-    const h = hex.replace('#','');
-    const r = parseInt(h.substring(0,2),16);
-    const g = parseInt(h.substring(2,4),16);
-    const b = parseInt(h.substring(4,6),16);
+    // Поддержка 3- и 6-значных hex
+    let h = String(hex || '#000').replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
     return `rgba(${r},${g},${b},${a})`;
 }
 
@@ -148,14 +151,13 @@ function buildZones(players, chances) {
         return pts;
     };
 
-    // Порядок и позиции берём ТОЛЬКО с сервера — одинаково на всех устройствах
     let ch = (chances && chances.length === n)
         ? chances.slice()
         : players.map(p => p.chance || (1 / n));
     const sum = ch.reduce((s, x) => s + x, 0) || 1;
     ch = ch.map(x => x / sum);
 
-    let cursor = 0.125;
+    let cursor = PVP_CURSOR_START;
     const zones = [];
     const dividers = [];
 
@@ -167,7 +169,6 @@ function buildZones(players, chances) {
         const path = perimPath(tStart, tEnd);
         const pMid = perimPoint((tStart + tEnd) / 2);
 
-        // Позиция — серверная (x/y). Если нет — считаем сами.
         let px = Number.isFinite(p.x) ? p.x : pMid.x;
         let py = Number.isFinite(p.y) ? p.y : pMid.y;
 
@@ -386,21 +387,26 @@ function drawFrame(t) {
     c.restore();
 }
 
-/* ============ API обёртки ============ */
+/* ============ API обёртки (с try/catch) ============ */
 async function pvpJoin(mode, bet) {
-    return core.apiCall('/api/pvp/queue/join', { mode, bet });
+    try { return await core.apiCall('/api/pvp/queue/join', { mode, bet }); }
+    catch (e) { return { error: 'Ошибка сети' }; }
 }
 async function pvpPoll(queue_id) {
-    return core.apiCall('/api/pvp/queue/poll', { queue_id });
+    try { return await core.apiCall('/api/pvp/queue/poll', { queue_id }); }
+    catch (e) { return { error: 'Ошибка сети' }; }
 }
 async function pvpCancel(queue_id) {
-    return core.apiCall('/api/pvp/queue/cancel', { queue_id });
+    try { return await core.apiCall('/api/pvp/queue/cancel', { queue_id }); }
+    catch (e) { return { error: 'Ошибка сети' }; }
 }
 async function pvpAddBet(queue_id, delta) {
-    return core.apiCall('/api/pvp/queue/add_bet', { queue_id, delta });
+    try { return await core.apiCall('/api/pvp/queue/add_bet', { queue_id, delta }); }
+    catch (e) { return { error: 'Ошибка сети' }; }
 }
 async function pvpHistory() {
-    return core.apiCall('/api/pvp/history', {});
+    try { return await core.apiCall('/api/pvp/history', {}); }
+    catch (e) { return { error: 'Ошибка сети' }; }
 }
 
 /* ============ UI ============ */
@@ -472,7 +478,7 @@ function createPvPController(mode) {
         if (bet < PVP_MIN_BET) { core.showToast(`Мин. ставка ${PVP_MIN_BET} GRAM`, false); return; }
         if (bet > PVP_MAX_BET) { core.showToast(`Макс. ставка ${PVP_MAX_BET} GRAM`, false); return; }
 
-        // === ОПТИМИСТИЧНЫЙ UI: сразу показываем себя в очереди ===
+        // Оптимистичный UI
         C.state = 'QUEUE';
         C.currentBet = bet;
         State.View = C._view;
@@ -490,7 +496,6 @@ function createPvPController(mode) {
 
         const res = await pvpJoin(mode, bet);
         if (!res || res.error) {
-            // Откат
             C.state = 'IDLE'; C.queueId = null; C.currentBet = 0;
             State.View.players = [];
             State.View.zoneGeom = []; State.View.dividerGeom = [];
@@ -501,6 +506,10 @@ function createPvPController(mode) {
         }
 
         C.queueId = res.queue_id;
+        // Синхронизация currentBet (если already — берём bet с сервера)
+        if (res.already && Number.isFinite(Number(res.bet))) {
+            C.currentBet = Number(res.bet);
+        }
 
         C.pollTimer = setInterval(async () => {
             if (C.state !== 'QUEUE') return;
@@ -521,7 +530,7 @@ function createPvPController(mode) {
 
             if (r.status === 'cancelled') {
                 clearInterval(C.pollTimer); C.pollTimer = null;
-                C.state = 'IDLE'; C.queueId = null;
+                C.state = 'IDLE'; C.queueId = null; C.currentBet = 0;
                 uiSetWaiting(false); uiSetLobby(true); uiSetPlayers(false);
                 State.View.players = [];
                 State.View.zoneGeom = []; State.View.dividerGeom = [];
@@ -560,6 +569,7 @@ function createPvPController(mode) {
         if (C.state !== 'QUEUE') return;
         const r = await pvpAddBet(C.queueId, delta);
         if (r && r.error) { core.showToast(r.error, false); return; }
+        C.currentBet = Number.isFinite(Number(r.bet)) ? Number(r.bet) : C.currentBet + delta;
         core.showToast(`Ставка +${delta.toFixed(2)} GRAM`, true);
     };
 
@@ -746,18 +756,22 @@ function finishMatch(mode) {
     V.phase = 'finished';
     cancelAnimationFrame(C.animId);
 
-    const winnerIdx = C.result.winner_idx;
-    const winner = C.room.players[winnerIdx];
-    const isMe = winner && winner.id === State.currentUser;
+    const winnerIdx = C.result?.winner_idx;
+    const winner = C.room?.players?.[winnerIdx];
+    if (!winner) {
+        // Защита от битых данных
+        core.showToast('Ошибка результата', false);
+        C.reset();
+        return;
+    }
+    const isMe = winner.id === State.currentUser;
 
     V.players.forEach(p => { if (p.id === winner.id) p.win = true; });
     V.winnerAnim = { id: winner.id, start: performance.now() };
     uiRenderPlayers();
 
-    if (winner) {
-        spawnConfetti();
-        burst(winner.x || PVP_WORLD / 2, winner.y || PVP_WORLD / 2, 60, '255,209,102', 10);
-    }
+    spawnConfetti();
+    burst(winner.x || PVP_WORLD / 2, winner.y || PVP_WORLD / 2, 60, '255,209,102', 10);
 
     if (isMe) { Sfx.win(); core.showToast(`Победа! +${C.result.payout.toFixed(2)} GRAM`, true); }
     else { Sfx.lose(); core.showToast(`Победил ${winner.name}`, false); }
@@ -846,7 +860,17 @@ export function initPvpScreen() {
     }
 
     setMode(State.activeMode || 'quick');
-    uiSetLobby(true); uiSetWaiting(false); uiSetMatch(false); uiSetPlayers(false);
+
+    // === Синхронизация UI с состоянием контроллера ===
+    // Если юзер уже в очереди / матче — показать соответствующий экран, а не лобби.
+    const activeC = State.controllers[State.activeMode];
+    if (activeC.state === 'QUEUE') {
+        uiSetLobby(false); uiSetWaiting(true); uiSetMatch(false); uiSetPlayers(true);
+    } else if (activeC.state === 'MATCH' || activeC.state === 'RESULT') {
+        uiSetLobby(false); uiSetWaiting(false); uiSetMatch(true); uiSetPlayers(true);
+    } else {
+        uiSetLobby(true); uiSetWaiting(false); uiSetMatch(false); uiSetPlayers(false);
+    }
 }
 
 export function resetPvpScreen() {
