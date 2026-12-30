@@ -29,10 +29,7 @@ const State = {
     canvas: null,
     ctx: null,
     View: makeView('quick'),
-    controllers: {
-        quick: makeController('quick'),
-        br: makeController('br'),
-    },
+    controllers: {},
     activeMode: 'quick',
     renderLoopStarted: false,
     currentUser: null,
@@ -58,21 +55,6 @@ function makeView(mode) {
     };
 }
 
-function makeController(mode) {
-    return {
-        mode,
-        state: 'IDLE',
-        queueId: null,
-        room: null,
-        result: null,
-        pollTimer: null,
-        animId: null,
-        queueInfo: null,
-        currentBet: 0,
-        held: false,
-    };
-}
-
 /* ============ Utils ============ */
 function hexA(hex, a) {
     const h = hex.replace('#','');
@@ -81,6 +63,8 @@ function hexA(hex, a) {
     const b = parseInt(h.substring(4,6),16);
     return `rgba(${r},${g},${b},${a})`;
 }
+
+function $(id) { return document.getElementById(id); }
 
 /* ============ Звук ============ */
 const Sfx = (() => {
@@ -373,7 +357,6 @@ function drawFrame(t) {
     c.scale(V.zoom, V.zoom);
     c.translate(-fit(V.camX), -fit(V.camY));
 
-    // фон
     let bg = c.createRadialGradient(PVP_WORLD * 0.55, PVP_WORLD * 0.4, 40, PVP_WORLD / 2, PVP_WORLD / 2, PVP_WORLD * 0.8);
     bg.addColorStop(0, '#1e4a78'); bg.addColorStop(0.55, '#0e2549'); bg.addColorStop(1, '#060d22');
     c.fillStyle = bg; c.fillRect(0, 0, PVP_WORLD, PVP_WORLD);
@@ -427,9 +410,7 @@ async function pvpHistory() {
     return core.apiCall('/api/pvp/history', {});
 }
 
-/* ============ UI-ссылки ============ */
-function $(id) { return document.getElementById(id); }
-
+/* ============ UI ============ */
 function uiSetLobby(show) { const e = $('pvp-lobby'); if (e) e.style.display = show ? 'block' : 'none'; }
 function uiSetWaiting(show) { const e = $('pvp-wait'); if (e) e.style.display = show ? 'block' : 'none'; }
 function uiSetMatch(show) { const e = $('pvp-match'); if (e) e.style.display = show ? 'block' : 'none'; }
@@ -452,20 +433,16 @@ function uiRenderPlayers() {
         const el = document.createElement('div');
         el.className = 'pvp-pl-item' + (p.id === State.currentUser ? ' me' : '') + (p.out ? ' out' : '') + (p.win ? ' win' : '');
         const pct = Math.round((p.chance || 0) * 100);
+        const hint = PVP_MODES[State.activeMode].hint.split('=')[1].trim();
         el.innerHTML = `
             <div class="pvp-pl-ava" style="background:${p.color || '#2ea6ff'}">${(p.name||'?')[0]}</div>
             <div class="pvp-pl-info">
                 <div class="pvp-pl-name">${p.name}${p.id === State.currentUser ? ' (вы)' : ''}</div>
-                <div class="pvp-pl-bet"><b>${p.bet.toFixed(2)} GRAM</b> · ${PVP_MODES[State.activeMode].hint.split('=')[1].trim()} ${pct}%</div>
+                <div class="pvp-pl-bet"><b>${p.bet.toFixed(2)} GRAM</b> · ${hint} ${pct}%</div>
             </div>
             <div class="pvp-pl-status">${p.win ? '🏆' : p.out ? '✖' : '…'}</div>`;
         box.appendChild(el);
     });
-}
-
-function uiSetQueued(mode, on) {
-    const btn = $('pvp-' + mode + '-btn');
-    if (btn) btn.disabled = on;
 }
 
 function uiShowResult(opts) {
@@ -481,22 +458,26 @@ function uiShowResult(opts) {
     });
 }
 
-/* ============ Основной контроллер ============ */
+/* ============ Контроллер ============ */
 function createPvPController(mode) {
-    const C = State.controllers[mode];
-    C.mode = mode;
-    C.economy = {
-        validate(bet) {
-            if (!Number.isFinite(bet)) return { ok: false, err: 'Некорректная ставка' };
-            if (bet < PVP_MIN_BET) return { ok: false, err: `Мин. ставка ${PVP_MIN_BET} GRAM` };
-            if (bet > PVP_MAX_BET) return { ok: false, err: `Макс. ставка ${PVP_MAX_BET} GRAM` };
-            return { ok: true };
-        },
+    const C = {
+        mode,
+        state: 'IDLE',
+        queueId: null,
+        room: null,
+        result: null,
+        pollTimer: null,
+        animId: null,
+        queueInfo: null,
+        currentBet: 0,
+        _view: makeView(mode),
     };
+
     C.joinQueue = async (bet) => {
         if (C.state !== 'IDLE') return;
-        const v = C.economy.validate(bet);
-        if (!v.ok) { core.showToast(v.err, false); return; }
+        if (!Number.isFinite(bet)) { core.showToast('Некорректная ставка', false); return; }
+        if (bet < PVP_MIN_BET) { core.showToast(`Мин. ставка ${PVP_MIN_BET} GRAM`, false); return; }
+        if (bet > PVP_MAX_BET) { core.showToast(`Макс. ставка ${PVP_MAX_BET} GRAM`, false); return; }
 
         const res = await pvpJoin(mode, bet);
         if (res && res.error) { core.showToast(res.error, false); return; }
@@ -504,12 +485,10 @@ function createPvPController(mode) {
         C.state = 'QUEUE';
         C.queueId = res.queue_id;
         C.currentBet = bet;
-        State.View = State.controllers[mode]._view || makeView(mode);
-        State.controllers[mode]._view = State.View;
+        State.View = C._view;
         State.View.mode = mode;
 
         uiSetLobby(false); uiSetWaiting(true); uiSetMatch(false); uiSetPlayers(true);
-
         Sfx.click();
         core.showToast('Ищем игроков…', true);
 
@@ -520,7 +499,6 @@ function createPvPController(mode) {
             if (!r || r.error) return;
             C.queueInfo = r;
 
-            // Обновить UI
             if (r.players) {
                 State.View.players = r.players.map((p, i) => ({
                     ...p,
@@ -534,7 +512,7 @@ function createPvPController(mode) {
             if (r.status === 'cancelled') {
                 clearInterval(C.pollTimer); C.pollTimer = null;
                 C.state = 'IDLE'; C.queueId = null;
-                uiSetWaiting(false); uiSetLobby(true);
+                uiSetWaiting(false); uiSetLobby(true); uiSetPlayers(false);
                 core.showToast('Очередь отменена', false);
                 return;
             }
@@ -587,12 +565,12 @@ function createPvPController(mode) {
     return C;
 }
 
+/* ============ Матч / анимация ============ */
 async function startMatch(room) {
     const C = State.controllers[room.mode];
-    const V = State.controllers[room.mode]._view || makeView(room.mode);
-    State.controllers[room.mode]._view = V;
+    const V = C._view;
     State.View = V;
-    State.View.mode = room.mode;
+    V.mode = room.mode;
     C.state = 'MATCH';
     C.room = room;
     C.result = {
@@ -786,50 +764,66 @@ function finishMatch(mode) {
     }, 1600);
 }
 
+/* ============ Режим ============ */
+function setMode(mode) {
+    State.activeMode = mode;
+    const mc = document.getElementById('pvp-mode-quick');
+    const mb = document.getElementById('pvp-mode-br');
+    if (mc) mc.classList.toggle('active', mode === 'quick');
+    if (mb) mb.classList.toggle('active', mode === 'br');
+    State.View = State.controllers[mode]._view;
+    State.View.mode = mode;
+    const hint = document.getElementById('pvp-hint');
+    if (hint) hint.textContent = PVP_MODES[mode].label + ' · ' + PVP_MODES[mode].hint;
+}
+
 /* ============ Публичный API экрана ============ */
 export function initPvpScreen() {
     if (!State.canvas) {
         State.canvas = document.getElementById('pvp-canvas');
         if (State.canvas) State.ctx = State.canvas.getContext('2d');
     }
-    // Текущий юзер
+
     try {
         const u = core.tg?.initDataUnsafe?.user;
         State.currentUser = u ? String(u.id) : 'me';
     } catch (e) { State.currentUser = 'me'; }
 
-    // Инициализация контроллеров (важно — они создают методы joinQueue и т.д.)
+    // === ВАЖНО: создаём контроллеры один раз ===
     if (!State.controllers._initialized) {
         State.controllers.quick = createPvPController('quick');
         State.controllers.br = createPvPController('br');
         State.controllers._initialized = true;
     }
 
-    // Кнопки
     const q = (id) => document.getElementById(id);
 
-    q('pvp-mode-quick')?.addEventListener('click', () => setMode('quick'));
-    q('pvp-mode-br')?.addEventListener('click', () => setMode('br'));
-    q('pvp-queue-btn')?.addEventListener('click', () => {
-        const bet = parseFloat(q('pvp-bet-input')?.value || 0.25);
-        State.controllers[State.activeMode].joinQueue(bet);
-    });
-    q('pvp-cancel-btn')?.addEventListener('click', () => State.controllers[State.activeMode].cancelQueue());
-    q('pvp-add-bet-btn')?.addEventListener('click', () => {
-        const d = parseFloat(q('pvp-addbet-input')?.value || 0.25);
-        if (d > 0) State.controllers[State.activeMode].addBet(d);
-    });
+    // Кнопки (вешаем только один раз)
+    if (!State._listenersBound) {
+        State._listenersBound = true;
 
-    // Чипы ×2/×4/×8
-    document.querySelectorAll('[data-pvp-mult]').forEach(ch => {
-        ch.addEventListener('click', () => {
-            const inp = q('pvp-bet-input');
-            let v = parseFloat(inp?.value || 0.25);
-            v *= parseFloat(ch.dataset.pvpMult);
-            v = Math.max(PVP_MIN_BET, Math.min(PVP_MAX_BET, +v.toFixed(2)));
-            inp.value = v;
+        q('pvp-mode-quick')?.addEventListener('click', () => setMode('quick'));
+        q('pvp-mode-br')?.addEventListener('click', () => setMode('br'));
+        q('pvp-queue-btn')?.addEventListener('click', () => {
+            const bet = parseFloat(q('pvp-bet-input')?.value || 0.25);
+            State.controllers[State.activeMode].joinQueue(bet);
         });
-    });
+        q('pvp-cancel-btn')?.addEventListener('click', () => State.controllers[State.activeMode].cancelQueue());
+        q('pvp-add-bet-btn')?.addEventListener('click', () => {
+            const d = parseFloat(q('pvp-addbet-input')?.value || 0.25);
+            if (d > 0) State.controllers[State.activeMode].addBet(d);
+        });
+
+        document.querySelectorAll('[data-pvp-mult]').forEach(ch => {
+            ch.addEventListener('click', () => {
+                const inp = q('pvp-bet-input');
+                let v = parseFloat(inp?.value || 0.25);
+                v *= parseFloat(ch.dataset.pvpMult);
+                v = Math.max(PVP_MIN_BET, Math.min(PVP_MAX_BET, +v.toFixed(2)));
+                inp.value = v;
+            });
+        });
+    }
 
     if (!State.renderLoopStarted) {
         State.renderLoopStarted = true;
@@ -840,26 +834,12 @@ export function initPvpScreen() {
         requestAnimationFrame(loop);
     }
 
-    State.activeMode = 'quick';
-    setMode('quick');
+    setMode(State.activeMode || 'quick');
     uiSetLobby(true); uiSetWaiting(false); uiSetMatch(false); uiSetPlayers(false);
 }
 
-function setMode(mode) {
-    State.activeMode = mode;
-    const mc = document.getElementById('pvp-mode-quick');
-    const mb = document.getElementById('pvp-mode-br');
-    if (mc) mc.classList.toggle('active', mode === 'quick');
-    if (mb) mb.classList.toggle('active', mode === 'br');
-    State.View = State.controllers[mode]._view || makeView(mode);
-    State.controllers[mode]._view = State.View;
-    State.View.mode = mode;
-    const hint = document.getElementById('pvp-hint');
-    if (hint) hint.textContent = PVP_MODES[mode].label + ' · ' + PVP_MODES[mode].hint;
-}
-
 export function resetPvpScreen() {
-    // Ничего не сбрасываем — пусть игрок остаётся в очереди
+    // Не сбрасываем — пусть игрок остаётся в очереди
 }
 
 export async function loadPvpHistory() {
