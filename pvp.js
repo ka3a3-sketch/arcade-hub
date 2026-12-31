@@ -69,6 +69,7 @@ function hexA(hex, a) {
     return `rgba(${r},${g},${b},${a})`;
 }
 
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
 function $(id) { return document.getElementById(id); }
 
 /* ============ Звук ============ */
@@ -325,6 +326,7 @@ function burst(x, y, n = 14, col = '220,245,255', sp = 5) {
 }
 
 function drawFrame(t) {
+    if (G3) { G3.frame(State.View); return; }
     if (!State.ctx || !State.canvas) return;
     syncCanvas();
     const c = State.ctx, cv = State.canvas;
@@ -439,9 +441,9 @@ function uiRenderPlayers() {
         const pct = Math.round((p.chance || 0) * 100);
         const rule = State.View.mode === 'br' ? 'шанс вылета' : 'шанс победы';
         el.innerHTML = `
-            <div class="pvp-pl-ava" style="background:${p.color || '#2ea6ff'}">${(p.name||'?')[0]}</div>
+            <div class="pvp-pl-ava" style="background:${p.color || '#2ea6ff'}">${esc((p.name||'?')[0])}</div>
             <div class="pvp-pl-info">
-                <div class="pvp-pl-name">${p.name}${p.id === State.currentUser ? ' (вы)' : ''}</div>
+                <div class="pvp-pl-name">${esc(p.name)}${p.id === State.currentUser ? ' (вы)' : ''}</div>
                 <div class="pvp-pl-bet"><b>${p.bet.toFixed(2)} GRAM</b> · ${rule} ${pct}%</div>
             </div>
             <div class="pvp-pl-status">${p.win ? '🏆' : p.out ? '✖' : '…'}</div>`;
@@ -460,6 +462,158 @@ function uiShowResult(opts) {
         btn2: null,
         onBtn1: opts.onClose,
     });
+}
+
+/* ============ 3D-сцена и кат-сцены ============ */
+let G3 = null, G3Loading = false;
+function load3D() {
+    if (G3 || G3Loading || !State.canvas) return;
+    G3Loading = true;
+    import('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js')
+        .then(T => { G3 = create3D(T, State.canvas); })
+        .catch(e => console.warn('3D недоступно, остаётся 2D', e));
+}
+
+function create3D(T, old) {
+const PI=Math.PI,R=17.5,V=(x,y,z)=>new T.Vector3(x,y,z);
+const COL=PLAYER_COLORS;
+const box=document.createElement('div');
+box.style.cssText='position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;flex-shrink:0';
+old.parentNode.insertBefore(box,old); old.style.display='none';
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ren.shadowMap.enabled=true;ren.domElement.style.cssText='display:block;width:100%;height:100%';box.appendChild(ren.domElement);
+const div=css=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:0;right:0;pointer-events:none;'+css;box.appendChild(d);return d};
+const bars=[div('top:0;height:0;background:#000;transition:height .5s'),div('bottom:0;height:0;background:#000;transition:height .5s')];
+const cap=div('bottom:12%;text-align:center;color:#fff;font:900 24px system-ui;text-shadow:0 0 12px #000,0 0 24px #3cf;padding:0 8px');
+box.addEventListener('click',()=>State.View.skipIntro?.());
+const scene=new T.Scene();scene.fog=new T.Fog('#0a1638',60,130);
+const cam=new T.PerspectiveCamera(55,1,.1,300),look=V(0,0,0);
+const mat=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o));
+function mesh(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
+const ball=(r,m,p,x,y,z,sx=1,sy=1,sz=1)=>{const o=mesh(new T.SphereGeometry(r,24,18),m,p,x,y,z);o.scale.set(sx,sy,sz);return o};
+const cyl=(a,b,h,m,p,x,y,z,s=32)=>mesh(new T.CylinderGeometry(a,b,h,s),m,p,x,y,z);
+const ring=(r,t,c,y,p=scene)=>{const o=mesh(new T.TorusGeometry(r,t,10,128),new T.MeshBasicMaterial({color:c}),p,0,y,0);o.rotation.x=PI/2;return o};
+
+/* свет, небо */
+scene.add(new T.HemisphereLight('#bfe4ff','#16224a',.75));
+const sun=new T.DirectionalLight('#fff',.85);sun.position.set(12,25,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18});scene.add(sun);
+const sky=new T.ShaderMaterial({side:T.BackSide,fog:false,uniforms:{t:{value:0}},
+ vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 p;uniform float t;void main(){vec3 d=normalize(p);
+ vec3 c=mix(vec3(.04,.09,.22),vec3(.01,.02,.08),max(d.y,0.));float a=atan(d.z,d.x);
+ float w=d.y-.28-.08*sin(a*3.+t*.3)-.04*sin(a*7.-t*.5);
+ float g=exp(-w*w*90.)*(.6+.4*sin(a*24.+t));c+=g*mix(vec3(.1,.9,.6),vec3(.5,.3,1.),.5+.5*sin(a*2.));
+ gl_FragColor=vec4(c,1.);}`});
+scene.add(new T.Mesh(new T.SphereGeometry(150,32,24),sky));
+
+/* арена, горы, трибуны */
+mesh(new T.BoxGeometry(25,2,25),mat('#153066'),scene,0,-1.06,0).receiveShadow=true;
+mesh(new T.BoxGeometry(24,.1,24),mat('#cfeeff',{roughness:.15,metalness:.25}),scene,0,-.05,0).receiveShadow=true;
+[-1,1].forEach(s=>{const m=mat('#2fd8ff',{emissive:'#1590c0'});mesh(new T.BoxGeometry(25,.6,.4),m,scene,0,.25,s*12.3);mesh(new T.BoxGeometry(.4,.6,25),m,scene,s*12.3,.25,0)});
+for(let i=0;i<30;i++){const a=i/30*PI*2,r=55+Math.random()*25,h=12+Math.random()*20;
+ cyl(0,h*.7,h,mat('#24427c',{flatShading:true}),scene,Math.cos(a)*r,h/2-8,Math.sin(a)*r,6);
+ cyl(0,h*.21,h*.3,mat('#e8f6ff',{flatShading:true}),scene,Math.cos(a)*r,h*.85-8+.05,Math.sin(a)*r,6)}
+const crowd=new T.InstancedMesh(new T.SphereGeometry(.38,8,8),mat('#fff'),360),fans=[],M=new T.Matrix4();
+for(let i=0;i<360;i++){const row=i%3,a=Math.floor(i/3)/120*PI*2,r=R+2.6+row*1.3;
+ fans.push([Math.cos(a)*r,row*.8,Math.sin(a)*r,Math.random()*6]);crowd.setColorAt(i,new T.Color(COL[i*7%6]))}
+scene.add(crowd);
+for(let i=0;i<3;i++){const o=mesh(new T.RingGeometry(R+2+i*1.3,R+3.3+i*1.3,96),mat('#1b326b',{side:T.DoubleSide}),scene,0,i*.8-.5,0);o.rotation.x=-PI/2}
+for(let i=0;i<6;i++){const a=i/6*PI*2+.4,x=Math.cos(a)*26,z=Math.sin(a)*26;
+ cyl(.15,.25,9,mat('#9fc4ee'),scene,x,4,z,8);ball(.6,new T.MeshBasicMaterial({color:'#fff6d5'}),scene,x,8.7,z)}
+const sg=new T.BufferGeometry(),sp=new Float32Array(2400);for(let i=0;i<2400;i++)sp[i]=(Math.random()-.5)*60;
+sg.setAttribute('position',new T.BufferAttribute(sp,3));
+const snow=new T.Points(sg,new T.PointsMaterial({color:'#fff',size:.12,transparent:true,opacity:.8}));snow.position.y=14;scene.add(snow);
+
+/* пингвин-хоккеист */
+function penguin(color){
+ const g=new T.Group(),k=mat('#141c36'),w=mat('#f4f9ff'),o=mat('#ff9d1f'),c=mat(color,{emissive:color,emissiveIntensity:.18});
+ ball(.8,k,g,0,1,0,1,1.25,.95);ball(.65,w,g,0,.9,.28,1,1.15,.85);ball(.58,k,g,0,2.15,0);
+ [-1,1].forEach(s=>{ball(.19,w,g,s*.21,2.25,.45);ball(.09,k,g,s*.21,2.25,.62);ball(.3,o,g,s*.33,.12,.25,1,.4,1.5)});
+ const beak=mesh(new T.ConeGeometry(.17,.45,16),o,g,0,2.05,.7);beak.rotation.x=PI/2;
+ const sc=mesh(new T.TorusGeometry(.52,.15,10,32),c,g,0,1.72,0);sc.rotation.x=PI/2;
+ cyl(.45,.55,.3,c,g,0,2.66,0);ball(.17,w,g,0,2.92,0);
+ [-1,1].forEach(s=>{const a=ball(.25,k,g,s*.82,1.15,.05,.5,1.9,.8);a.rotation.z=s*.45});
+ const st=new T.Group();st.position.set(.9,1.3,.25);g.add(st);
+ cyl(.06,.06,1.6,mat('#c98f52'),st,0,-.5,.25,8).rotation.x=-.4;mesh(new T.BoxGeometry(.55,.16,.14),c,st,-.18,-1.24,.56);
+ g.userData.stick=st;return g}
+
+const to3=(x,y,h=0)=>V((x-PVP_WORLD/2)*.03,h,(y-PVP_WORLD/2)*.03);
+const puck=new T.Group();cyl(.75,.75,.4,mat('#0b1020',{metalness:.5}),puck,0,.22,0);ring(.77,.06,'#4ef0ff',.42,puck);
+const pl=new T.PointLight('#4ef0ff',1.5,8);pl.position.y=1.2;puck.add(pl);scene.add(puck);
+const arrow=new T.Group();const am=new T.MeshBasicMaterial({color:'#ffd166'});
+mesh(new T.BoxGeometry(3,.1,.25),am,arrow,2.4,0,0);mesh(new T.ConeGeometry(.55,1.1,16),am,arrow,4.4,0,0).rotation.z=-PI/2;scene.add(arrow);
+const ref=penguin('#ff2d2d');scene.add(ref);
+const zones=new T.Group();scene.add(zones);let zoneKey='';
+const gold=mat('#ffd35a',{metalness:.8,roughness:.25,emissive:'#7a5200'});
+const cup=new T.Group();cyl(.55,.25,.8,gold,cup,0,.9,0);cyl(.1,.1,.4,gold,cup,0,.35,0);cyl(.4,.45,.2,gold,cup,0,.1,0);scene.add(cup);
+const conf=[...Array(220)].map((_,i)=>mesh(new T.PlaneGeometry(.25,.35),new T.MeshBasicMaterial({color:COL[i%COL.length],side:T.DoubleSide}),scene));
+const actors=new Map();let time=0,last=0,width=0,outText='',outUntil=0,won=null;
+
+function sync(S){
+    const key=S.zoneGeom.map(z=>z.color+z.poly.map(p=>(p.x|0)+','+(p.y|0)).join()+z.player.out+z.player.win).join('|');
+    if(key!==zoneKey){zoneKey=key;
+        zones.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});zones.clear();
+        S.zoneGeom.forEach(z=>{const sh=new T.Shape(z.poly.map(p=>{const q=to3(p.x,p.y);return new T.Vector2(q.x,-q.z)}));
+            const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:z.player.out?'#223':z.color,transparent:true,opacity:z.player.win?.75:.35,depthWrite:false}));
+            m.rotation.x=-PI/2;m.position.y=.03;zones.add(m)});
+    }
+    const ids=new Set(S.players.map(p=>String(p.id)));
+    actors.forEach((a,id)=>{if(!ids.has(id)){scene.remove(a.g);actors.delete(id)}});
+    S.players.forEach(p=>{const id=String(p.id);let a=actors.get(id);
+        if(a&&a.color!==p.color){scene.remove(a.g);a=null}
+        if(!a){a={g:penguin(p.color),color:p.color,outAt:0};scene.add(a.g);actors.set(id,a)}
+        const pos=to3(p.x??400,p.y??400);pos.addScaledVector(pos.clone().normalize(),1.3);
+        a.g.position.copy(pos);a.g.lookAt(0,0,0);a.g.scale.setScalar(1);
+        if(p.out){if(!a.outAt){a.outAt=time;outText=p.name+' вылетает!';outUntil=time+1.5}
+            const u=Math.min((time-a.outAt)/1.2,1);a.g.position.y=u*u*14;a.g.rotation.y+=u*20;a.g.scale.setScalar(1-u)}
+        else a.outAt=0;
+    });
+}
+
+function frame(S){
+    const now=performance.now(),dt=Math.min((now-last)/1000,.05)||0;last=now;
+    const w=box.clientWidth;if(!w)return;
+    if(w!==width){width=w;ren.setSize(w,w,false)}
+    time+=dt;sky.uniforms.t.value=time;sync(S);
+    const at=to3(S.puck.x,S.puck.y),ang=S.arrowAngle,dir=V(Math.cos(ang),0,Math.sin(ang));
+    puck.position.copy(at);puck.rotation.y=S.puck.rot;puck.scale.setScalar(Math.max(.01,S.puck.spawn??1));
+    const aiming=S.phase==='aiming';
+    arrow.visible=ref.visible=aiming;
+    if(aiming){arrow.position.set(at.x,.6,at.z);arrow.rotation.y=-ang;
+        ref.position.copy(at).addScaledVector(dir,-2.2);ref.lookAt(at.x+dir.x*9,0,at.z+dir.z*9);ref.translateX(-.8);
+        ref.userData.stick.rotation.x=Math.sin(time*6)*.6+.6}
+
+    let pos=V(Math.sin(time*.12)*28,21,Math.cos(time*.12)*28),tgt=V(0,-2,0),text='',cine=false;
+    const champ=S.winnerAnim&&actors.get(String(S.winnerAnim.id));
+    if(S.phase==='intro'){
+        cine=true;const e=(now-S.introStart)/1000,i=Math.floor((e-2)/.9),p=S.players[i];
+        if(e<2){const u=e/2;pos=V(-35+55*u,24-12*u,35-10*u);tgt=V(0,1,0);text=S.mode==='br'?'Королевская битва':'Ледовый поединок'}
+        else if(p){const a=actors.get(String(p.id));pos=a.g.position.clone().multiplyScalar(.5).add(V(0,4,0));
+            tgt=a.g.position.clone().add(V(0,1.7,0));a.g.position.y=Math.abs(Math.sin((e-2)/.9*PI))*1.1;
+            text=p.name+' · '+Math.round((p.chance||0)*100)+'%'}
+    }else if(aiming){pos=V(at.x*.4,19,at.z*.4+19);tgt=at}
+    else if(S.phase==='rolling'){
+        const near=S.zoomT>1;cine=near;
+        pos=near?at.clone().add(V(5,6,8)):V(at.x*.4,17,at.z*.4+17);tgt=at;
+    }else if(champ){
+        cine=true;const m=champ.g,e=(now-S.winnerAnim.start)/1000,c=m.position.clone();
+        m.position.y=Math.abs(Math.sin(e*5))*.8;m.rotation.y+=Math.sin(e*2)*.5;
+        pos=c.clone().add(V(Math.sin(e*.9)*9,5,Math.cos(e*.9)*9));tgt=c.clone().add(V(0,2.2,0));
+        cup.position.set(c.x,m.position.y+3.2,c.z);
+        const p=S.players.find(q=>String(q.id)===String(S.winnerAnim.id));text=p?'🏆 '+p.name:'';
+        if(won!==S.winnerAnim){won=S.winnerAnim;conf.forEach(f=>f.position.set(c.x+(Math.random()-.5)*12,6+Math.random()*10,c.z+(Math.random()-.5)*12))}
+    }
+    cup.visible=!!champ;
+    conf.forEach(f=>{f.visible=!!champ&&f.position.y>.1;if(f.visible){f.position.y-=dt*3;f.rotation.x+=dt*5;f.rotation.y+=dt*3}});
+    const k=Math.min(1,dt*5);cam.position.lerp(pos,k);look.lerp(tgt,k);cam.lookAt(look);
+    cap.textContent=time<outUntil?outText:text;
+    bars.forEach(b=>b.style.height=cine?'8%':'0');
+    fans.forEach((f,i)=>{M.makeTranslation(f[0],f[1]+Math.abs(Math.sin(time*3+f[3]))*.25,f[2]);crowd.setMatrixAt(i,M)});crowd.instanceMatrix.needsUpdate=true;
+    for(let i=1;i<2400;i+=3){sp[i]-=dt*1.5;if(sp[i]<-16)sp[i]+=32}sg.attributes.position.needsUpdate=true;
+    ren.render(scene,cam);
+}
+return {frame};
 }
 
 /* ============ WATCHER ============ */
@@ -655,12 +809,20 @@ async function startMatch(room) {
     V.particles = []; V.confetti = []; V.phase = 'aiming'; V.arrowAngle = 0;
     V.spinning = false; V.winnerAnim = null;
 
-    runAnimation(room.mode, room);
+    // Вступительная кат-сцена (по клику пропускается)
+    const go = () => {
+        clearTimeout(timer); V.skipIntro = null;
+        if (C.state === 'MATCH' && C.room === room) runAnimation(room.mode, room);
+    };
+    let timer;
+    if (!G3) { go(); return; }
+    V.phase = 'intro'; V.introStart = performance.now(); V.skipIntro = go;
+    timer = setTimeout(go, 2000 + V.players.length * 900);
 }
 
 function runAnimation(mode, room) {
     const C = State.controllers[mode];
-    const V = State.View;
+    const V = C._view;
     const rounds = (C.result && C.result.rounds) || [];
     if (!rounds.length) { finishMatch(mode); return; }
 
@@ -789,7 +951,7 @@ function runAnimation(mode, room) {
 
 function finishMatch(mode) {
     const C = State.controllers[mode];
-    const V = State.View;
+    const V = C._view;
     C.state = 'RESULT';
     V.phase = 'finished';
     cancelAnimationFrame(C.animId);
@@ -825,7 +987,7 @@ function finishMatch(mode) {
                 C.reset();
             },
         });
-    }, 1600);
+    }, G3 ? 5500 : 1600);
 }
 
 /* ============ Режим ============ */
@@ -888,6 +1050,8 @@ export function initPvpScreen() {
         });
     }
 
+    load3D();
+
     if (!State.renderLoopStarted) {
         State.renderLoopStarted = true;
         const loop = () => {
@@ -935,7 +1099,7 @@ export async function loadPvpHistory() {
         return `<div class="pvp-hist-row ${win ? 'win' : ''}">
             <div class="pvp-hist-ico">${g.mode === 'br' ? '👑' : '⚡'}</div>
             <div class="pvp-hist-info">
-                <div class="pvp-hist-name">${g.winner_name}</div>
+                <div class="pvp-hist-name">${esc(g.winner_name)}</div>
                 <div class="pvp-hist-meta">${g.mode === 'br' ? 'Битва' : 'Быстрая'} · ${g.players_count} игр. · банк ${g.bank.toFixed(2)} GRAM</div>
             </div>
             <div class="pvp-hist-pay">+${g.payout.toFixed(2)}</div>
