@@ -134,9 +134,11 @@ async function openGift(day, d) {
 /* ---------- РОЗЫГРЫШИ ---------- */
 async function raffles() {
     const d = await api('/api/raffle/list', null, 'GET');
-    if (d.error) return;
+    if (d.error) d.raffles = [];
     const s = $('screen-raffle');
-    s.innerHTML = `<div class="ev-row"><button data-back>← В меню</button><button class="go" id="rf-new">Создать розыгрыш</button></div><h2>Розыгрыши</h2>
+    s.innerHTML = `<div class="ev-row"><button data-back>← В меню</button></div><h2>Розыгрыши</h2>
+    <button class="go" id="rf-new">＋ Создать свой розыгрыш</button>
+    <div class="box rf-how"><p>Добавьте бота админом в свой канал</p><p>Укажите канал, призы, цену и срок</p><p>По окончании колесо выберет победителей</p></div>
     ${d.raffles.length ? '' : '<p>Пока пусто. Создайте первый розыгрыш.</p>'}` + d.raffles.map((r, k) => {
         const over = r.finished || Date.now() >= r.ends_at;
         return `<div class="ev-box"><b>${r.official ? '⭐ ' : ''}${esc(r.owner_name)}: призов ${r.prizes.length}</b>
@@ -172,11 +174,11 @@ async function form() {
     const inv = (await api('/api/giftwheel/inventory', {})).inventory?.filter(i => !i.is_demo) || [];
     const s = $('screen-raffle');
     s.innerHTML = `<div class="ev-row"><button id="rf-back">← Назад</button></div><h2>Новый розыгрыш</h2><div class="ev-box">
-    <p>Каналы через пробел (до 5)</p><input id="rf-ch" placeholder="@mychannel @second">
-    <p>Призы в GRAM через пробел, по порядку мест</p><input id="rf-gr" placeholder="1 0.5 0.2">
+    <p><b>1.</b> Сначала добавьте бота админом в канал. Каналы через пробел (до 5), первый ваш</p><input id="rf-ch" placeholder="@mychannel @second">
+    <p><b>2.</b> Призы в GRAM через пробел: 1 место, 2 место и т.д. (спишутся с баланса)</p><input id="rf-gr" placeholder="1 0.5 0.2">
     ${inv.length ? '<p>NFT из инвентаря</p>' : ''}${inv.map(n => `<label><input type="checkbox" style="width:auto" value="${esc(n.uid)}"> ${esc(n.name)}</label>`).join('')}
-    <p>Участие, TON (комиссия 0.05 с каждого)</p><select id="rf-price"><option value="0">Бесплатно</option><option>0.1</option><option>0.15</option><option>0.2</option><option>0.25</option><option>0.3</option></select>
-    <p>Длительность, дней</p><input id="rf-days" type="number" min="1" max="30" value="3">
+    <p><b>3.</b> Участие, TON (комиссия 0.05 с каждого)</p><select id="rf-price"><option value="0">Бесплатно</option><option>0.1</option><option>0.15</option><option>0.2</option><option>0.25</option><option>0.3</option></select>
+    <p><b>4.</b> Длительность, дней</p><input id="rf-days" type="number" min="1" max="30" value="3">
     <button class="go" id="rf-ok">Создать и заблокировать призы</button></div>`;
     $('rf-back').onclick = raffles;
     $('rf-ok').onclick = async () => {
