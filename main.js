@@ -23,3 +23,4 @@ function hideLoader() {
 setTimeout(hideLoader, 500);
 setTimeout(hideLoader, 1500);
 window.addEventListener('load', hideLoader);
+import './events.js';

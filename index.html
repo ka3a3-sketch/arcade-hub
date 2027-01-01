@@ -923,6 +923,7 @@ input:checked + .slider:before { transform:translateX(18px); }
         #screen-pvp .pvp-hist-meta { font-size:11px; color:#7d8a9c; }
         #screen-pvp .pvp-hist-pay { color:#ffc94a; font-weight:800; font-size:13px; }
     </style>
+<link rel="stylesheet" href="events.css">
 </head>
 <body>
 
@@ -942,6 +943,8 @@ input:checked + .slider:before { transform:translateX(18px); }
 
     <div id="screen-games" class="screen active">
         <div class="hub-grid">
+<div class="hub-card wide" role="button" tabindex="0" aria-label="Адвент-календарь" onclick="openAdvent()"><svg viewBox="0 0 360 170"><rect width="360" height="170" fill="#14285c"/><g class="hop" style="animation-delay:-0s"><rect x="40" y="100" width="56" height="48" rx="6" fill="#e5484d"/><rect x="36" y="90" width="64" height="16" rx="4" fill="#e5484d" stroke="#fff5"/><path d="M68 90v58" stroke="#ffd76a" stroke-width="10"/><path d="M68 90c-28-22-20 4 0 0c28-22 20 4 0 0" fill="none" stroke="#ffd76a" stroke-width="5"/></g><g class="hop" style="animation-delay:-0.4s"><rect x="152" y="100" width="56" height="48" rx="6" fill="#10b981"/><rect x="148" y="90" width="64" height="16" rx="4" fill="#10b981" stroke="#fff5"/><path d="M180 90v58" stroke="#ffd76a" stroke-width="10"/><path d="M180 90c-28-22-20 4 0 0c28-22 20 4 0 0" fill="none" stroke="#ffd76a" stroke-width="5"/></g><g class="hop" style="animation-delay:-0.8s"><rect x="264" y="100" width="56" height="48" rx="6" fill="#7b61ff"/><rect x="260" y="90" width="64" height="16" rx="4" fill="#7b61ff" stroke="#fff5"/><path d="M292 90v58" stroke="#ffd76a" stroke-width="10"/><path d="M292 90c-28-22-20 4 0 0c28-22 20 4 0 0" fill="none" stroke="#ffd76a" stroke-width="5"/></g><text x="180" y="44" text-anchor="middle" font-size="28" fill="#fff" style="text-shadow:0 3px 6px #000">АДВЕНТ 1–7 ЯНВАРЯ</text></svg></div>
+
 <div class="hub-card wide" data-g="pvp" role="button" tabindex="0" aria-label="PVP арена" onclick="openGame('pvp')"><svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMid slice"><linearGradient id="h-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#5BC8FF"/><stop offset="1.0" stop-color="#2196F3"/></linearGradient><rect width="360" height="170" fill="url(#h-pv)"/>
 <ellipse class="a-pu" cx="180" cy="70" rx="130" ry="80" fill="#fff" opacity=".18"/><g class="par" data-p="star" data-n="18"></g>
 <rect x="115" y="-10" width="130" height="140" rx="20" fill="#dfe8f5" stroke="#6b7a99" stroke-width="7"/>
@@ -1091,9 +1094,19 @@ input:checked + .slider:before { transform:translateX(18px); }
 <g class="a-pu glow"><ellipse cx="98" cy="100" rx="44" ry="20" fill="#fff3a0"/></g>
 <g class="lid"><path d="M54 98q4-32 44-32t44 32z" fill="#8B4A22" stroke="#FFD76A" stroke-width="4"/></g>
 <rect x="56" y="104" width="84" height="44" rx="7" fill="#8B4A22" stroke="#FFD76A" stroke-width="4"/><path d="M70 106v40M126 106v40" stroke="#FFD76A" stroke-width="6"/><rect x="88" y="104" width="20" height="21" rx="4" fill="#FFE9A8"/><circle cx="98" cy="114" r="3.5" fill="#6b3a10"/><path class="a-tw" d="M92 108l8-2" stroke="#fff" stroke-width="3"/><g class="a-coin" style="--t:1.6s;--d:-0s"><circle cx="40" cy="142" r="8" fill="#FFD76A" stroke="#c98a10" stroke-width="2"/></g><g class="a-coin" style="--t:2.1s;--d:-0.7s"><circle cx="148" cy="120" r="8" fill="#FFD76A" stroke="#c98a10" stroke-width="2"/></g><g class="a-coin" style="--t:1.3s;--d:-0.3s"><circle cx="139" cy="147" r="8" fill="#FFD76A" stroke="#c98a10" stroke-width="2"/></g><text x="85" y="36" text-anchor="middle" font-size="36" fill="#FFF3E0" style="text-shadow:0 3px 4px #7a2e00">КЕЙСЫ</text></svg></div>
+<div class="hub-card " role="button" tabindex="0" aria-label="Эскейп" onclick="openGame('escape')"><svg viewBox="0 0 170 160"><rect width="170" height="160" fill="#14112b"/><g style="transform:translate(-95px,-20px)"><circle class="rot" cx="180" cy="85" r="48" fill="none" stroke="#7b61ff" stroke-width="7" stroke-dasharray="250 52" stroke-linecap="round"/><g class="hop"><circle cx="180" cy="98" r="11" fill="#fff"/></g></g><text x="85" y="148" text-anchor="middle" font-size="28" fill="#fff" style="text-shadow:0 3px 6px #000">ЭСКЕЙП</text></svg></div>
+<div class="hub-card " role="button" tabindex="0" aria-label="Розыгрыши" onclick="openRaffle()"><svg viewBox="0 0 170 160"><rect width="170" height="160" fill="#3b1148"/><g style="transform:translate(-95px,-20px)"><g class="rot"><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#e5484d" transform="rotate(0 180 85)"/><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#f59e0b" transform="rotate(60 180 85)"/><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#10b981" transform="rotate(120 180 85)"/><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#0ea5e9" transform="rotate(180 180 85)"/><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#7b61ff" transform="rotate(240 180 85)"/><path d="M180 85L228 85A48 48 0 0 1 204 126.6Z" fill="#ec4899" transform="rotate(300 180 85)"/></g><circle cx="180" cy="85" r="10" fill="#fff"/></g><text x="85" y="148" text-anchor="middle" font-size="23" fill="#fff" style="text-shadow:0 3px 6px #000">РОЗЫГРЫШИ</text></svg></div>
 </div>
     </div>
 
+    <div id="screen-escape" class="screen">
+<div class="ev ev-row" style="padding:0;width:100%;justify-content:space-between"><button onclick="openScreen('games')">← В меню</button><b id="escapeBalanceDisplay"></b></div>
+<canvas id="escapeCanvas"></canvas>
+<div class="ev ev-row" style="padding:0;width:100%;flex-wrap:nowrap"><input id="escapeBetInput" type="number" min="0.1" step="0.1" value="0.1"><button onclick="multiplyEscapeBet(0.5)">½</button><button onclick="multiplyEscapeBet(2)">×2</button><button onclick="maxEscapeBet()">MAX</button></div>
+<div class="ev" style="padding:0;width:100%"><button class="go" style="width:100%" id="escapeActionBtn" onclick="startEscapeGame()">ИГРАТЬ</button></div>
+</div>
+<div id="screen-advent" class="screen ev"></div>
+<div id="screen-raffle" class="screen ev"></div>
     <div id="screen-pvp" class="screen">
         <div class="pvp-wrap">
             <div class="pvp-top">
